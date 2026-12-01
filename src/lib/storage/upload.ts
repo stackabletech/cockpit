@@ -4,17 +4,19 @@
  * Strategy:
  * - `checkObjectExists` performs a lightweight HEAD request against the download
  *   endpoint to check whether an object with the target key already exists.
- * - `uploadFile` uses XMLHttpRequest (not fetch) so that upload progress events
- *   are available. fetch upload progress requires `duplex: 'half'` which is not
- *   supported in Firefox.
- * - The file is sent as the raw request body — no base64 or multipart encoding.
- *   The server streams it directly to S3, preserving binary integrity.
+ * - `uploadFile` sends files up to one part (`MULTIPART_PART_SIZE`) as the raw
+ *   body of a single request, which the server streams to S3. Larger files go
+ *   through a multipart upload driven by the client (`multipart-upload.ts`),
+ *   one part per request, so no request exceeds the server's body size limit.
+ * - Both use XMLHttpRequest for byte-level progress (`xhr-upload.ts`).
  * - The active connection UUID is passed via the `x-storage-connection-id` header.
  */
 
-import { STORAGE_CONNECTION_ID_HEADER } from '$lib/storage/connection-id-header.js';
 import { StorageError } from '$lib/storage/errors.js';
-import { createStorageFetch, errorCodeFor } from '$lib/storage/storage-fetch.js';
+import { MAX_UPLOAD_FILE_SIZE, MULTIPART_PART_SIZE } from '$lib/storage/multipart.js';
+import { uploadMultipart } from '$lib/storage/multipart-upload.js';
+import { createStorageFetch } from '$lib/storage/storage-fetch.js';
+import { sendWithProgress } from '$lib/storage/xhr-upload.js';
 
 /**
  * Check whether an object with the given key already exists in the bucket.
@@ -47,15 +49,12 @@ export async function checkObjectExists(
 /**
  * Upload a single file to the given bucket + key.
  *
- * Uses XMLHttpRequest so that `upload.onprogress` fires with byte-level progress.
- * The File object is sent as the raw request body — the server proxies it to S3
- * without buffering.
- *
  * @param onProgress - Called with a progress percentage (0–100) during upload.
- * @param signal - Aborts the upload request.
- * @throws {UploadError} on non-2xx responses.
+ * @param signal - Aborts the upload.
+ * @throws {StorageError} on failure; `exceeds_upload_limit` above
+ *   `MAX_UPLOAD_FILE_SIZE`, before anything is sent.
  */
-export function uploadFile(
+export async function uploadFile(
   bucket: string,
   key: string,
   file: File,
@@ -63,48 +62,26 @@ export function uploadFile(
   connectionId: string,
   signal?: AbortSignal
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(new StorageError('unknown', 'Upload aborted'));
-      return;
-    }
-    const xhr = new XMLHttpRequest();
-    signal?.addEventListener('abort', () => xhr.abort(), { once: true });
-    const url = `/api/storage/upload?bucket=${encodeURIComponent(bucket)}&key=${encodeURIComponent(key)}`;
+  if (file.size > MAX_UPLOAD_FILE_SIZE) {
+    throw new StorageError('exceeds_upload_limit', `File exceeds ${MAX_UPLOAD_FILE_SIZE} bytes`);
+  }
+  const reportBytes = (loaded: number) => {
+    // 100 % only once the upload has finished, including the complete call.
+    if (file.size > 0) onProgress(Math.min(99, Math.round((loaded / file.size) * 100)));
+  };
 
-    xhr.upload.addEventListener('progress', (e) => {
-      if (e.lengthComputable) {
-        onProgress(Math.round((e.loaded / e.total) * 100));
-      }
+  if (file.size > MULTIPART_PART_SIZE) {
+    await uploadMultipart({ bucket, key, file, connectionId, onProgress: reportBytes, signal });
+  } else {
+    await sendWithProgress({
+      method: 'POST',
+      url: `/api/storage/upload?bucket=${encodeURIComponent(bucket)}&key=${encodeURIComponent(key)}`,
+      body: file,
+      contentType: file.type || 'application/octet-stream',
+      connectionId,
+      onProgress: reportBytes,
+      signal
     });
-
-    xhr.addEventListener('load', () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        onProgress(100);
-        resolve();
-        return;
-      }
-      let body: unknown = null;
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {
-        // Not a JSON error body, e.g. a proxy's error page.
-      }
-      const code = errorCodeFor(xhr.status, body);
-      reject(new StorageError(code, `Upload failed with status ${xhr.status}`));
-    });
-
-    xhr.addEventListener('error', () => {
-      reject(new StorageError('server_error', 'Network error during upload'));
-    });
-
-    xhr.addEventListener('abort', () => {
-      reject(new StorageError('unknown', 'Upload aborted'));
-    });
-
-    xhr.open('POST', url);
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-    xhr.setRequestHeader(STORAGE_CONNECTION_ID_HEADER, connectionId);
-    xhr.send(file);
-  });
+  }
+  onProgress(100);
 }
