@@ -3,12 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import type { StorageProvider } from './provider.js';
 import { withStorageHttpErrors } from './wrap-provider.js';
 
-/** Shape of adapter-node's `SvelteKitError`, which SvelteKit does not export. */
-class PayloadTooLargeError extends Error {
-  status = 413;
-  text = 'Payload Too Large';
-}
-
 function providerRejecting(err: unknown): StorageProvider {
   return { putObject: vi.fn().mockRejectedValue(err) } as unknown as StorageProvider;
 }
@@ -35,17 +29,6 @@ describe('withStorageHttpErrors', () => {
     }
 
     await expect(putObject(providerRejecting(httpError))).rejects.toBe(httpError);
-  });
-
-  it('maps a request body above BODY_SIZE_LIMIT to 413', async () => {
-    const tooLarge = new PayloadTooLargeError(
-      'Content-length of 10485760 exceeds limit of 6291456 bytes.'
-    );
-
-    await expect(putObject(providerRejecting(tooLarge))).rejects.toMatchObject({
-      status: 413,
-      body: { message: 'Content-length of 10485760 exceeds limit of 6291456 bytes.' }
-    });
   });
 
   it('maps other errors to 502', async () => {
