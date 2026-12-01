@@ -8,6 +8,7 @@ import type {
 import type { HDFSConfig } from './types.js';
 import type { StoragePage, StorageMetadata } from '$lib/storage/types.js';
 import type { LifecycleRule, BucketAcl, BucketVersioning } from '$lib/storage/details-types.js';
+import type { UploadedPart } from '$lib/storage/multipart.js';
 
 /* TODO: Remove this file and related HDFS provider code until we have a concrete plan for HDFS support.
  For now, this serves as a placeholder to prevent compile errors. */
@@ -51,6 +52,22 @@ export class HDFSStorageProvider implements StorageProvider {
     _contentType: string,
     _contentLength?: number
   ): Promise<void> {
+    throw new Error('HDFS not implemented');
+  }
+
+  createMultipartUpload(_key: string, _contentType: string): Promise<string> {
+    throw new Error('HDFS not implemented');
+  }
+
+  uploadPart(_key: string, _uploadId: string, _partNumber: number, _body: Buffer): Promise<string> {
+    throw new Error('HDFS not implemented');
+  }
+
+  completeMultipartUpload(_key: string, _uploadId: string, _parts: UploadedPart[]): Promise<void> {
+    throw new Error('HDFS not implemented');
+  }
+
+  abortMultipartUpload(_key: string, _uploadId: string): Promise<void> {
     throw new Error('HDFS not implemented');
   }
 
