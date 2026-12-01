@@ -60,6 +60,21 @@ For plain nginx, set `proxy_buffer_size 16k;` and `proxy_busy_buffers_size 16k;`
 
 // TODO: Remove once Cockpit uses SvelteKit 3, which preloads with <link> elements instead of a header, see https://github.com/sveltejs/kit/pull/15939.
 
+=== Request body size
+
+Uploads send files in parts of 5 MiB, and the text editor saves files of up to `storage.maxEditableFileSize`.
+Proxies must accept request bodies of at least `config.bodySizeLimit` (`6M` by default).
+ingress-nginx and nginx allow `1m` by default:
+
+[source,yaml]
+----
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "6m"
+----
+
+For plain nginx, set `client_max_body_size 6m;`.
+
 == CA certificates
 
 For an OIDC provider or backends with a private CA, add its CA certificate from a SecretClass or a mounted file:
