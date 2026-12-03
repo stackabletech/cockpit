@@ -51,6 +51,7 @@
 </script>
 
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { untrack } from 'svelte';
   import IconClose from 'virtual:icons/material-symbols/close';
   import * as m from '$lib/paraglide/messages.js';
@@ -160,7 +161,7 @@
       <li class="menu-title p-0" role="none">
         <div class="menu-title flex items-center justify-between py-1 pr-0 pl-2">
           <span class="text-base-content/70 text-xs font-medium">{title}</span>
-          <div class="tooltip tooltip-left" data-tip={m.action_close()}>
+          <Tooltip text={m.action_close()} orientation="left">
             <button
               type="button"
               role="menuitem"
@@ -170,7 +171,7 @@
             >
               <IconClose class="size-4" aria-hidden="true" />
             </button>
-          </div>
+          </Tooltip>
         </div>
       </li>
     {/if}

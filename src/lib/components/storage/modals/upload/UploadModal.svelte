@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { tick, untrack } from 'svelte';
   import { beforeNavigate, goto } from '$app/navigation';
   import type { BeforeNavigate } from '@sveltejs/kit';
@@ -460,7 +461,7 @@
       <h2 class="text-base-content text-lg font-semibold">
         {m.storage_upload_title()}
       </h2>
-      <div class="tooltip tooltip-bottom" data-tip={m.storage_upload_close()}>
+      <Tooltip text={m.storage_upload_close()} orientation="down">
         <button
           class="btn btn-ghost btn-sm btn-square"
           onclick={handleCloseButton}
@@ -468,7 +469,7 @@
         >
           <IconClose class="size-5" aria-hidden="true" />
         </button>
-      </div>
+      </Tooltip>
     </div>
 
     <!-- Target prefix info -->

@@ -1,8 +1,7 @@
 <script lang="ts">
   import { getLocale } from '$lib/paraglide/runtime.js';
   import * as m from '$lib/paraglide/messages.js';
-
-  type TooltipPosition = 'tooltip-top' | 'tooltip-bottom' | 'tooltip-left' | 'tooltip-right';
+  import Tooltip, { type TooltipOrientation } from '$lib/components/ui/Tooltip.svelte';
 
   interface Props {
     /** The date to display. Accepts a `Date` object or an ISO string. */
@@ -14,16 +13,11 @@
     relative?: boolean;
     /** When true, the tooltip shows the full timestamp. */
     showFullTimestamp?: boolean;
-    /** DaisyUI tooltip direction. */
-    tooltip?: TooltipPosition;
+    /** Side of the tooltip with the full timestamp. */
+    tooltip?: TooltipOrientation;
   }
 
-  let {
-    date,
-    relative = false,
-    tooltip = 'tooltip-top',
-    showFullTimestamp = false
-  }: Props = $props();
+  let { date, relative = false, tooltip = 'up', showFullTimestamp = false }: Props = $props();
 
   const d = $derived(typeof date === 'string' ? new Date(date) : date);
 
@@ -61,4 +55,6 @@
   });
 </script>
 
-<span class="tooltip {tooltip}" data-tip={fullTimestamp}>{label}</span>
+<Tooltip text={showFullTimestamp ? undefined : fullTimestamp} orientation={tooltip}>
+  <span>{label}</span>
+</Tooltip>

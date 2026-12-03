@@ -357,7 +357,7 @@
           collapsedDropdownOpen = false;
         }}
       >
-        <div class="tooltip tooltip-bottom" data-tip={m.storage_breadcrumb_more()}>
+        <Tooltip text={m.storage_breadcrumb_more()} orientation="down">
           <button
             tabindex="0"
             class="
@@ -370,7 +370,7 @@
           >
             <IconMoreHoriz class="size-4" aria-hidden="true" />
           </button>
-        </div>
+        </Tooltip>
         <ul
           tabindex="0"
           role="listbox"
@@ -523,22 +523,20 @@
 
   <!-- Item count badges -->
   <div class="flex shrink-0 items-center gap-1.5">
-    <span
-      class="tooltip tooltip-bottom badge badge-soft badge-primary badge-sm pointer-events-none z-30 gap-1"
-      data-tip={m.storage_folder_count({ count: storage.folders.length })}
-    >
-      <IconFolderOutline class="size-4" aria-hidden="true" />
-      <span class="font-bold" aria-hidden="true">{storage.folders.length}</span>
-      <span class="sr-only">{m.storage_folder_count({ count: storage.folders.length })}</span>
-    </span>
-    <span
-      class="tooltip tooltip-bottom badge badge-soft badge-primary badge-sm pointer-events-none z-30 gap-1"
-      data-tip={m.storage_file_count({ count: storage.files.length })}
-    >
-      <IconDescriptionOutline class="size-4" aria-hidden="true" />
-      <span class="font-bold" aria-hidden="true">{storage.files.length}</span>
-      <span class="sr-only">{m.storage_file_count({ count: storage.files.length })}</span>
-    </span>
+    <Tooltip text={m.storage_folder_count({ count: storage.folders.length })} orientation="down">
+      <span class="badge badge-soft badge-primary badge-sm pointer-events-none gap-1">
+        <IconFolderOutline class="size-4" aria-hidden="true" />
+        <span class="font-bold" aria-hidden="true">{storage.folders.length}</span>
+        <span class="sr-only">{m.storage_folder_count({ count: storage.folders.length })}</span>
+      </span>
+    </Tooltip>
+    <Tooltip text={m.storage_file_count({ count: storage.files.length })} orientation="down">
+      <span class="badge badge-soft badge-primary badge-sm pointer-events-none gap-1">
+        <IconDescriptionOutline class="size-4" aria-hidden="true" />
+        <span class="font-bold" aria-hidden="true">{storage.files.length}</span>
+        <span class="sr-only">{m.storage_file_count({ count: storage.files.length })}</span>
+      </span>
+    </Tooltip>
   </div>
 
   <!-- Multi-select toggle -->

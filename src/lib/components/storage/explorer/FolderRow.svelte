@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import IconMoreHoriz from 'virtual:icons/material-symbols/more-horiz';
   import IconFolder from 'virtual:icons/material-symbols/folder';
   import { keyToName } from '$lib/storage/utils.js';
@@ -118,7 +119,7 @@
   <td class="text-muted text-right">—</td>
   <td class="text-muted">—</td>
   <td class="w-10 py-0 pr-2 text-right">
-    <div class="tooltip tooltip-left" data-tip={m.storage_context_menu_actions()}>
+    <Tooltip text={m.storage_context_menu_actions()} orientation="left">
       <button
         class="btn btn-ghost btn-xs text-muted"
         aria-label={m.storage_action_actions_for({ name: keyToName(folder.key) })}
@@ -126,6 +127,6 @@
       >
         <IconMoreHoriz class="size-4" aria-hidden="true" />
       </button>
-    </div>
+    </Tooltip>
   </td>
 </tr>

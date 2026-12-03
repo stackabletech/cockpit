@@ -39,6 +39,14 @@ export default defineConfig(
         'error',
         { elements: ['dialog'], message: 'Use the shared Modal component instead of <dialog>.' }
       ],
+      // DaisyUI tooltips render inside their container, which clips or covers them (#483).
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'SvelteAttribute[key.name="data-tip"]',
+          message: 'Use the shared Tooltip component instead of DaisyUI tooltips.'
+        }
+      ],
       // Flags every computed member access; nearly all hits are array indices or typed Record lookups.
       'security/detect-object-injection': 'off'
     }
@@ -107,7 +115,12 @@ export default defineConfig(
         'error',
         {
           restrict: [
-            '^(bg-white|bg-black|text-(gray|slate|zinc)-\\d+|bg-(gray|slate|zinc)-\\d+|border-(gray|slate)-\\d+)$'
+            '^(bg-white|bg-black|text-(gray|slate|zinc)-\\d+|bg-(gray|slate|zinc)-\\d+|border-(gray|slate)-\\d+)$',
+            {
+              pattern:
+                '^tooltip(-(open|top|bottom|left|right|content|primary|secondary|accent|info|success|warning|error|neutral))?$',
+              message: 'Use the shared Tooltip component instead of DaisyUI tooltips.'
+            }
           ]
         }
       ]

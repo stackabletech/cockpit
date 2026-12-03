@@ -28,8 +28,8 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 4, 13, 14, 30);
       render(TimestampDisplay, { date });
 
-      const el = page.getByText(/May.*13.*2026|13.*May.*2026/);
-      await expect.element(el).toHaveAttribute('data-tip');
+      await page.getByText(/May.*13.*2026|13.*May.*2026/).hover();
+      await expect.element(page.getByRole('tooltip')).toHaveTextContent(/14:30|2:30/);
     });
   });
 
@@ -104,20 +104,14 @@ describe('TimestampDisplay', () => {
   });
 
   describe('tooltip position', () => {
-    it('should default to tooltip-top', async () => {
-      const date = new Date();
-      render(TimestampDisplay, { date });
+    it('places the tooltip on the requested side', async () => {
+      render(TimestampDisplay, { date: new Date(), relative: true, tooltip: 'down' });
 
-      const el = page.getByText(/.+/).element();
-      expect(el?.classList.contains('tooltip-top')).toBe(true);
-    });
-
-    it('should accept custom tooltip position', async () => {
-      const date = new Date();
-      render(TimestampDisplay, { date, tooltip: 'tooltip-bottom' });
-
-      const el = page.getByText(/.+/).element();
-      expect(el?.classList.contains('tooltip-bottom')).toBe(true);
+      const label = page.getByText('just now');
+      await label.hover();
+      await expect.element(page.getByRole('tooltip')).toBeVisible();
+      const tooltip = page.getByRole('tooltip').element().getBoundingClientRect();
+      expect(tooltip.top).toBeGreaterThanOrEqual(label.element().getBoundingClientRect().bottom);
     });
   });
 

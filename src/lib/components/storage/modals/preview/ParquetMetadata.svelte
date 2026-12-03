@@ -6,6 +6,7 @@
   import IconArrow from 'virtual:icons/material-symbols/arrow-circle-right';
   import IconUnfold from 'virtual:icons/material-symbols/unfold-more';
   import * as m from '$lib/paraglide/messages.js';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { getLocale } from '$lib/paraglide/runtime.js';
   import { formatFileSize } from '$lib/storage/utils.js';
 
@@ -134,57 +135,56 @@
               </td>
               <td class="min-w-36">
                 {#if col.uncompressedSize > 0 || col.compressedSize > 0}
+                  {@const sizes = `${m.storage_preview_parquet_compressed()}: ${formatFileSize(
+                    col.compressedSize
+                  )} / ${m.storage_preview_parquet_uncompressed()}: ${formatFileSize(
+                    col.uncompressedSize
+                  )}`}
                   <div class="flex flex-col gap-0.5">
                     <div class="flex items-center gap-1 text-xs">
-                      <span
-                        class="tooltip tooltip-bottom"
-                        data-tip="{m.storage_preview_parquet_compressed()}: {formatFileSize(
-                          col.compressedSize
-                        )} / {m.storage_preview_parquet_uncompressed()}: {formatFileSize(
-                          col.uncompressedSize
-                        )}"
-                      >
-                        <span class="text-base-content/70" aria-hidden="true">&#8595;</span>
-                        <span class="font-mono">{formatFileSize(col.compressedSize)}</span>
-                      </span>
+                      <Tooltip text={sizes} orientation="down">
+                        <span>
+                          <span class="text-base-content/70" aria-hidden="true">&#8595;</span>
+                          <span class="font-mono">{formatFileSize(col.compressedSize)}</span>
+                        </span>
+                      </Tooltip>
                       {#if totalUncompressed > 0}
-                        <span
-                          class="tooltip tooltip-bottom text-muted text-[10px]"
-                          data-tip="{Math.round(
+                        <Tooltip
+                          text="{Math.round(
                             (col.uncompressedSize / totalUncompressed) * 100
                           )}% of file uncompressed size"
+                          orientation="down"
                         >
-                          ({Math.round((col.uncompressedSize / totalUncompressed) * 100)}%)
-                        </span>
+                          <span class="text-muted text-[10px]">
+                            ({Math.round((col.uncompressedSize / totalUncompressed) * 100)}%)
+                          </span>
+                        </Tooltip>
                       {/if}
                     </div>
-                    <div
-                      class="tooltip tooltip-bottom bg-base-300 h-1 w-full overflow-hidden rounded-full"
-                      data-tip="{m.storage_preview_parquet_compressed()}: {formatFileSize(
-                        col.compressedSize
-                      )} / {m.storage_preview_parquet_uncompressed()}: {formatFileSize(
-                        col.uncompressedSize
-                      )}"
-                      role="progressbar"
-                      aria-valuenow={Math.round(
-                        (col.compressedSize / Math.max(col.uncompressedSize, 1)) * 100
-                      )}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label="{formatFileSize(col.compressedSize)} compressed / {formatFileSize(
-                        col.uncompressedSize
-                      )} uncompressed"
-                    >
+                    <Tooltip text={sizes} orientation="down">
                       <div
-                        class="bg-primary h-full rounded-full transition-all"
-                        style="width: {Math.min(
-                          100,
-                          col.uncompressedSize > 0
-                            ? Math.round((col.compressedSize / col.uncompressedSize) * 100)
-                            : 100
-                        )}%"
-                      ></div>
-                    </div>
+                        class="bg-base-300 h-1 w-full overflow-hidden rounded-full"
+                        role="progressbar"
+                        aria-valuenow={Math.round(
+                          (col.compressedSize / Math.max(col.uncompressedSize, 1)) * 100
+                        )}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label="{formatFileSize(
+                          col.compressedSize
+                        )} compressed / {formatFileSize(col.uncompressedSize)} uncompressed"
+                      >
+                        <div
+                          class="bg-primary h-full rounded-full transition-all"
+                          style="width: {Math.min(
+                            100,
+                            col.uncompressedSize > 0
+                              ? Math.round((col.compressedSize / col.uncompressedSize) * 100)
+                              : 100
+                          )}%"
+                        ></div>
+                      </div>
+                    </Tooltip>
                   </div>
                 {:else}
                   <span class="text-muted text-xs">&mdash;</span>

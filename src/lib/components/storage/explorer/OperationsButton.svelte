@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import * as m from '$lib/paraglide/messages.js';
   import { getStorageState } from '$lib/storage/context.js';
   import type { StorageOperation, OperationType } from '$lib/storage/types.js';
@@ -195,7 +196,7 @@
   {/if}
   <div class="relative z-50 inline-flex">
     <!-- Trigger button -->
-    <div class="tooltip tooltip-bottom" data-tip={m.storage_operations_label()}>
+    <Tooltip text={m.storage_operations_label()} orientation="down">
       <button
         class="
           btn btn-ghost btn-xs relative size-7 rounded-full p-0
@@ -222,7 +223,7 @@
           <IconCheckCircle class="size-4" aria-hidden="true" />
         {/if}
       </button>
-    </div>
+    </Tooltip>
 
     <!-- Dropdown panel -->
     {#if dropdownOpen}
@@ -288,7 +289,7 @@
                     </div>
 
                     <!-- Cancel -->
-                    <div class="tooltip tooltip-left" data-tip={m.storage_operations_cancel()}>
+                    <Tooltip text={m.storage_operations_cancel()} orientation="left">
                       <button
                         class="btn btn-ghost btn-xs text-error/70 hover:text-error size-5 shrink-0 p-0"
                         aria-label={m.storage_operations_cancel()}
@@ -296,7 +297,7 @@
                       >
                         <IconClose class="size-3" aria-hidden="true" />
                       </button>
-                    </div>
+                    </Tooltip>
                   </div>
 
                   <!-- Expanded detail -->

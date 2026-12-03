@@ -175,38 +175,38 @@
       {#each connections as conn (conn.id)}
         <div class="relative shrink-0" role="listitem">
           {#if onselect}
-            <button
-              type="button"
-              onclick={() => onselect(conn)}
-              class="
+            <Tooltip text={connectionLabel(conn)} orientation="down">
+              <button
+                type="button"
+                onclick={() => onselect(conn)}
+                class="
                 border-base-300 bg-base-100 hover:border-primary hover:bg-primary/5 focus-visible:outline-primary
                 flex flex-col items-center gap-1.5 rounded-xl
                 border p-3 text-center transition-colors
                 {activeId === conn.id ? 'border-primary bg-primary/5' : ''}
               "
-              title={connectionLabel(conn)}
-              data-tip={connectionLabel(conn)}
-            >
-              <IconStorage class="text-primary size-8" aria-hidden="true" />
-              <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
-            </button>
+              >
+                <IconStorage class="text-primary size-8" aria-hidden="true" />
+                <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
+              </button>
+            </Tooltip>
           {:else}
             <form method="POST" action="?/use">
               <input type="hidden" name="connectionId" value={conn.id} />
-              <button
-                type="submit"
-                class="
+              <Tooltip text={connectionLabel(conn)} orientation="down">
+                <button
+                  type="submit"
+                  class="
                   border-base-300 bg-base-100 hover:border-primary hover:bg-primary/5 focus-visible:outline-primary
                   flex flex-col items-center gap-1.5 rounded-xl
                   border p-3 text-center transition-colors
                   {activeId === conn.id ? 'border-primary bg-primary/5' : ''}
                 "
-                title={connectionLabel(conn)}
-                data-tip={connectionLabel(conn)}
-              >
-                <IconStorage class="text-primary size-8" aria-hidden="true" />
-                <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
-              </button>
+                >
+                  <IconStorage class="text-primary size-8" aria-hidden="true" />
+                  <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
+                </button>
+              </Tooltip>
             </form>
           {/if}
           <form

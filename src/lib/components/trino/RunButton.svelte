@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { tick } from 'svelte';
   import * as m from '$lib/paraglide/messages.js';
   import IconExpandMore from 'virtual:icons/material-symbols/expand-more';
@@ -156,25 +157,22 @@
         {/if}
       </span>
     </button>
-    <button
-      bind:this={toggle}
-      type="button"
-      class="
-        btn join-item border-l-primary-content/20 btn-primary
-        tooltip-left z-150 self-stretch border-l px-2 before:z-200
-      "
-      class:tooltip={!open}
-      data-tip={m.trino_run_mode_select()}
-      disabled={isActive}
-      aria-haspopup="menu"
-      aria-expanded={open}
-      aria-controls="{uid}-menu"
-      aria-label={m.trino_run_mode_select()}
-      onclick={handleToggleClick}
-      onkeydown={handleToggleKeydown}
-    >
-      <IconExpandMore class="size-3" aria-hidden="true" />
-    </button>
+    <Tooltip text={open ? undefined : m.trino_run_mode_select()} orientation="left">
+      <button
+        bind:this={toggle}
+        type="button"
+        class="btn join-item border-l-primary-content/20 btn-primary self-stretch border-l px-2"
+        disabled={isActive}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls="{uid}-menu"
+        aria-label={m.trino_run_mode_select()}
+        onclick={handleToggleClick}
+        onkeydown={handleToggleKeydown}
+      >
+        <IconExpandMore class="size-3" aria-hidden="true" />
+      </button>
+    </Tooltip>
   </div>
   {#if open}
     <div
