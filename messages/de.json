@@ -605,6 +605,7 @@
   "storage_preview_parquet_compression": "Kompression",
   "storage_preview_parquet_uncompressed": "Unkomprimiert",
   "storage_preview_parquet_compressed": "Komprimiert",
+  "storage_preview_parquet_share_of_file": "{percent} % der unkomprimierten Dateigröße",
   "storage_preview_parquet_size": "Größe",
   "storage_preview_parquet_statistics": "Statistiken",
   "storage_preview_parquet_min": "Min",

@@ -150,9 +150,9 @@
                       </Tooltip>
                       {#if totalUncompressed > 0}
                         <Tooltip
-                          text="{Math.round(
-                            (col.uncompressedSize / totalUncompressed) * 100
-                          )}% of file uncompressed size"
+                          text={m.storage_preview_parquet_share_of_file({
+                            percent: Math.round((col.uncompressedSize / totalUncompressed) * 100)
+                          })}
                           orientation="down"
                         >
                           <span class="text-muted text-[10px]">
@@ -170,9 +170,7 @@
                         )}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-label="{formatFileSize(
-                          col.compressedSize
-                        )} compressed / {formatFileSize(col.uncompressedSize)} uncompressed"
+                        aria-label={sizes}
                       >
                         <div
                           class="bg-primary h-full rounded-full transition-all"
