@@ -1,44 +1,54 @@
-<script lang="ts">
-  import { mount, unmount, untrack } from 'svelte';
-  import type { Snippet } from 'svelte';
-  import Tooltip from './Tooltip.svelte';
-
+<script lang="ts" module>
   export type TooltipOrientation = 'right' | 'left' | 'up' | 'down';
+</script>
+
+<script lang="ts">
+  import type { Snippet } from 'svelte';
 
   interface Props {
+    /** No text, no tooltip. */
     text?: string;
+    /** Must render an element: it is the anchor the tooltip is placed against. */
     children: Snippet;
     orientation?: TooltipOrientation;
   }
   let { text, children, orientation = 'right' }: Props = $props();
 
-  // The wrapper uses `display: contents` so it never interferes with the
-  // layout of the trigger (flex items, table cells, etc.). It only exists to
-  // observe hover/focus on the trigger and to position the popup.
-  let trigger = $state<HTMLElement | null>(null);
+  const uid = $props.id();
+  const anchorName = `--tooltip-${uid}`;
+
+  // The tooltip sits beside the trigger on the preferred side and flips to the opposite side
+  // where it would leave the viewport.
+  const placement: Record<TooltipOrientation, { area: string; flip: string }> = {
+    right: { area: 'right', flip: 'flip-inline' },
+    left: { area: 'left', flip: 'flip-inline' },
+    up: { area: 'top', flip: 'flip-block' },
+    down: { area: 'bottom', flip: 'flip-block' }
+  };
+  const style = $derived(
+    `position-anchor:${anchorName};position-area:${placement[orientation].area};` +
+      `position-try-fallbacks:${placement[orientation].flip}`
+  );
+
+  // The wrapper uses `display: contents` so it never interferes with the layout of the trigger
+  // (flex items, table cells, etc.). It only exists to observe hover/focus on the trigger. Having
+  // no box, it gets no hover of its own, so a disabled trigger (DaisyUI turns off its pointer
+  // events) gets them back.
+  let wrapper: HTMLElement | undefined;
   let visible = $state(false);
-  let x = $state(0);
-  let y = $state(0);
+
+  /** Names the trigger element as the tooltip's anchor, keeping any anchor name it already has. */
+  function anchorTrigger() {
+    const el = wrapper?.firstElementChild;
+    if (!(el instanceof HTMLElement)) return;
+    const current = el.style.getPropertyValue('anchor-name');
+    if (current.split(',').some((name) => name.trim() === anchorName)) return;
+    el.style.setProperty('anchor-name', current ? `${current}, ${anchorName}` : anchorName);
+  }
 
   function show() {
-    if (!trigger) return;
-    const el = (trigger.firstElementChild ?? trigger) as HTMLElement | null;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (orientation === 'right') {
-      x = rect.right;
-      y = rect.top + rect.height / 2;
-    } else if (orientation === 'left') {
-      x = rect.left;
-      y = rect.top + rect.height / 2;
-    } else if (orientation === 'up') {
-      x = rect.left + rect.width / 2;
-      y = rect.top;
-    } else {
-      x = rect.left + rect.width / 2;
-      y = rect.bottom;
-    }
-    portalTarget = findPortalTarget();
+    if (!text) return;
+    anchorTrigger();
     visible = true;
   }
 
@@ -46,73 +56,50 @@
     visible = false;
   }
 
-  // ── Portal ──────────────────────────────────────────────────────────────
-  // The popup is rendered into a portal instead of inline because a popup
-  // rendered inside the trigger's subtree can be trapped by its ancestors:
-  //  - a `transform`/`translate`/`scale`/`filter` ancestor (e.g. daisyUI's
-  //    `.modal-box`) becomes the containing block for `position: fixed`
-  //    descendants, which offsets the popup and clips it inside the parent;
-  //  - a low z-index ancestor (e.g. the sidebar, which sits below the main
-  //    content) lets sibling content cover the popup no matter how high the
-  //    popup's own z-index is.
-  // When the trigger lives inside a <dialog> (rendered in the browser's top
-  // layer), the portal is attached to that dialog so the popup stays above
-  // the modal content; otherwise it is attached to <body> with a z-index
-  // above all app content.
-  type TooltipState = {
-    text: string;
-    x: number;
-    y: number;
-    orientation: TooltipOrientation;
-  };
-  let portalTarget: HTMLElement | undefined;
-  let portalHost: HTMLDivElement | undefined;
-  let tooltipState: TooltipState | undefined;
-
-  function findPortalTarget(): HTMLElement {
-    let el: HTMLElement | null = trigger;
-    while (el && el.tagName !== 'DIALOG') {
-      el = el.parentElement;
-    }
-    return el ?? document.body;
-  }
-
+  // Escape dismisses the tooltip without moving the pointer or focus (WCAG 1.4.13).
   $effect(() => {
-    if (!visible || !text) return;
-    portalHost = document.createElement('div');
-    portalHost.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10000;';
-    portalTarget?.appendChild(portalHost);
-    const state = mount(Tooltip, {
-      target: portalHost,
-      props: untrack(() => ({ text, x, y, orientation }))
-    }) as TooltipState;
-    tooltipState = state;
-
-    return () => {
-      void unmount(state);
-      portalHost?.remove();
-      portalHost = undefined;
-      tooltipState = undefined;
+    if (!visible) return;
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') hide();
     };
-  });
-
-  $effect(() => {
-    if (!visible || !tooltipState || !text) return;
-    tooltipState.text = text;
-    tooltipState.x = x;
-    tooltipState.y = y;
-    tooltipState.orientation = orientation;
+    document.addEventListener('keydown', onKeydown, true);
+    return () => document.removeEventListener('keydown', onKeydown, true);
   });
 </script>
 
 <span
-  class="contents"
+  class="contents [&>:disabled]:pointer-events-auto"
   role="presentation"
-  bind:this={trigger}
-  onmouseenter={() => text && show()}
+  bind:this={wrapper}
+  onmouseenter={show}
   onmouseleave={hide}
-  onfocusin={() => text && show()}
+  onfocusin={(e) => {
+    // Only for keyboard focus: a modal that focuses its first button on opening, or a click,
+    // would otherwise leave a tooltip open.
+    if (e.target instanceof Element && e.target.matches(':focus-visible')) show();
+  }}
   onfocusout={hide}
+  onclick={hide}
 >
   {@render children()}
+  <!-- Only rendered while shown, so its text does not duplicate the trigger's in the DOM.
+       A manual popover sits in the browser's top layer: above every z-index and every modal
+       opened before it, and outside any clipping or transformed ancestor. Rendered inline, it
+       belongs to an open modal around the trigger and is not made inert by it. Removing it from
+       the DOM closes it. -->
+  {#if text && visible}
+    <span
+      {@attach (node) => node.showPopover()}
+      popover="manual"
+      role="tooltip"
+      class="
+        bg-neutral text-neutral-content pointer-events-none inset-auto m-1.5 w-max
+        max-w-[min(20rem,calc(100vw-1rem))] rounded-md border-0 px-2 py-1 text-sm
+        break-words whitespace-normal shadow-lg
+      "
+      {style}
+    >
+      {text}
+    </span>
+  {/if}
 </span>

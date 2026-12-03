@@ -4,10 +4,11 @@
   interface Props {
     text?: string;
     orientation?: 'right' | 'left' | 'up' | 'down';
+    disabled?: boolean;
   }
-  let { text, orientation = 'down' }: Props = $props();
+  let { text, orientation = 'down', disabled = false }: Props = $props();
 </script>
 
 <TooltipTrigger {text} {orientation}>
-  <button type="button">Trigger</button>
+  <button type="button" class="btn" {disabled}>Trigger</button>
 </TooltipTrigger>
