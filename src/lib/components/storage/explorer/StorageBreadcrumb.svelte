@@ -23,7 +23,7 @@
   import { parseStorageDrop, canStorageDrop } from '$lib/storage/drag-handlers.js';
   import OperationsButton from './OperationsButton.svelte';
   import ContextMenu, { type ContextMenuAction } from '$lib/components/ui/ContextMenu.svelte';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
   const storage = getStorageState();
   const uid = $props.id();
@@ -245,10 +245,7 @@
       motion-safe:transition-[width] motion-safe:duration-150 motion-safe:group-hover:delay-700
     "
   >
-    <TooltipTrigger
-      text={pinned ? m.storage_action_unpin() : m.storage_action_pin()}
-      orientation="down"
-    >
+    <Tooltip text={pinned ? m.storage_action_unpin() : m.storage_action_pin()} orientation="down">
       <button
         class="
             btn btn-ghost btn-xs group/pin z-60 size-5 p-0
@@ -276,7 +273,7 @@
           </span>
         </span>
       </button>
-    </TooltipTrigger>
+    </Tooltip>
   </span>
 {/snippet}
 

@@ -3,7 +3,7 @@
   import IconMoreHoriz from 'virtual:icons/material-symbols/more-horiz';
   import IconEdit from 'virtual:icons/material-symbols/edit';
   import IconClose from 'virtual:icons/material-symbols/close';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import ContextMenu, { type ContextMenuAction } from '$lib/components/ui/ContextMenu.svelte';
   import { createResizablePanel } from './resizable-panel.svelte.js';
   import ResizeHandle from './ResizeHandle.svelte';
@@ -264,7 +264,7 @@
         <li class="group relative">
           <div class="relative z-150 w-full">
             {#if onselect}
-              <TooltipTrigger text={connectionLabel(conn)} orientation="right">
+              <Tooltip text={connectionLabel(conn)} orientation="right">
                 <button
                   type="button"
                   onclick={() => onselect(conn)}
@@ -286,11 +286,11 @@
                   />
                   <span class="truncate">{connectionLabel(conn)}</span>
                 </button>
-              </TooltipTrigger>
+              </Tooltip>
             {:else}
               <form method="POST" action="?/use">
                 <input type="hidden" name="connectionId" value={conn.id} />
-                <TooltipTrigger text={connectionLabel(conn)} orientation="right">
+                <Tooltip text={connectionLabel(conn)} orientation="right">
                   <button
                     type="submit"
                     class="
@@ -311,12 +311,12 @@
                     />
                     <span class="truncate">{connectionLabel(conn)}</span>
                   </button>
-                </TooltipTrigger>
+                </Tooltip>
               </form>
             {/if}
           </div>
 
-          <TooltipTrigger text={m.storage_more_options()} orientation="right">
+          <Tooltip text={m.storage_more_options()} orientation="right">
             <button
               type="button"
               onclick={(e) => openContextMenu(e, conn)}
@@ -329,7 +329,7 @@
             >
               <IconMoreHoriz class="size-3.5" aria-hidden="true" />
             </button>
-          </TooltipTrigger>
+          </Tooltip>
         </li>
       {/each}
     {/if}

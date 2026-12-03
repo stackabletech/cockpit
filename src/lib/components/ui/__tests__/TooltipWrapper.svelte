@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
   interface Props {
     text?: string;
@@ -9,6 +9,6 @@
   let { text, orientation = 'down', disabled = false }: Props = $props();
 </script>
 
-<TooltipTrigger {text} {orientation}>
+<Tooltip {text} {orientation}>
   <button type="button" class="btn" {disabled}>Trigger</button>
-</TooltipTrigger>
+</Tooltip>
