@@ -1024,5 +1024,4 @@
   bind:open={showUnsavedConfirm}
   onSave={handleSaveAndClose}
   onDiscard={handleDiscard}
-  onCancel={() => (showUnsavedConfirm = false)}
 />
