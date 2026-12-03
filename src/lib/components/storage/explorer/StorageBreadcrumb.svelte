@@ -524,14 +524,18 @@
   <!-- Item count badges -->
   <div class="flex shrink-0 items-center gap-1.5">
     <Tooltip text={m.storage_folder_count({ count: storage.folders.length })} orientation="down">
-      <span class="badge badge-soft badge-primary badge-sm gap-1">
+      <!-- Focusable, so that keyboard users get the tooltip too. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <span class="badge badge-soft badge-primary badge-sm gap-1" tabindex="0">
         <IconFolderOutline class="size-4" aria-hidden="true" />
         <span class="font-bold" aria-hidden="true">{storage.folders.length}</span>
         <span class="sr-only">{m.storage_folder_count({ count: storage.folders.length })}</span>
       </span>
     </Tooltip>
     <Tooltip text={m.storage_file_count({ count: storage.files.length })} orientation="down">
-      <span class="badge badge-soft badge-primary badge-sm gap-1">
+      <!-- Focusable, so that keyboard users get the tooltip too. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <span class="badge badge-soft badge-primary badge-sm gap-1" tabindex="0">
         <IconDescriptionOutline class="size-4" aria-hidden="true" />
         <span class="font-bold" aria-hidden="true">{storage.files.length}</span>
         <span class="sr-only">{m.storage_file_count({ count: storage.files.length })}</span>

@@ -140,49 +140,51 @@
                   )} / ${m.storage_preview_parquet_uncompressed()}: ${formatFileSize(
                     col.uncompressedSize
                   )}`}
+                  {@const percent =
+                    totalUncompressed > 0
+                      ? Math.round((col.uncompressedSize / totalUncompressed) * 100)
+                      : undefined}
+                  {@const details =
+                    percent === undefined
+                      ? sizes
+                      : `${sizes} (${m.storage_preview_parquet_share_of_file({ percent })})`}
                   <div class="flex flex-col gap-0.5">
-                    <div class="flex items-center gap-1 text-xs">
-                      <Tooltip text={sizes} orientation="down">
-                        <span>
-                          <span class="text-base-content/70" aria-hidden="true">&#8595;</span>
-                          <span class="font-mono">{formatFileSize(col.compressedSize)}</span>
-                        </span>
-                      </Tooltip>
-                      {#if totalUncompressed > 0}
-                        <Tooltip
-                          text={m.storage_preview_parquet_share_of_file({
-                            percent: Math.round((col.uncompressedSize / totalUncompressed) * 100)
-                          })}
-                          orientation="down"
+                    <!-- One focusable element per column carries all of its size details, so
+                         keyboard users get the tooltip without a tab stop per number. -->
+                    <Tooltip text={details} orientation="down">
+                      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                      <span class="flex w-fit items-center gap-1 text-xs" tabindex="0">
+                        <span class="text-base-content/70" aria-hidden="true">&#8595;</span>
+                        <span class="font-mono" aria-hidden="true"
+                          >{formatFileSize(col.compressedSize)}</span
                         >
-                          <span class="text-muted text-[10px]">
-                            ({Math.round((col.uncompressedSize / totalUncompressed) * 100)}%)
-                          </span>
-                        </Tooltip>
-                      {/if}
-                    </div>
-                    <Tooltip text={sizes} orientation="down">
-                      <div
-                        class="bg-base-300 h-1 w-full overflow-hidden rounded-full"
-                        role="progressbar"
-                        aria-valuenow={Math.round(
-                          (col.compressedSize / Math.max(col.uncompressedSize, 1)) * 100
-                        )}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={sizes}
-                      >
-                        <div
-                          class="bg-primary h-full rounded-full transition-all"
-                          style="width: {Math.min(
-                            100,
-                            col.uncompressedSize > 0
-                              ? Math.round((col.compressedSize / col.uncompressedSize) * 100)
-                              : 100
-                          )}%"
-                        ></div>
-                      </div>
+                        {#if percent !== undefined}
+                          <span class="text-muted text-[10px]" aria-hidden="true">({percent}%)</span
+                          >
+                        {/if}
+                        <span class="sr-only">{details}</span>
+                      </span>
                     </Tooltip>
+                    <div
+                      class="bg-base-300 h-1 w-full overflow-hidden rounded-full"
+                      role="progressbar"
+                      aria-valuenow={Math.round(
+                        (col.compressedSize / Math.max(col.uncompressedSize, 1)) * 100
+                      )}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={sizes}
+                    >
+                      <div
+                        class="bg-primary h-full rounded-full transition-all"
+                        style="width: {Math.min(
+                          100,
+                          col.uncompressedSize > 0
+                            ? Math.round((col.compressedSize / col.uncompressedSize) * 100)
+                            : 100
+                        )}%"
+                      ></div>
+                    </div>
                   </div>
                 {:else}
                   <span class="text-muted text-xs">&mdash;</span>

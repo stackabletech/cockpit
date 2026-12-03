@@ -11,7 +11,7 @@
      * When false (default), the label shows a short formatted date ("13 May 2026").
      */
     relative?: boolean;
-    /** When true, the tooltip shows the full timestamp. */
+    /** When true (and not `relative`), the label is the full timestamp, with no tooltip. */
     showFullTimestamp?: boolean;
     /** Side of the tooltip with the full timestamp. */
     tooltip?: TooltipOrientation;
@@ -31,6 +31,8 @@
     })
   );
 
+  const labelIsFull = $derived(showFullTimestamp && !relative);
+
   const label = $derived.by(() => {
     if (relative) {
       const diff = Date.now() - d.getTime();
@@ -46,7 +48,7 @@
       const years = Math.floor(days / 365);
       return m.timestamp_years_ago({ count: years });
     }
-    if (showFullTimestamp) return fullTimestamp;
+    if (labelIsFull) return fullTimestamp;
     return new Intl.DateTimeFormat(getLocale(), {
       year: 'numeric',
       month: 'short',
@@ -55,6 +57,10 @@
   });
 </script>
 
-<Tooltip text={showFullTimestamp ? undefined : fullTimestamp} orientation={tooltip}>
-  <span>{label}</span>
+<!-- Not focusable: tables show dozens of timestamps, and one tab stop each would bury the row
+     actions. Screen readers get the full timestamp as text, sighted keyboard users in Details. -->
+<Tooltip text={labelIsFull ? undefined : fullTimestamp} orientation={tooltip}>
+  <time datetime={Number.isNaN(d.getTime()) ? undefined : d.toISOString()}
+    >{label}{#if !labelIsFull}<span class="sr-only">, {fullTimestamp}</span>{/if}</time
+  >
 </Tooltip>
