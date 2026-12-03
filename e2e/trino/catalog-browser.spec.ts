@@ -6,9 +6,6 @@ test.describe('Catalog browser', () => {
 
   test.beforeEach(async ({ page }) => {
     await setTabSql(page, 'SELECT 1');
-    await page.addInitScript(() => {
-      localStorage.setItem('trino_catalog_browser_open', 'true');
-    });
     await page.goto('/trino');
     await waitForHydration(page);
   });
@@ -45,20 +42,10 @@ test.describe('Catalog browser', () => {
     await expect(browser.getByText('The server could not be reached.')).toBeVisible();
   });
 
-  test('catalog browser can be toggled', async ({ page }) => {
-    await ensureCatalogBrowserOpen(page);
-
-    const browser = page.getByRole('navigation', { name: 'Catalog browser' });
-    await expect(browser).toBeVisible();
-
-    // Close the browser.
-    await page.getByRole('button', { name: 'Toggle catalog browser' }).first().click();
-
-    await expect(browser).not.toBeVisible();
-
-    // Reopen via the same toggle button in the editor header.
-    await page.getByRole('button', { name: 'Toggle catalog browser' }).click();
-    await expect(browser).toBeVisible();
+  test('catalog browser is always shown on desktop', async ({ page }) => {
+    await expect(page.getByRole('navigation', { name: 'Catalog browser' })).toBeVisible();
+    // The toggle only exists for the mobile overlay.
+    await expect(page.getByRole('button', { name: 'Toggle catalog browser' })).toBeHidden();
   });
 
   test('expanding a catalog loads schemas', async ({ page }) => {
@@ -244,7 +231,7 @@ test.describe('Catalog browser', () => {
     await ensureCatalogBrowserOpen(page);
     const restored = page.getByRole('separator', { name: 'Resize catalog browser' });
     await expect(restored).toHaveAttribute('aria-valuenow', String(before + 20));
-    // The handle sits next to the aside; wait for the open transition to finish.
+    // The handle sits next to the aside, which has the restored width.
     const aside = restored.locator('..').locator('aside');
     await expect.poll(async () => (await aside.boundingBox())?.width).toBe(before + 20);
   });
@@ -261,9 +248,6 @@ test.describe('Catalog browser', () => {
   test('browser is hidden by default on mobile', async ({ page }) => {
     // Set mobile viewport.
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.addInitScript(() => {
-      localStorage.setItem('trino_catalog_browser_open', 'false');
-    });
     await page.goto('/trino');
     await waitForHydration(page);
 
