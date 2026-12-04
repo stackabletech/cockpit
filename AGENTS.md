@@ -68,13 +68,13 @@ When introducing shortcuts, known issues, or deferred security work, file an iss
 
 ### Browser Compatibility
 
-The application must work in **Firefox** and **Chromium-based browsers**. Do not use browser-specific features or CSS without verifying cross-browser support. E2E tests run on both.
+Supported: the latest two versions of **Chrome** and **Firefox**, plus the current **Firefox ESR**. Keep this list in sync with `docs/modules/cockpit/pages/index.adoc`. Features all of them support (e.g. popover, CSS anchor positioning) need no fallback; check new JS, DOM and CSS features on MDN or caniuse. E2E tests run on Firefox and Chromium.
 
 ### CSS & Styling
 
 - **Light and dark mode must work automatically.** Never use hard-coded colours (`text-gray-700`, `bg-white`, ...). Use DaisyUI semantic classes (`text-base-content`, `bg-base-200`, `border-base-300`, `text-primary`, `bg-error`, ...) with opacity modifiers (`text-base-content/80`) where needed.
 - **Secondary text uses `text-muted`** (defined in `src/app.css`), never `text-base-content` at 60 % opacity or less, and never `text-muted` with an opacity: both fail 4.5:1 contrast in the light theme. `aria-hidden` is no exemption. Lower opacities are only allowed on `aria-hidden` icon components that duplicate adjacent text; state icons (e.g. an expand chevron) need 3:1 and use `text-muted` too (enforced by `npm run test:arch`).
-- **Mobile-friendly**: use responsive breakpoints (`sm:`, `md:`, `lg:`) and check layouts at mobile widths. Navigation must work on small screens.
+- **Responsive**: use responsive breakpoints (`sm:`, `md:`, `lg:`) and check layouts at narrow widths. Navigation must work in narrow windows.
 
 ### Accessibility (WCAG 2.2 AA)
 
@@ -258,7 +258,7 @@ npm run test:unit:coverage   # With coverage (run in CI)
 
 Vitest has two projects (`vite.config.ts`):
 
-- `client` — `*.svelte.test.ts` / `*.svelte.spec.ts`, run in headless Chromium (component and rune tests). `src/test/setup-client.ts` loads `src/app.css`, so Tailwind/DaisyUI apply and hidden elements are really hidden. The viewport is 1280×800; test mobile layouts with `page.viewport()` and restore it afterwards
+- `client` — `*.svelte.test.ts` / `*.svelte.spec.ts`, run in headless Chromium (component and rune tests). `src/test/setup-client.ts` loads `src/app.css`, so Tailwind/DaisyUI apply and hidden elements are really hidden. The viewport is 1280×800; test narrow layouts with `page.viewport()` and restore it afterwards
 - `server` — all other `*.test.ts` / `*.spec.ts`, run in Node
 
 Place unit tests next to the code they test. Add them for new server logic, stores and non-trivial components. Every test must assert (`requireAssertions`); use `src/lib/test-utils/mock-logger.ts` when testing server code that logs. The client project needs the Playwright Chromium browser.
