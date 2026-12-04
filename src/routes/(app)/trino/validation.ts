@@ -5,7 +5,14 @@ export const TabIdSchema = z.uuid();
 
 export const ConnectionSchema = z
   .object({
-    connectionUrl: z.url({ error: () => m.trino_connection_url_invalid() }),
+    // fetch rejects URLs with credentials, and the URL is logged: point to the auth fields instead.
+    connectionUrl: z.url({ error: () => m.trino_connection_url_invalid(), abort: true }).refine(
+      (url) => {
+        const { username, password } = new URL(url);
+        return !username && !password;
+      },
+      { error: () => m.trino_connection_url_credentials() }
+    ),
     authType: z.enum(['none', 'basic']).default('none'),
     authUsername: z.string().default(''),
     authPassword: z.string().default(''),
