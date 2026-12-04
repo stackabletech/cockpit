@@ -68,7 +68,7 @@ When introducing shortcuts, known issues, or deferred security work, file an iss
 
 ### Browser Compatibility
 
-The application must work in **Firefox** and **Chromium-based browsers**. Do not use browser-specific features or CSS without verifying cross-browser support. E2E tests run on both.
+The application must work in **Firefox** and **Chromium-based browsers**. Do not use browser-specific features or CSS without verifying cross-browser support. E2E and component tests run on both.
 
 ### CSS & Styling
 
@@ -249,19 +249,29 @@ Delete dead code rather than silencing knip. For genuine false positives, config
 
 ## Testing
 
-### Unit Tests
+### Choosing the Layer
+
+New pages, features and API endpoints need tests before the work is complete. Write each test at the lowest layer that can catch the bug, and don't repeat in E2E what a component or unit test already covers:
+
+- **Unit tests** (`server` project): parsers and pure logic.
+- **Component tests** (`client` project): interaction within one component — rendering, keyboard, focus, events, callbacks.
+- **E2E tests** (Playwright): flows across pages or through the server, persistence, auth, real backends (PostgreSQL, S3, Trino) and the axe accessibility scans.
+
+### Unit and Component Tests
 
 ```bash
 npm run test:unit            # Vitest
-npm run test:unit:coverage   # With coverage (run in CI)
+npm run test:unit:coverage   # With coverage, Chromium only (run in CI)
 ```
 
 Vitest has two projects (`vite.config.ts`):
 
-- `client` — `*.svelte.test.ts` / `*.svelte.spec.ts`, run in headless Chromium (component and rune tests). `src/test/setup-client.ts` loads `src/app.css`, so Tailwind/DaisyUI apply and hidden elements are really hidden. The viewport is 1280×800; test mobile layouts with `page.viewport()` and restore it afterwards
+- `client` — `*.svelte.test.ts` / `*.svelte.spec.ts`, run in headless Chromium and Firefox (component and rune tests). Firefox runs its files one at a time, because it moves focus between parallel pages. `src/test/setup-client.ts` loads `src/app.css`, so Tailwind/DaisyUI apply and hidden elements are really hidden. The viewport is 1280×800; test mobile layouts with `page.viewport()` and restore it afterwards
 - `server` — all other `*.test.ts` / `*.spec.ts`, run in Node
 
-Place unit tests next to the code they test. Add them for new server logic, stores and non-trivial components. Every test must assert (`requireAssertions`); use `src/lib/test-utils/mock-logger.ts` when testing server code that logs. The client project needs the Playwright Chromium browser.
+Place unit tests next to the code they test. Add them for new server logic, stores and non-trivial components. Every test must assert (`requireAssertions`); use `src/lib/test-utils/mock-logger.ts` when testing server code that logs. The client project needs the Playwright Chromium and Firefox browsers.
+
+Coverage is measured in Chromium only (v8 coverage doesn't support Firefox). CI fails below the thresholds in `vite.config.ts`; raise them when coverage goes up, never lower them.
 
 ### E2E Tests
 
@@ -271,7 +281,6 @@ npm run test:e2e             # Builds with .env.test, then runs Playwright
 
 Plain `playwright test` serves a stale build. The E2E setup starts PostgreSQL and Garage via testcontainers (requires Docker) plus mock OIDC and mock Trino servers (`e2e/support/`).
 
-- **Mandatory**: every new page, UI feature or API endpoint needs E2E tests before the work is complete — user flows (navigation, forms, filters) and API endpoints (status codes, response structure).
 - Run the E2E tests after UI, route, layout or form changes, and before committing UI changes.
 - Import `test` and `expect` from `e2e/support/fixtures.ts`, not `@playwright/test`. Its worker-scoped fixture logs each worker in via the mock OIDC server as its own user, so parallel workers never share server-side state. Opt out with `test.use({ storageState: { cookies: [], origins: [] } })`.
 
