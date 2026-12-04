@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import { browser } from '$app/environment';
@@ -661,7 +662,7 @@
         "
       >
         <div class="flex items-center gap-2">
-          <div class="tooltip tooltip-right" data-tip={m.trino_catalog_browser_toggle()}>
+          <Tooltip text={m.trino_catalog_browser_toggle()} orientation="right">
             <button
               type="button"
               class="btn btn-ghost btn-xs"
@@ -687,7 +688,7 @@
                 <IconPanelOpen class="size-4" aria-hidden="true" />
               {/if}
             </button>
-          </div>
+          </Tooltip>
           <span class="text-muted text-sm font-medium">{m.trino_editor_label()}</span>
           {#if charLimitReached}
             <span class="text-warning text-xs" role="status"

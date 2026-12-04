@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as m from '$lib/paraglide/messages.js';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { getLocale, setLocale, locales } from '$lib/paraglide/runtime.js';
   import IconLanguage from 'virtual:icons/material-symbols/language';
   import IconCheck from 'virtual:icons/material-symbols/check';
@@ -26,10 +27,7 @@
   }
 </script>
 
-<div
-  class={showLabel ? '' : 'tooltip tooltip-bottom z-150 before:z-200'}
-  data-tip={showLabel ? undefined : m.language_label()}
->
+<Tooltip text={showLabel ? undefined : m.language_label()} orientation="down">
   <button
     class={`
       btn btn-ghost btn-sm
@@ -46,7 +44,7 @@
       <span class="text-sm font-medium">{currentLocaleMeta.label()}</span>
     {/if}
   </button>
-</div>
+</Tooltip>
 <ul
   class="
     menu dropdown dropdown-end border-base-300 bg-base-100 w-40 rounded-lg

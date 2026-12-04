@@ -23,7 +23,7 @@
   import { parseStorageDrop, canStorageDrop } from '$lib/storage/drag-handlers.js';
   import OperationsButton from './OperationsButton.svelte';
   import ContextMenu, { type ContextMenuAction } from '$lib/components/ui/ContextMenu.svelte';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
   const storage = getStorageState();
   const uid = $props.id();
@@ -245,10 +245,7 @@
       motion-safe:transition-[width] motion-safe:duration-150 motion-safe:group-hover:delay-700
     "
   >
-    <TooltipTrigger
-      text={pinned ? m.storage_action_unpin() : m.storage_action_pin()}
-      orientation="down"
-    >
+    <Tooltip text={pinned ? m.storage_action_unpin() : m.storage_action_pin()} orientation="down">
       <button
         class="
             btn btn-ghost btn-xs group/pin z-60 size-5 p-0
@@ -276,7 +273,7 @@
           </span>
         </span>
       </button>
-    </TooltipTrigger>
+    </Tooltip>
   </span>
 {/snippet}
 
@@ -360,7 +357,7 @@
           collapsedDropdownOpen = false;
         }}
       >
-        <div class="tooltip tooltip-bottom" data-tip={m.storage_breadcrumb_more()}>
+        <Tooltip text={m.storage_breadcrumb_more()} orientation="down">
           <button
             tabindex="0"
             class="
@@ -373,7 +370,7 @@
           >
             <IconMoreHoriz class="size-4" aria-hidden="true" />
           </button>
-        </div>
+        </Tooltip>
         <ul
           tabindex="0"
           role="listbox"
@@ -526,22 +523,24 @@
 
   <!-- Item count badges -->
   <div class="flex shrink-0 items-center gap-1.5">
-    <span
-      class="tooltip tooltip-bottom badge badge-soft badge-primary badge-sm pointer-events-none z-30 gap-1"
-      data-tip={m.storage_folder_count({ count: storage.folders.length })}
-    >
-      <IconFolderOutline class="size-4" aria-hidden="true" />
-      <span class="font-bold" aria-hidden="true">{storage.folders.length}</span>
-      <span class="sr-only">{m.storage_folder_count({ count: storage.folders.length })}</span>
-    </span>
-    <span
-      class="tooltip tooltip-bottom badge badge-soft badge-primary badge-sm pointer-events-none z-30 gap-1"
-      data-tip={m.storage_file_count({ count: storage.files.length })}
-    >
-      <IconDescriptionOutline class="size-4" aria-hidden="true" />
-      <span class="font-bold" aria-hidden="true">{storage.files.length}</span>
-      <span class="sr-only">{m.storage_file_count({ count: storage.files.length })}</span>
-    </span>
+    <Tooltip text={m.storage_folder_count({ count: storage.folders.length })} orientation="down">
+      <!-- Focusable, so that keyboard users get the tooltip too. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <span class="badge badge-soft badge-primary badge-sm gap-1" tabindex="0">
+        <IconFolderOutline class="size-4" aria-hidden="true" />
+        <span class="font-bold" aria-hidden="true">{storage.folders.length}</span>
+        <span class="sr-only">{m.storage_folder_count({ count: storage.folders.length })}</span>
+      </span>
+    </Tooltip>
+    <Tooltip text={m.storage_file_count({ count: storage.files.length })} orientation="down">
+      <!-- Focusable, so that keyboard users get the tooltip too. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <span class="badge badge-soft badge-primary badge-sm gap-1" tabindex="0">
+        <IconDescriptionOutline class="size-4" aria-hidden="true" />
+        <span class="font-bold" aria-hidden="true">{storage.files.length}</span>
+        <span class="sr-only">{m.storage_file_count({ count: storage.files.length })}</span>
+      </span>
+    </Tooltip>
   </div>
 
   <!-- Multi-select toggle -->

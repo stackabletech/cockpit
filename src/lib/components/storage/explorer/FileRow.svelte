@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import IconMoreHoriz from 'virtual:icons/material-symbols/more-horiz';
   import { keyToName, formatFileSize, isArchiveExtension } from '$lib/storage/utils.js';
   import type { StorageObject } from '$lib/storage/types.js';
@@ -65,7 +66,7 @@
   <td class="text-right font-mono text-sm">{formatFileSize(file.size)}</td>
   <td class="text-muted text-sm"><TimestampDisplay date={file.lastModified} relative /></td>
   <td class="w-10 py-0 pr-2 text-right">
-    <div class="tooltip tooltip-left" data-tip={m.storage_context_menu_actions()}>
+    <Tooltip text={m.storage_context_menu_actions()} orientation="left">
       <button
         class="btn btn-ghost btn-xs text-muted"
         aria-label={m.storage_action_actions_for({ name: keyToName(file.key) })}
@@ -73,6 +74,6 @@
       >
         <IconMoreHoriz class="size-4" aria-hidden="true" />
       </button>
-    </div>
+    </Tooltip>
   </td>
 </tr>

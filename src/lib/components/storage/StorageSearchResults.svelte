@@ -212,7 +212,7 @@
                 ><td class="text-muted font-mono text-xs"
                   >{result.isDirectory ? '-' : formatFileSize(result.size)}</td
                 ><td class="text-muted font-mono text-xs"
-                  ><TimestampDisplay date={result.lastModified} tooltip="tooltip-left" /></td
+                  ><TimestampDisplay date={result.lastModified} tooltip="left" /></td
                 ></tr
               >{/each}</tbody
           >

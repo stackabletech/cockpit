@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as m from '$lib/paraglide/messages.js';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import type { RecentSearchEntry } from '$lib/storage/types.js';
   import IconExpandLess from 'virtual:icons/material-symbols/expand-less';
   import IconExpandMore from 'virtual:icons/material-symbols/expand-more';
@@ -91,7 +91,7 @@
       </span>
     </button>
     {#if multipleBuckets}
-      <TooltipTrigger text={m.storage_search_recent_toggle_buckets()} orientation="up">
+      <Tooltip text={m.storage_search_recent_toggle_buckets()} orientation="up">
         <button
           type="button"
           class="btn btn-ghost btn-xs btn-square mr-2 shrink-0"
@@ -106,7 +106,7 @@
             <IconExpandMore class="size-4" aria-hidden="true" />
           {/if}
         </button>
-      </TooltipTrigger>
+      </Tooltip>
     {/if}
   </div>
   {#if multipleBuckets && expanded}
@@ -132,7 +132,7 @@
         {#each entry.buckets as bucket (bucket)}
           {@const checked = selected.includes(bucket)}
           <li class="min-w-0">
-            <TooltipTrigger text={bucket} orientation="up">
+            <Tooltip text={bucket} orientation="up">
               <label
                 class="label flex min-w-0 cursor-pointer justify-start gap-2 py-1"
                 for="{uid}-{bucket}"
@@ -147,7 +147,7 @@
                 />
                 <span class="min-w-0 truncate font-mono text-xs">{bucket}</span>
               </label>
-            </TooltipTrigger>
+            </Tooltip>
           </li>
         {/each}
       </ul>
