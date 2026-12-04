@@ -46,6 +46,13 @@ export const dashboardBookmarksTotal = new Counter({
   registers: [register]
 });
 
+export const storageMultipartUploadsTotal = new Counter({
+  name: 'storage_multipart_uploads_total',
+  help: 'Storage browser multipart uploads, by operation (create, complete, abort) and outcome',
+  labelNames: ['operation', 'outcome'],
+  registers: [register]
+});
+
 export const storageTransferItemsTotal = new Counter({
   name: 'storage_transfer_items_total',
   help: 'Selected items of storage copy, move and rename transfers, by final status',

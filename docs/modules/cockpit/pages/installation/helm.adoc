@@ -62,22 +62,18 @@ For plain nginx, set `proxy_buffer_size 16k;` and `proxy_busy_buffers_size 16k;`
 
 === Request body size
 
-The storage browser uploads each file in a single request of up to `config.bodySizeLimit` (default `5G`).
-Proxies with a smaller body limit answer larger uploads with `413 Payload Too Large`, for example ingress-nginx and nginx with their default `1m`.
-Raise the limit to match, and stream uploads instead of buffering them on the proxy's disk first:
+Uploads send files in parts of 5 MiB, and the text editor saves files of up to `storage.maxEditableFileSize`.
+Proxies must accept request bodies of at least `config.bodySizeLimit` (`6M` by default).
+ingress-nginx and nginx allow `1m` by default:
 
 [source,yaml]
 ----
 ingress:
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "5g"
-    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-body-size: "6m"
 ----
 
-For plain nginx, set `client_max_body_size 5g;` and `proxy_request_buffering off;`.
-
-An upload must also finish within `config.requestTimeout` seconds (default `3600`, so 5 GB need about 12 Mbit/s).
-The nginx timeouts `client_body_timeout` and `proxy_send_timeout` only limit the time between two reads or writes, so their defaults don't cut off long uploads.
+For plain nginx, set `client_max_body_size 6m;`.
 
 == CA certificates
 

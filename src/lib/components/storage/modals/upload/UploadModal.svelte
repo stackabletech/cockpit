@@ -11,6 +11,7 @@
   import * as m from '$lib/paraglide/messages.js';
   import Modal from '$lib/components/ui/Modal.svelte';
   import { checkObjectExists, uploadFile } from '$lib/storage/upload.js';
+  import { MAX_UPLOAD_FILE_SIZE } from '$lib/storage/multipart.js';
   import { StorageError } from '$lib/storage/errors.js';
   import { formatFileSize, keyToName } from '$lib/storage/utils.js';
   import { connectionStore } from '$lib/storage/connection-store.svelte.js';
@@ -445,6 +446,11 @@
         return m.storage_upload_error_invalid_part();
       case 'file_too_large':
         return m.storage_upload_error_file_too_large();
+      case 'exceeds_upload_limit':
+        return m.storage_upload_error_exceeds_upload_limit({
+          // No fixed-width padding inside a sentence.
+          size: formatFileSize(MAX_UPLOAD_FILE_SIZE, undefined, {})
+        });
       case 'server_error':
         return m.storage_upload_error_server_error();
       default:

@@ -5,6 +5,7 @@ import type {
   SearchResultItem
 } from '$lib/storage/types.js';
 import type { LifecycleRule, BucketAcl, BucketVersioning } from '$lib/storage/details-types.js';
+import type { UploadedPart } from '$lib/storage/multipart.js';
 
 export type { DeleteObjectsResult };
 
@@ -80,6 +81,17 @@ export interface StorageProvider {
     contentType: string,
     contentLength?: number
   ): Promise<void>;
+  /**
+   * Start a multipart upload driven by the client, one part per request.
+   * Returns the upload id that the part, complete and abort calls refer to.
+   */
+  createMultipartUpload(key: string, contentType: string): Promise<string>;
+  /** Upload part `partNumber` (1-based) of a multipart upload. Returns its ETag. */
+  uploadPart(key: string, uploadId: string, partNumber: number, body: Buffer): Promise<string>;
+  /** Assemble the uploaded parts into the object. */
+  completeMultipartUpload(key: string, uploadId: string, parts: UploadedPart[]): Promise<void>;
+  /** Discard a multipart upload and the parts uploaded so far. */
+  abortMultipartUpload(key: string, uploadId: string): Promise<void>;
   /**
    * Replace an existing object in a single request, but only if its current
    * ETag still equals `etag` (S3 conditional write, `If-Match`). Throws an
