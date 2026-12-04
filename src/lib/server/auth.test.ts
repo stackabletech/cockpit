@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parseAdditionalUserInputFromProviderProfile } from 'better-auth/db';
+import { decryptOAuthToken, setTokenUtil } from 'better-auth/oauth2';
 import { auth } from './auth.js';
 
 const hooks = auth.options.databaseHooks.user;
@@ -35,6 +36,22 @@ describe('user.additionalFields.trinoUser', () => {
 
   it('leaves other user updates alone', async () => {
     await expect(update({ emailVerified: true }, '/update-user')).resolves.toBeUndefined();
+  });
+});
+
+describe('OAuth token storage', () => {
+  // auth.$context is typed with the inferred options, which do not satisfy AuthContext.
+  const encrypt = async (token: string) => setTokenUtil(token, (await auth.$context) as never);
+  const decrypt = async (token: string) => decryptOAuthToken(token, (await auth.$context) as never);
+
+  it('encrypts tokens before they are stored', async () => {
+    const stored = await encrypt('plain-refresh-token');
+    expect(stored).not.toContain('plain-refresh-token');
+    expect(await decrypt(stored!)).toBe('plain-refresh-token');
+  });
+
+  it('still reads tokens stored before encryption was enabled', async () => {
+    expect(await decrypt('eyJhbGciOiJSUzI1NiJ9.legacy')).toBe('eyJhbGciOiJSUzI1NiJ9.legacy');
   });
 });
 

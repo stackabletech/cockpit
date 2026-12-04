@@ -82,6 +82,10 @@ export const auth = betterAuth({
   baseURL: env.STACKABLE_COCKPIT_BASE_URL,
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   account: {
+    // Encrypts access and refresh tokens with the session secret. better-auth stores the
+    // ID token unencrypted. Cockpit reads none of them. Existing plaintext tokens are
+    // still read and are replaced on the user's next login.
+    encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
       trustedProviders: ['oidc']
