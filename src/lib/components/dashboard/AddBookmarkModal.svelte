@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import Modal from '$lib/components/ui/Modal.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { getProduct, PRODUCTS, type Product } from '$lib/dashboard/products';
   import ProductIcon from './ProductIcon.svelte';
   import {
@@ -18,6 +19,7 @@
   } from '$lib/dashboard/types';
   import * as m from '$lib/paraglide/messages.js';
   import IconClose from 'virtual:icons/material-symbols/close';
+  import IconDelete from 'virtual:icons/material-symbols/delete';
 
   let {
     open = $bindable(false),
@@ -142,10 +144,6 @@
   function handleDeleteClick() {
     if (saving) return;
     confirmDeleteOpen = true;
-  }
-
-  function handleDeleteCancel() {
-    confirmDeleteOpen = false;
   }
 
   async function handleDeleteConfirm() {
@@ -348,21 +346,13 @@
   </div>
 </Modal>
 
-<Modal bind:open={confirmDeleteOpen} aria-labelledby="{uid}-delete-title">
-  <div class="modal-box max-w-sm">
-    <h3 id="{uid}-delete-title" class="text-error text-lg font-bold">
-      {m.bookmark_delete_confirm_title()}
-    </h3>
-    <p class="text-base-content/80 mt-3 text-sm">
-      {m.bookmark_delete_confirm_message({ name: bookmark?.name ?? name.trim() })}
-    </p>
-    <div class="modal-action">
-      <button type="button" class="btn btn-ghost" onclick={handleDeleteCancel}>
-        {m.bookmark_cancel()}
-      </button>
-      <button type="button" class="btn btn-error" onclick={handleDeleteConfirm}>
-        {m.bookmark_delete()}
-      </button>
-    </div>
-  </div>
-</Modal>
+<ConfirmDialog
+  bind:open={confirmDeleteOpen}
+  variant="danger"
+  icon={IconDelete}
+  title={m.bookmark_delete_confirm_title()}
+  message={m.bookmark_delete_confirm_message({ name: bookmark?.name ?? name.trim() })}
+  confirmLabel={m.bookmark_delete()}
+  cancelLabel={m.bookmark_cancel()}
+  onconfirm={handleDeleteConfirm}
+/>

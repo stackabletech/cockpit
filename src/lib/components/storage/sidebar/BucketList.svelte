@@ -8,7 +8,7 @@
   import IconFolderOutline from 'virtual:icons/material-symbols/folder-outline';
   import IconGridView from 'virtual:icons/material-symbols/grid-view';
   import IconPowerOff from 'virtual:icons/material-symbols/power-settings-new';
-  import Modal from '$lib/components/ui/Modal.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
   import * as m from '$lib/paraglide/messages.js';
   import { getStorageState } from '$lib/storage/context.js';
@@ -268,26 +268,16 @@
     />
 
     <!-- Disconnect confirmation modal -->
-    <Modal bind:open={disconnectConfirmOpen}>
-      <div class="modal-box max-w-sm">
-        <h3 class="mb-3 flex items-center gap-2 text-lg font-bold">
-          <IconPowerOff class="text-error size-5 shrink-0" aria-hidden="true" />
-          {m.storage_disconnect_confirm_title()}
-        </h3>
-        <p class="text-base-content/80 text-sm">
-          {m.storage_disconnect_confirm_message()}
-        </p>
-        <div class="modal-action mt-6">
-          <button class="btn btn-ghost" onclick={() => (disconnectConfirmOpen = false)}>
-            {m.storage_disconnect_cancel()}
-          </button>
-          <button class="btn btn-outline btn-error" onclick={confirmDisconnect}>
-            <IconPowerOff class="size-4" aria-hidden="true" />
-            {m.storage_disconnect_confirm_button()}
-          </button>
-        </div>
-      </div>
-    </Modal>
+    <ConfirmDialog
+      bind:open={disconnectConfirmOpen}
+      variant="danger"
+      icon={IconPowerOff}
+      title={m.storage_disconnect_confirm_title()}
+      message={m.storage_disconnect_confirm_message()}
+      confirmLabel={m.storage_disconnect_confirm_button()}
+      cancelLabel={m.storage_disconnect_cancel()}
+      onconfirm={confirmDisconnect}
+    />
   {/if}
 
   <ResizeHandle panel={resize} />
