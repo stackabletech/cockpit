@@ -5,11 +5,6 @@
   import { getLocale } from '$lib/paraglide/runtime.js';
   import * as m from '$lib/paraglide/messages.js';
   import { formatDateValue, parseDateInput } from '$lib/storage/search-filter.js';
-  import {
-    positionPopoverRelativeToTrigger,
-    supportsAnchorPositioning,
-    trackPopover
-  } from '$lib/components/popover-position.js';
   import IconCalendar from 'virtual:icons/material-symbols/calendar-today';
   import IconChevronLeft from 'virtual:icons/material-symbols/chevron-left';
   import IconChevronRight from 'virtual:icons/material-symbols/chevron-right';
@@ -71,10 +66,6 @@
   let viewYear = $state(0);
   let viewMonth = $state(0);
   const focusedDate = new SvelteDate();
-  $effect(() => {
-    if (open && triggerEl && popoverEl && !supportsAnchorPositioning())
-      return trackPopover(triggerEl, popoverEl, { align: 'end' });
-  });
   async function focusDate(date: Date): Promise<void> {
     focusedDate.setTime(date.getTime());
     viewYear = date.getFullYear();
@@ -133,9 +124,6 @@
       void focusDate(base);
       viewYear = base.getFullYear();
       viewMonth = base.getMonth();
-      if (!supportsAnchorPositioning() && triggerEl && popoverEl) {
-        positionPopoverRelativeToTrigger(triggerEl, popoverEl, { align: 'end' });
-      }
     } else {
       // Return focus only if it was inside the calendar (or got dropped on
       // body); a click on another control must keep focus there.
