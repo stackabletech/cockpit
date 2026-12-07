@@ -1,17 +1,14 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
-  import { browser } from '$app/environment';
   import * as m from '$lib/paraglide/messages.js';
   import IconClose from 'virtual:icons/material-symbols/close';
-  import IconMenu from 'virtual:icons/material-symbols/menu';
-  import IconPanelClose from 'virtual:icons/material-symbols/left-panel-close-outline';
   import IconPanelOpen from 'virtual:icons/material-symbols/left-panel-open-outline';
   import IconOpenInNew from 'virtual:icons/material-symbols/open-in-new';
   import MonacoEditor from '$lib/components/editor/MonacoEditor.svelte';
   import CatalogBrowser from '$lib/components/catalog/CatalogBrowser.svelte';
-  import ResizeHandle from '$lib/components/storage/sidebar/ResizeHandle.svelte';
-  import { createResizablePanel } from '$lib/components/storage/sidebar/resizable-panel.svelte.js';
+  import ResizeHandle from '$lib/components/ui/ResizeHandle.svelte';
+  import { createResizablePanel } from '$lib/components/ui/resizable-panel.svelte.js';
   import Modal from '$lib/components/ui/Modal.svelte';
   import { readStorage, writeStorage } from '$lib/client/local-storage';
   import { superForm } from 'sveltekit-superforms';
@@ -49,7 +46,7 @@
 
   // Drag-to-resize state for the desktop catalog browser panel (width persisted).
   const catalogResize = createResizablePanel({
-    storageKey: 'trino_catalog_browser_width',
+    id: 'trino-catalog-browser',
     defaultWidth: 288, // matches the previous fixed w-72
     minWidth: 240,
     maxWidth: 560
@@ -63,14 +60,6 @@
   // Signal to trigger catalog browser load (1 = load on mount).
   let catalogVersion = $state(0);
 
-  // Catalog browser state. On mobile, always start closed; on desktop, restore from localStorage.
-  function getInitialCatalogOpen(): boolean {
-    if (!browser) return false;
-    const isMobile = !window.matchMedia('(min-width: 1024px)').matches;
-    if (isMobile) return false;
-    return (readStorage('trino_catalog_browser_open') ?? 'true') === 'true';
-  }
-  let catalogBrowserOpen = $state(getInitialCatalogOpen());
   let monacoEditor = $state<MonacoEditor | undefined>(undefined);
   // Running needs the editor's cursor and selection, which exist only once Monaco has loaded
   let editorReady = $state(false);
@@ -186,7 +175,6 @@
     if (!hydrated) return;
     writeStorage('trino_default_catalog', defaultCatalog);
     writeStorage('trino_default_schema', defaultSchema);
-    writeStorage('trino_catalog_browser_open', String(catalogBrowserOpen));
   });
 
   // Handle tab switches: save/restore Monaco view state.
@@ -356,14 +344,6 @@
     }
   }
 
-  function toggleCatalogBrowser() {
-    if (browser && !window.matchMedia('(min-width: 1024px)').matches) {
-      mobileCatalogOpen = !mobileCatalogOpen;
-    } else {
-      catalogBrowserOpen = !catalogBrowserOpen;
-    }
-  }
-
   function handleTabSelect(id: string) {
     tabStore.switchTab(id);
   }
@@ -403,19 +383,14 @@
     <aside
       class="
         border-base-300 bg-base-100 flex h-full flex-col overflow-hidden rounded-xl
-        border ease-out
-        {catalogResize.isDragging ? '' : 'transition-[width] duration-200'}
-        {catalogBrowserOpen ? '' : 'invisible border-0'}"
-      style="width: {catalogBrowserOpen ? catalogResize.width : 0}px"
+        border
+      "
+      style="width: {catalogResize.cssWidth}"
     >
-      <!-- Fixed open width so content doesn't reflow while the aside animates to 0. -->
-      <div
-        class="border-base-300 flex items-center justify-between border-b px-3 py-2"
-        style="width: {catalogResize.width}px"
-      >
+      <div class="border-base-300 flex items-center justify-between border-b px-3 py-2">
         <span class="text-muted text-sm font-medium">{m.trino_catalog_browser()}</span>
       </div>
-      <div class="min-h-0 flex-1" style="width: {catalogResize.width}px">
+      <div class="min-h-0 flex-1">
         <CatalogBrowser
           connectionVersion={catalogVersion}
           bind:defaultCatalog
@@ -424,9 +399,7 @@
         />
       </div>
     </aside>
-    {#if catalogBrowserOpen}
-      <ResizeHandle panel={catalogResize} label={m.trino_catalog_resize_handle()} />
-    {/if}
+    <ResizeHandle panel={catalogResize} label={m.trino_catalog_resize_handle()} />
   </div>
 
   <!-- Mobile catalog browser overlay -->
@@ -661,31 +634,15 @@
         "
       >
         <div class="flex items-center gap-2">
-          <div class="tooltip tooltip-right" data-tip={m.trino_catalog_browser_toggle()}>
+          <!-- Mobile only: the desktop catalog browser is always shown. -->
+          <div class="tooltip tooltip-right lg:hidden" data-tip={m.trino_catalog_browser_toggle()}>
             <button
               type="button"
               class="btn btn-ghost btn-xs"
-              onclick={toggleCatalogBrowser}
+              onclick={() => (mobileCatalogOpen = true)}
               aria-label={m.trino_catalog_browser_toggle()}
             >
-              {#if catalogBrowserOpen}
-                <IconPanelClose
-                  class="
-                    hidden size-4
-                    lg:block
-                  "
-                  aria-hidden="true"
-                />
-                <IconMenu
-                  class="
-                    size-4
-                    lg:hidden
-                  "
-                  aria-hidden="true"
-                />
-              {:else}
-                <IconPanelOpen class="size-4" aria-hidden="true" />
-              {/if}
+              <IconPanelOpen class="size-4" aria-hidden="true" />
             </button>
           </div>
           <span class="text-muted text-sm font-medium">{m.trino_editor_label()}</span>
