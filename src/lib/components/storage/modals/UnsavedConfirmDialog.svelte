@@ -22,7 +22,7 @@
   onconfirm={onSave}
 >
   {#snippet extraActions()}
-    <button type="button" class="btn btn-outline" onclick={onDiscard}>
+    <button type="button" class="btn btn-outline btn-error" onclick={onDiscard}>
       {m.storage_editor_discard()}
     </button>
   {/snippet}
