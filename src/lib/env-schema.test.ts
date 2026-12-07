@@ -60,6 +60,15 @@ describe('envUrl', () => {
     expect(envUrl.safeParse('trino.example.com:8443').success).toBe(false);
     expect(envUrl.safeParse('ftp://trino.example.com').success).toBe(false);
   });
+
+  it('rejects credentials without echoing them', () => {
+    expect(() =>
+      parseEnv(z.object({ TRINO_URL: envUrl }), {
+        TRINO_URL: 'https://admin:s3cret@trino.example.com'
+      })
+    ).toThrow(/^Invalid configuration:\n- TRINO_URL: must not contain credentials$/);
+    expect(envUrl.safeParse('https://admin@trino.example.com').success).toBe(false);
+  });
 });
 
 describe('envList', () => {

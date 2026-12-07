@@ -40,8 +40,23 @@ export const envOptionalInteger = z.preprocess(
 /** A trimmed string, or `undefined` when unset. */
 export const envString = z.preprocess(blankAsUnset, z.string().optional());
 
-/** An `http` or `https` URL, or `undefined` when unset. */
-export const envUrl = z.preprocess(blankAsUnset, z.url({ protocol: /^https?$/ }).optional());
+/**
+ * An `http` or `https` URL without credentials, or `undefined` when unset. fetch rejects URLs
+ * with credentials, and the configured URLs are logged.
+ */
+export const envUrl = z.preprocess(
+  blankAsUnset,
+  z
+    .url({ protocol: /^https?$/, abort: true })
+    .refine(
+      (url) => {
+        const { username, password } = new URL(url);
+        return !username && !password;
+      },
+      { error: 'must not contain credentials' }
+    )
+    .optional()
+);
 
 /** A list of non-empty entries separated by `separator`. */
 export function envList(defaultValue: string[], separator: RegExp | string = ',') {

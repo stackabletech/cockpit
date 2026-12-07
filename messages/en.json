@@ -91,6 +91,7 @@
   "trino_save_connection": "Save",
   "trino_connection_saved": "Connection saved.",
   "trino_connection_url_invalid": "Enter a valid URL, e.g. https://trino.example.com:8443.",
+  "trino_connection_url_credentials": "Enter credentials under Basic authentication, not in the URL.",
   "trino_auth_username_required": "Username is required for basic authentication",
   "trino_auth_password_required": "Password is required for basic authentication",
   "trino_connection_test_timeout": "Connection test timed out",

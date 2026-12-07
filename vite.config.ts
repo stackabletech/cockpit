@@ -35,7 +35,9 @@ export default defineConfig({
         'src/lib/paraglide/**',
         'src/lib/editor/generated/**',
         'src/lib/server/migrations/**'
-      ]
+      ],
+      // Ratchet: just below the current totals. Raise them when coverage goes up, never lower them.
+      thresholds: { statements: 60, branches: 50, functions: 60, lines: 60 }
     },
     expect: { requireAssertions: true },
     projects: [
@@ -46,7 +48,12 @@ export default defineConfig({
           browser: {
             enabled: true,
             provider: playwright(),
-            instances: [{ browser: 'chromium', headless: true }],
+            instances: [
+              { browser: 'chromium', headless: true },
+              // In parallel files Firefox moves focus between pages, so tests that rely on
+              // focus (inline rename, focus-driven menus) fail at random.
+              { browser: 'firefox', headless: true, fileParallelism: false }
+            ],
             viewport: { width: 1280, height: 800 }
           },
           include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
