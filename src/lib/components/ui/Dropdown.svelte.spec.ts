@@ -39,6 +39,21 @@ describe('Dropdown', () => {
     expect(panelRect.top - triggerRect.bottom).toBeLessThan(16);
   });
 
+  it('leaves opening from the trigger to the browser', async () => {
+    // Showing a popover again while the browser shows it throws in Firefox.
+    const toggle = vi.spyOn(HTMLElement.prototype, 'togglePopover');
+    try {
+      render(DropdownWrapper);
+      await trigger().click();
+      await expect.element(panel()).toBeVisible();
+      await expect.element(trigger()).toHaveAttribute('aria-expanded', 'true');
+
+      expect(toggle).not.toHaveBeenCalled();
+    } finally {
+      toggle.mockRestore();
+    }
+  });
+
   it('closes on Escape and gives the focus back to the trigger', async () => {
     render(DropdownWrapper, { onopen: (p) => p.querySelector('input')?.focus() });
     await trigger().click();
@@ -51,21 +66,25 @@ describe('Dropdown', () => {
     await expect.element(trigger()).toHaveFocus();
   });
 
-  it('keeps its content while the panel fades out after closing', async () => {
-    render(DropdownWrapper);
-    await trigger().click();
-    await expect.element(panel()).toBeVisible();
-    const popover = panel().element() as HTMLElement;
-    const closed = new Promise((resolve) => popover.addEventListener('toggle', resolve));
+  // Without `overlay` (Firefox) the popover leaves the top layer at once and does not fade out.
+  it.runIf(CSS.supports('overlay', 'auto'))(
+    'keeps its content while the panel fades out after closing',
+    async () => {
+      render(DropdownWrapper);
+      await trigger().click();
+      await expect.element(panel()).toBeVisible();
+      const popover = panel().element() as HTMLElement;
+      const closed = new Promise((resolve) => popover.addEventListener('toggle', resolve));
 
-    await userEvent.keyboard('{Escape}');
-    await closed;
+      await userEvent.keyboard('{Escape}');
+      await closed;
 
-    expect(popover.matches(':popover-open')).toBe(false);
-    expect(popover.getAnimations().length).toBeGreaterThan(0);
-    expect(popover.querySelector('input')).not.toBeNull();
-    await expect.poll(() => popover.querySelector('input')).toBeNull();
-  });
+      expect(popover.matches(':popover-open')).toBe(false);
+      expect(popover.getAnimations().length).toBeGreaterThan(0);
+      expect(popover.querySelector('input')).not.toBeNull();
+      await expect.poll(() => popover.querySelector('input')).toBeNull();
+    }
+  );
 
   it('closes on an outside click without taking the focus', async () => {
     render(DropdownWrapper);

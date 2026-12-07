@@ -90,7 +90,7 @@
 
   function handleBeforeToggle(e: ToggleEvent) {
     // Synchronous, unlike `toggle`: the content is there by the time the popover shows.
-    if (e.newState === 'open') open = shown = true;
+    if (e.newState === 'open') shown = true;
     // Hiding drops the focus to <body> when it is inside the panel; give it back to the trigger.
     else returnFocus = !!panelEl?.contains(document.activeElement);
   }
