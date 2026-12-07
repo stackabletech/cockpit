@@ -60,9 +60,8 @@ export async function waitForQueryComplete(page: Page) {
 /**
  * Ensure the catalog browser panel/dialog is visible.
  *
- * On desktop the panel may already be open (from localStorage). On mobile the
- * browser is always initially closed, so we click the toggle button to open
- * it as a full-screen dialog.
+ * On desktop the panel is always shown. On mobile the browser is initially
+ * closed, so we click the toggle button to open it as a full-screen dialog.
  */
 export async function ensureCatalogBrowserOpen(page: Page) {
   const catalogNav = page.getByRole('navigation', { name: 'Catalog browser' });

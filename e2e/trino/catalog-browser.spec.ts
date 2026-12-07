@@ -6,9 +6,6 @@ test.describe('Catalog browser', () => {
 
   test.beforeEach(async ({ page }) => {
     await setTabSql(page, 'SELECT 1');
-    await page.addInitScript(() => {
-      localStorage.setItem('trino_catalog_browser_open', 'true');
-    });
     await page.goto('/trino');
     await waitForHydration(page);
   });
@@ -45,20 +42,10 @@ test.describe('Catalog browser', () => {
     await expect(browser.getByText('The server could not be reached.')).toBeVisible();
   });
 
-  test('catalog browser can be toggled', async ({ page }) => {
-    await ensureCatalogBrowserOpen(page);
-
-    const browser = page.getByRole('navigation', { name: 'Catalog browser' });
-    await expect(browser).toBeVisible();
-
-    // Close the browser.
-    await page.getByRole('button', { name: 'Toggle catalog browser' }).first().click();
-
-    await expect(browser).not.toBeVisible();
-
-    // Reopen via the same toggle button in the editor header.
-    await page.getByRole('button', { name: 'Toggle catalog browser' }).click();
-    await expect(browser).toBeVisible();
+  test('catalog browser is always shown on desktop', async ({ page }) => {
+    await expect(page.getByRole('navigation', { name: 'Catalog browser' })).toBeVisible();
+    // The toggle only exists for the mobile overlay.
+    await expect(page.getByRole('button', { name: 'Toggle catalog browser' })).toBeHidden();
   });
 
   test('expanding a catalog loads schemas', async ({ page }) => {
@@ -233,25 +220,34 @@ test.describe('Catalog browser', () => {
 
     await expect(handle).toHaveAttribute('aria-valuenow', String(before + 20));
 
-    const stored = await page.evaluate(() => localStorage.getItem('trino_catalog_browser_width'));
+    const stored = await page.evaluate(() =>
+      localStorage.getItem('panel_width:trino-catalog-browser')
+    );
     expect(Number(stored)).toBe(before + 20);
 
     // Width persists across reload.
     await page.reload();
     await waitForHydration(page);
     await ensureCatalogBrowserOpen(page);
-    await expect(page.getByRole('separator', { name: 'Resize catalog browser' })).toHaveAttribute(
-      'aria-valuenow',
-      String(before + 20)
-    );
+    const restored = page.getByRole('separator', { name: 'Resize catalog browser' });
+    await expect(restored).toHaveAttribute('aria-valuenow', String(before + 20));
+    // The handle sits next to the aside, which has the restored width.
+    const aside = restored.locator('..').locator('aside');
+    await expect.poll(async () => (await aside.boundingBox())?.width).toBe(before + 20);
+  });
+
+  test('catalog browser is rendered open before hydration', async ({ page }) => {
+    // Without the app's JavaScript the page shows what the server rendered.
+    await page.route('**/_app/immutable/**/*.js', (route) => route.abort());
+    await page.reload();
+    const handle = page.getByRole('separator', { name: 'Resize catalog browser' });
+    const aside = handle.locator('..').locator('aside');
+    expect((await aside.boundingBox())?.width).toBe(288);
   });
 
   test('browser is hidden by default on mobile', async ({ page }) => {
     // Set mobile viewport.
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.addInitScript(() => {
-      localStorage.setItem('trino_catalog_browser_open', 'false');
-    });
     await page.goto('/trino');
     await waitForHydration(page);
 
