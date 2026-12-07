@@ -129,10 +129,10 @@ ENV STACKABLE_USER_UID=782252253 \
     NODE_ENV=production
 
 # adapter-node rejects request bodies above BODY_SIZE_LIMIT (default 512K).
-# The storage browser uploads files in parts of 5 MiB, and the text editor saves
+# The storage browser uploads files in chunks of 5 MiB, and the text editor saves
 # whole files of up to PUBLIC_STACKABLE_COCKPIT_MAX_EDITABLE_FILE_SIZE (default
-# 5 MiB), so the limit must be at least that. Raise it
-# together with the editable file size. The E2E app reads this value from here
+# 5 MiB), so the limit must be above that. Raise it together with the editable
+# file size. The E2E tests start the app with this value
 # (e2e/support/body-size-limit.ts).
 ENV BODY_SIZE_LIMIT=6M
 

@@ -66,7 +66,7 @@ Some pages send response headers larger than 4 KB (a `Link` header preloading th
 Proxies with a smaller header buffer answer them with `502 Bad Gateway`, for example ingress-nginx and nginx with their default `4k`.
 Raise the buffer to 16 KB: `nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"` for ingress-nginx, `proxy_buffer_size 16k;` and `proxy_busy_buffers_size 16k;` for nginx.
 
-The proxy must also accept request bodies up to `BODY_SIZE_LIMIT` (`6M`): uploads send 5 MiB parts. ingress-nginx and nginx allow `1m` by default; set `nginx.ingress.kubernetes.io/proxy-body-size: "6m"` or `client_max_body_size 6m;`.
+The proxy must also accept request bodies up to `BODY_SIZE_LIMIT` (`6M`): uploads send 5 MiB chunks, the smallest part size S3 allows. ingress-nginx and nginx allow `1m` by default; set `nginx.ingress.kubernetes.io/proxy-body-size: "6m"` or `client_max_body_size 6m;`.
 
 ### Docker
 
@@ -121,9 +121,9 @@ Invalid values (e.g. `abc` for an integer) stop the server at startup with an er
 
 ### Request Body Size
 
-| Variable          | Type             | Default                                       | Description                                                                                                                                                                                                                                                                                                                         | Example               |
-| ----------------- | ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `BODY_SIZE_LIMIT` | `string` (bytes) | `6M` in the container image (adapter: `512K`) | Maximum request body size accepted by the Node.js server ([adapter-node](https://svelte.dev/docs/kit/adapter-node#Environment-variables-BODY_SIZE_LIMIT)). Must be at least `5M`, the part size of uploads, and at least `PUBLIC_STACKABLE_COCKPIT_MAX_EDITABLE_FILE_SIZE`, otherwise saving larger files in the text editor fails. | `BODY_SIZE_LIMIT=12M` |
+| Variable          | Type             | Default | Description                                                                                                                                                                                                                                                                                                                                                                      | Example               |
+| ----------------- | ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `BODY_SIZE_LIMIT` | `string` (bytes) | `6M`    | Maximum request body size accepted by the Node.js server ([adapter-node](https://svelte.dev/docs/kit/adapter-node#Environment-variables-BODY_SIZE_LIMIT)). Uploads send files in chunks of 5 MiB (the S3 minimum part size), and the text editor saves whole files of up to `PUBLIC_STACKABLE_COCKPIT_MAX_EDITABLE_FILE_SIZE`. Set it above both; `6M` leaves 1 MiB of headroom. | `BODY_SIZE_LIMIT=12M` |
 
 ## Development
 

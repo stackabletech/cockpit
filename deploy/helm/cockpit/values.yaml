@@ -151,8 +151,9 @@ config:
   # Node.js environment
   nodeEnv: production
   # Maximum request body size (BODY_SIZE_LIMIT), e.g. "12M". Empty uses the image default (6M).
-  # Must be at least 5M, the part size of storage uploads, and the editable file size limit of
-  # the storage text editor (5 MiB by default).
+  # Uploads send files in chunks of 5 MiB (the minimum S3 part size), and the text editor
+  # saves whole files of up to storage.maxEditableFileSize (5 MiB by default). Set it above both;
+  # 6M leaves 1 MiB of headroom. Raise it when you raise storage.maxEditableFileSize.
   bodySizeLimit: ""
 
 # Scratch volume mounted at /tmp, used for the archive preview cache.

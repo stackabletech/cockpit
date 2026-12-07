@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- The S3 file browser uploads files larger than 5 MiB as multipart uploads, one request per 5 MiB part, up to about 48.8 GiB (52.4 GB) per file. Add an `AbortIncompleteMultipartUpload` lifecycle rule to clean up uploads interrupted by closing the browser.
+- The S3 file browser uploads files larger than 5 MiB as multipart uploads, one request per 5 MiB part, up to about 48.8 GiB (52.4 GB) per file. Uploads interrupted by closing the browser stay incomplete; clean them up with a lifecycle rule or your S3 implementation's own mechanism, see the storage module docs.
 - `BODY_SIZE_LIMIT` defaults to `6M` in the container image again, and the separate limit for requests other than uploads is gone. Proxies in front of Cockpit must accept 6 MiB request bodies.
   If you raised `BODY_SIZE_LIMIT` (Helm: `config.bodySizeLimit`) for large uploads, lower it back to `6M`: it now applies to every request, including unauthenticated ones. The ingress annotations `proxy-body-size: "5g"` and `proxy-request-buffering: "off"` are no longer needed; `6m` is enough.
 

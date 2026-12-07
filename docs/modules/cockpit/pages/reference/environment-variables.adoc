@@ -32,7 +32,7 @@ Cockpit does not start if a value is invalid, and the error names every invalid 
 |`BODY_SIZE_LIMIT`
 |`6M`
 |Maximum request body size.
-Must be at least `5M` for upload parts and at least `PUBLIC_STACKABLE_COCKPIT_MAX_EDITABLE_FILE_SIZE`.
+Must be above 5 MiB, the fixed chunk size of uploads, and above `PUBLIC_STACKABLE_COCKPIT_MAX_EDITABLE_FILE_SIZE`.
 
 |`LOG_LEVEL`
 |`info`
