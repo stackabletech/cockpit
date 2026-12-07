@@ -55,6 +55,12 @@ export default defineConfig({
   timeout: 20_000,
   globalTimeout: 40 * 60_000,
   retries: 2,
+  // Playwright's default reporter (dot on CI, list locally), plus the flaky
+  // tests in the GitHub Actions job summary.
+  reporter: [
+    [process.env.CI ? 'dot' : 'list'],
+    [path.join(import.meta.dirname, 'e2e/support/flaky-summary-reporter.ts')]
+  ],
   expect: {
     timeout: 10_000
   },

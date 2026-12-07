@@ -261,6 +261,23 @@ test.describe('Connection form (manual mode)', () => {
     ).toBeVisible();
   });
 
+  test('URL with credentials is rejected', async ({ page }) => {
+    await page.goto('/trino');
+    await waitForHydration(page);
+
+    await page.getByLabel('Edit connection').check();
+
+    const url = new URL(MOCK_TRINO_URL);
+    url.username = 'user';
+    url.password = 'secret';
+    await page.getByLabel('URL').fill(url.href);
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    await expect(
+      page.getByText('Enter credentials under Basic authentication, not in the URL.')
+    ).toBeVisible();
+  });
+
   test('basic auth requires username and password', async ({ page }) => {
     await page.goto('/trino');
     await waitForHydration(page);

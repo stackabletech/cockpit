@@ -91,6 +91,7 @@
   "trino_save_connection": "Speichern",
   "trino_connection_saved": "Verbindung gespeichert.",
   "trino_connection_url_invalid": "Bitte eine gültige URL eingeben, z. B. https://trino.example.com:8443.",
+  "trino_connection_url_credentials": "Zugangsdaten bitte unter Basic-Authentifizierung angeben, nicht in der URL.",
   "trino_auth_username_required": "Für Basic-Authentifizierung ist ein Benutzername erforderlich",
   "trino_auth_password_required": "Für Basic-Authentifizierung ist ein Passwort erforderlich",
   "trino_connection_test_timeout": "Zeitüberschreitung beim Verbindungstest",

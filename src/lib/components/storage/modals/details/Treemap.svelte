@@ -30,7 +30,7 @@
   const W = $derived(fullWidth && containerWidth > 4 ? containerWidth : 600);
 
   $effect(() => {
-    if (!containerEl || typeof ResizeObserver === 'undefined') return;
+    if (!containerEl) return;
     const ro = new ResizeObserver((entries) => {
       containerWidth = Math.round(entries[0].contentRect.width);
     });

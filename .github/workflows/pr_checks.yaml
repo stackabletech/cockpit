@@ -83,13 +83,17 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox
 
+      # Fails below the coverage thresholds in vite.config.ts
       - name: Run unit tests with coverage
         run: npm run test:unit:coverage
 
+      # v8 coverage only works in Chromium, so Firefox runs separately
+      - name: Run component tests in Firefox
+        run: npx vitest run --project client --browser.name=firefox
+
       # Reports overall + diff coverage as a job summary and a sticky PR comment.
-      # Informational only — coverage is not currently enforced as a merge gate.
       - name: Coverage report
         if: always() && github.event_name == 'pull_request'
         uses: davelosert/vitest-coverage-report-action@c4bbc33a89b7ace0e63d35f1f7d4bcee31155a73 # v2.13.0
