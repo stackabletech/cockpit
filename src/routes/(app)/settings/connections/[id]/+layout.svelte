@@ -4,10 +4,9 @@
   import { page } from '$app/state';
   import StorageConnectionSidebar from '$lib/components/storage/sidebar/StorageConnectionSidebar.svelte';
   import type { ConnectionMetadata } from '$lib/storage/connection-types.js';
-  import { connectionStore } from '$lib/storage/connection-store.svelte.js';
   import { setConnectionEditGuard, type ConnectionEditGuard } from '$lib/storage/context.js';
 
-  let { children } = $props();
+  let { data, children } = $props();
 
   const connectionId = $derived(page.params.id);
 
@@ -19,21 +18,15 @@
     void goto(resolve(`/settings/connections/${conn.id}/edit`));
   }
 
-  // Only /storage fills the store, so drop deleted connections here.
-  function handleDeleteSettled(connectionId: string, deleted: boolean) {
-    if (deleted) {
-      connectionStore.connections = connectionStore.connections.filter(
-        (c) => c.id !== connectionId
-      );
-    } else {
-      editGuard.restoreChanges?.();
-    }
+  // A successful delete redirects and reloads the connections, so only a failure needs handling.
+  function handleDeleteSettled(_connectionId: string, deleted: boolean) {
+    if (!deleted) editGuard.restoreChanges?.();
   }
 </script>
 
 <div class="flex flex-col gap-4 md:flex-row md:items-start">
   <StorageConnectionSidebar
-    connections={connectionStore.connections}
+    connections={data.connections}
     activeId={connectionId}
     onselect={handleSelect}
     onbeforedelete={() => editGuard.confirmDiscard?.() ?? Promise.resolve(true)}

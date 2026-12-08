@@ -99,11 +99,14 @@ test.describe('Storage — Connections management', () => {
 
     await openFirstConnectionEditPage(page);
 
+    await page.getByLabel('Connection name').fill('Renamed connection');
     await page.getByRole('button', { name: 'Save changes' }).click();
 
     await waitForHydration(page);
     await expect(page).toHaveURL('/settings/connections');
     await expect(page.getByRole('heading', { name: 'Manage connections' })).toBeVisible();
+    // The list comes from the settings layout, which stays mounted: it must reload after a save.
+    await expect(page.getByRole('table').getByText('Renamed connection')).toBeVisible();
   });
 
   test('edit page keeps the current name when the name field is cleared', async ({ page }) => {
@@ -359,8 +362,7 @@ test.describe('Storage — Connection edit sidebar', () => {
 
   /**
    * Saves two connections that differ in their access key, then opens the edit page of the most
-   * recent one from the saved connections sidebar, which stays filled when navigated from there.
-   * Returns the access keys in sidebar order.
+   * recent one from the saved connections sidebar. Returns the access keys in sidebar order.
    */
   async function openEditWithTwoConnections(page: Page): Promise<[string, string]> {
     const base = requireGarageCredentials();
@@ -503,5 +505,25 @@ test.describe('Storage — Connection edit sidebar', () => {
     // The changes are still guarded.
     await page.getByRole('link', { name: '← Manage connections' }).click();
     await expect(page.getByRole('heading', { name: 'Unsaved changes' })).toBeVisible();
+  });
+
+  test('the sidebar lists the connections after a reload and deletes from there', async ({
+    page
+  }) => {
+    await openEditWithTwoConnections(page);
+    const savedItems = page.getByRole('list', { name: 'Saved connections' }).getByRole('listitem');
+
+    // A reload loads the edit page directly, without coming from /storage.
+    await page.reload();
+    await waitForHydration(page);
+    await expect(page.getByRole('heading', { name: 'Edit connection' })).toBeVisible();
+    await expect(savedItems).toHaveCount(2);
+
+    await deleteFromSidebar(page, 1);
+
+    await expect(page).toHaveURL('/settings/connections');
+    await expect(page.locator('table tbody tr')).toHaveCount(1);
+    await openFirstConnectionEditPage(page);
+    await expect(savedItems).toHaveCount(1);
   });
 });

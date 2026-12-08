@@ -58,7 +58,9 @@
       taintedMessage: askLeave,
       onUpdated({ form }) {
         if ((form.message as StorageConnectionMessage | undefined)?.type === 'success') {
-          void goto(resolve('/settings/connections'));
+          // The connection list comes from the settings layout, which stays mounted, so reload
+          // it to show the saved name and endpoint.
+          void goto(resolve('/settings/connections'), { invalidateAll: true });
         }
       },
       // Network failures or unexpected server errors: show them in the form instead of the error page.
