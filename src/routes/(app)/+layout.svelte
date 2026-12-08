@@ -83,7 +83,7 @@
     <main
       bind:this={mainEl}
       id="main-content"
-      class="bg-base-200 flex-1 overflow-auto p-6 focus:outline-none"
+      class="bg-base-200 flex-1 overflow-auto p-(--page-gutter) focus:outline-none"
     >
       {@render children()}
     </main>

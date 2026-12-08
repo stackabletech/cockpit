@@ -20,7 +20,7 @@
 </script>
 
 <header
-  class="border-base-300 bg-base-100 flex h-16 shrink-0 items-center gap-4 border-b px-4 lg:px-6"
+  class="border-base-300 bg-base-100 flex h-(--header-height) shrink-0 items-center gap-4 border-b px-(--page-gutter)"
 >
   <!-- Mobile menu button -->
   <button

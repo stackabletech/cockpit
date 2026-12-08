@@ -77,6 +77,13 @@ or positioning) need no fallback; check new JS, DOM and CSS features on MDN or c
 - **Secondary text uses `text-muted`** (defined in `src/app.css`), never `text-base-content` at 60 % opacity or less, and never `text-muted` with an opacity: both fail 4.5:1 contrast in the light theme. `aria-hidden` is no exemption. Lower opacities are only allowed on `aria-hidden` icon components that duplicate adjacent text; state icons (e.g. an expand chevron) need 3:1 and use `text-muted` too (enforced by `npm run test:arch`).
 - **Responsive**: use responsive breakpoints (`sm:`, `md:`, `lg:`) and check layouts at narrow widths. Navigation must work in narrow windows.
 
+### Page Layout
+
+The app shell (`routes/(app)/+layout.svelte`) renders the header and a `<main>` that scrolls and keeps `--page-gutter` of space around the page.
+
+- Pages add no outer padding. Pages that grow (dashboard, settings) simply scroll `<main>`; full-height pages (Trino, storage) use `h-full min-h-0` and scroll their own panels.
+- Heights of page regions (e.g. a sticky sidebar) are calculated from `--header-height` and `--page-gutter` (`src/app.css`), never with magic numbers for the shell.
+
 ### Accessibility (WCAG 2.2 AA)
 
 The application must comply with **WCAG 2.2 AA**, which covers **BITV 2.0** (based on WCAG 2.1 AA). The axe tests in `e2e/accessibility.spec.ts` check the WCAG 2.0, 2.1 and 2.2 A/AA rules.

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$app/state';
   import BucketList from '$lib/components/storage/sidebar/BucketList.svelte';
   import { StorageState } from '$lib/storage/state.svelte.js';
   import { setStorageState, setTabsState } from '$lib/storage/context.js';
@@ -49,12 +48,9 @@
     storage.connectionId = connectionStore.activeConnectionId;
     storage.connectionHostname = connectionHostname(connectionStore.activeConnection);
   });
-
-  // Connections management pages have their own full-page layout — no sidebar.
-  const isConnectionsRoute = $derived(page.url.pathname.startsWith('/settings/connections'));
 </script>
 
-{#if !isConnectionsRoute && (data.connected || (data.hydrating && data.hasActiveConnection))}
+{#if data.connected || (data.hydrating && data.hasActiveConnection)}
   <div class="flex h-full min-h-0 gap-4">
     <BucketList />
     <div class="flex min-w-0 flex-1 flex-col">

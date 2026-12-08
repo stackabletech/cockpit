@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from './support/fixtures.js';
 import { waitForHydration } from './support/helpers';
 
@@ -110,5 +111,31 @@ test.describe('App navigation', () => {
 
     // Once focus has moved on, clicks must not land on <main> again.
     await expect(page.locator('main#main-content')).not.toHaveAttribute('tabindex');
+  });
+});
+
+test.describe('Page layout', () => {
+  test.use({ locale: 'en-US' });
+
+  const mainOverflow = (page: Page) =>
+    page.locator('main').evaluate((main) => main.scrollHeight - main.clientHeight);
+
+  test('Trino fills the page without scrolling it', async ({ page }) => {
+    await page.goto('/trino');
+    await waitForHydration(page);
+
+    expect(await mainOverflow(page)).toBe(0);
+  });
+
+  test('a page taller than the window scrolls <main>, not the document', async ({ page }) => {
+    // The global bookmarks from .env.test make the dashboard taller than this window.
+    await page.setViewportSize({ width: 375, height: 300 });
+    await page.goto('/');
+    await waitForHydration(page);
+
+    expect(await mainOverflow(page)).toBeGreaterThan(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+    ).toBe(0);
   });
 });

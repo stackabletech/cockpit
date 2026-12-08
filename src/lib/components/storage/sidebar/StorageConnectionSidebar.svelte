@@ -243,7 +243,7 @@
 <aside
   class="
     border-base-300 bg-base-100 sticky top-0
-    hidden h-[calc(100dvh-7rem)] shrink-0 flex-col rounded-lg border md:flex
+    hidden h-[calc(100dvh-var(--header-height)-2*var(--page-gutter))] shrink-0 flex-col rounded-lg border md:flex
   "
   style="width: {resize.cssWidth}"
   aria-label={m.storage_connect_saved()}
