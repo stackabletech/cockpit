@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import IconWarning from 'virtual:icons/material-symbols/warning';
   import * as m from '$lib/paraglide/messages.js';
+  import { errorTitle } from '$lib/client/error-title.js';
 
   interface Props {
     /** HTTP status code of the error. */
@@ -21,13 +22,7 @@
 
   let { status, title, description, requestId, headingLevel = 'h2', actions }: Props = $props();
 
-  const defaultTitle = $derived(
-    status === 404
-      ? m.error_not_found_title()
-      : status === 403
-        ? m.error_forbidden_title()
-        : m.error_generic_title()
-  );
+  const defaultTitle = $derived(errorTitle(status));
   const defaultDescription = $derived(
     status === 404
       ? m.error_not_found_desc()

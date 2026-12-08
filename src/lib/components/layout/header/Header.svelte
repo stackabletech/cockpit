@@ -7,12 +7,12 @@
   import type { User } from '$lib/types/auth.js';
 
   let {
-    title = m.page_title_dashboard(),
+    title,
     mobileOpen = false,
     user = null,
     onToggleMobile
   }: {
-    title?: string;
+    title: string;
     mobileOpen?: boolean;
     user?: User | null;
     onToggleMobile?: () => void;

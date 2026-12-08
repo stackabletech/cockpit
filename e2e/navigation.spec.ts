@@ -120,6 +120,21 @@ test.describe('Page layout', () => {
   const mainOverflow = (page: Page) =>
     page.locator('main').evaluate((main) => main.scrollHeight - main.clientHeight);
 
+  test('every page names itself in the header and the document title', async ({ page }) => {
+    for (const [path, title] of [
+      ['/', 'Dashboard'],
+      ['/trino', 'Trino'],
+      ['/storage', 'Storage'],
+      ['/settings/connections', 'Settings']
+    ]) {
+      await page.goto(path);
+      await waitForHydration(page);
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+      await expect(page).toHaveTitle(`${title} | Stackable Cockpit`);
+    }
+  });
+
   test('Trino fills the page without scrolling it', async ({ page }) => {
     await page.goto('/trino');
     await waitForHydration(page);

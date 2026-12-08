@@ -83,6 +83,7 @@ The app shell (`routes/(app)/+layout.svelte`) renders the header and a `<main>` 
 
 - Pages add no outer padding. Pages that grow (dashboard, settings) simply scroll `<main>`; full-height pages (Trino, storage) use `h-full min-h-0` and scroll their own panels.
 - Heights of page regions (e.g. a sticky sidebar) are calculated from `--header-height` and `--page-gutter` (`src/app.css`), never with magic numbers for the shell.
+- Every route sets its title for the header `<h1>` and the document `<title>` in its universal load: `return { title: m.page_title_trino }` (the message function, not its result).
 
 ### Accessibility (WCAG 2.2 AA)
 

@@ -31,7 +31,14 @@ declare global {
       /** Authorised storage connection ID for the current API request. */
       storageConnectionId: string | null;
     }
-    // interface PageData {}
+    interface PageData {
+      /**
+       * Page title for the header `<h1>` and the document `<title>`, set by the route's
+       * universal load (`+page.ts`/`+layout.ts`). A message function rather than a string,
+       * translated where it is rendered, like other translated data (see i18n in AGENTS.md).
+       */
+      title?: () => string;
+    }
     interface PageState {
       /** Previous-page continuation tokens of the storage listing in this history entry. */
       storagePrevTokens?: (string | null)[];
