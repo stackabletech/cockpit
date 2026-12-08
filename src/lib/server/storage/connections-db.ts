@@ -1,4 +1,4 @@
-import { eq, and } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db.js';
 import { storageDownloadManifests, userStorageConnections } from '$lib/server/schema.js';
 import { encrypt, decrypt, fingerprint } from './encryption.js';
@@ -6,6 +6,7 @@ import { storageEncryptionKey } from './encryption-key.js';
 import { logger } from '$lib/server/logging';
 import type { S3ConnectionConfig } from './types.js';
 import { StoredStorageConnectionSchema } from '$lib/storage/schemas.js';
+import type { ConnectionListItem } from '$lib/storage/connection-store.svelte.js';
 
 const log = logger.child({ module: 'connections-db' });
 
@@ -87,6 +88,41 @@ export async function saveConnection(userId: string, config: S3ConnectionConfig)
   }
 
   throw new Error('Could not generate a unique connection name');
+}
+
+/**
+ * List a user's saved connections, most recently updated first, without their credentials.
+ * A connection whose payload cannot be decrypted is still listed, without an endpoint.
+ */
+export async function listConnectionItems(userId: string): Promise<ConnectionListItem[]> {
+  const rows = await db
+    .select()
+    .from(userStorageConnections)
+    .where(eq(userStorageConnections.userId, userId))
+    .orderBy(desc(userStorageConnections.updatedAt));
+
+  log.debug({ user_id: userId, count: rows.length }, 'listing storage connections');
+
+  return rows.map((row) => {
+    let endpoint: string | null = null;
+    try {
+      const payload = StoredStorageConnectionSchema.parse(
+        JSON.parse(decrypt(row.encryptedPayload, storageEncryptionKey()))
+      );
+      endpoint =
+        payload.host && payload.port ? `${payload.host}:${payload.port}` : (payload.host ?? null);
+    } catch (err) {
+      log.warn({ err, connection_id: row.id }, 'failed to decrypt storage connection');
+    }
+    return {
+      id: row.id,
+      name: row.name,
+      endpoint,
+      additionalBuckets: (row.additionalBuckets as string[]) ?? [],
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString()
+    };
+  });
 }
 
 /**

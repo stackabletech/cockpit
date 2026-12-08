@@ -17,8 +17,10 @@ import {
   deleteConnection,
   getConnectionForUser,
   isConnectionNameConflict,
+  listConnectionItems,
   saveConnection
 } from './connections-db.js';
+import { logger } from '$lib/server/logging';
 
 const config = {
   type: 's3' as const,
@@ -122,6 +124,63 @@ describe('storage connections database', () => {
     ]);
 
     await expect(getConnectionForUser('user-id', 'connection-id')).resolves.toEqual(config);
+  });
+
+  it('lists connections with their endpoint and without credentials', async () => {
+    const { encrypt } = await import('./encryption.js');
+    const createdAt = new Date('2026-01-02T03:04:05Z');
+    const updatedAt = new Date('2026-02-03T04:05:06Z');
+    const row = (id: string, payload: object) => ({
+      id,
+      name: `name-${id}`,
+      encryptedPayload: encrypt(JSON.stringify(payload), Buffer.alloc(32, 1)),
+      additionalBuckets: ['extra'],
+      createdAt,
+      updatedAt
+    });
+    const orderBy = vi.fn(() => [
+      row('with-port', config),
+      row('without-port', { ...config, port: undefined })
+    ]);
+    select.mockReturnValue({ from: () => ({ where: () => ({ orderBy }) }) });
+
+    const items = await listConnectionItems('user-id');
+
+    expect(orderBy).toHaveBeenCalledOnce();
+    expect(items).toEqual([
+      {
+        id: 'with-port',
+        name: 'name-with-port',
+        endpoint: 'storage.example.test:9000',
+        additionalBuckets: ['extra'],
+        createdAt: '2026-01-02T03:04:05.000Z',
+        updatedAt: '2026-02-03T04:05:06.000Z'
+      },
+      expect.objectContaining({ id: 'without-port', endpoint: 'storage.example.test' })
+    ]);
+    expect(JSON.stringify(items)).not.toContain('secret');
+  });
+
+  it('lists a connection that cannot be decrypted without an endpoint', async () => {
+    const orderBy = vi.fn(() => [
+      {
+        id: 'broken',
+        name: 'Broken',
+        encryptedPayload: 'not-encrypted',
+        additionalBuckets: [],
+        createdAt: new Date(0),
+        updatedAt: new Date(0)
+      }
+    ]);
+    select.mockReturnValue({ from: () => ({ where: () => ({ orderBy }) }) });
+
+    await expect(listConnectionItems('user-id')).resolves.toEqual([
+      expect.objectContaining({ id: 'broken', name: 'Broken', endpoint: null })
+    ]);
+    expect(logger.child({}).warn).toHaveBeenCalledWith(
+      expect.objectContaining({ connection_id: 'broken' }),
+      'failed to decrypt storage connection'
+    );
   });
 
   it('atomically deletes only the owned connection history before the connection', async () => {
