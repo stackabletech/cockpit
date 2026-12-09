@@ -4,7 +4,7 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { superForm } from 'sveltekit-superforms';
-  import { zod4Client as zod } from 'sveltekit-superforms/adapters';
+  import { zodClient as zod } from 'sveltekit-superforms/adapters/zod4';
   import IconInfo from 'virtual:icons/material-symbols/info';
   import * as m from '$lib/paraglide/messages.js';
   import Modal from '$lib/components/ui/Modal.svelte';

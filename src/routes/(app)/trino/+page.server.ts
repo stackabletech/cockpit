@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { superValidate, message, setError, type Infer, type InferIn } from 'sveltekit-superforms';
-import { zod4 as zod } from 'sveltekit-superforms/adapters';
+import { zod } from 'sveltekit-superforms/adapters/zod4';
 import { findTrinoUser, getUserId } from '$lib/server/auth-utils.js';
 import { getAllQuerySummaries, resetTabQueries } from '$lib/server/trino/queries.js';
 import {

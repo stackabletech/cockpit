@@ -31,8 +31,8 @@ vi.mock('sveltekit-superforms', () => ({
   message: vi.fn((form, msg, opts) => ({ form, message: msg, status: opts?.status }))
 }));
 
-vi.mock('sveltekit-superforms/adapters', () => ({
-  zod4: vi.fn((schema) => schema)
+vi.mock('sveltekit-superforms/adapters/zod4', () => ({
+  zod: vi.fn((schema) => schema)
 }));
 
 const mockDbInsert = vi.fn();
