@@ -1,6 +1,6 @@
 import { fail, type ActionFailure, type RequestEvent } from '@sveltejs/kit';
 import { superValidate } from 'sveltekit-superforms';
-import { zod4 as zod } from 'sveltekit-superforms/adapters';
+import { zod } from 'sveltekit-superforms/adapters/zod4';
 import { ConnectionIdSchema } from '$lib/storage/schemas.js';
 import { auth } from '$lib/server/auth.js';
 import { deleteConnection } from './connections-db.js';
