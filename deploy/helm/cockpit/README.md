@@ -94,7 +94,7 @@ The following table lists the configurable parameters of the Cockpit chart and t
 | Parameter | Description | Default |
 | --- | --- | --- |
 | `config.nodeEnv` | Node.js environment | `production` |
-| `config.bodySizeLimit` | Sets `BODY_SIZE_LIMIT`, the maximum request body size (e.g. `12M`). Uploads send files in chunks of 5 MiB (fixed, the S3 minimum part size), and the text editor saves whole files of up to `storage.maxEditableFileSize` (5 MiB by default). Set it above both; the default leaves 1 MiB of headroom. Raise it when you raise `storage.maxEditableFileSize`. | `""` (image default `6M`) |
+| `config.bodySizeLimit` | Sets `BODY_SIZE_LIMIT`, the largest request body Cockpit accepts (e.g. `12M`). The largest requests are upload parts, fixed at 5 MiB, and text editor saves of up to `storage.maxEditableFileSize` (5 MiB by default). `BODY_SIZE_LIMIT` must be larger than both; the default `6M` leaves 1 MiB of headroom. Raise it when you raise `storage.maxEditableFileSize`. | `""` (image default `6M`) |
 | `tmp.sizeLimit` | Size limit of the `/tmp` emptyDir. The kubelet evicts the pod when it is exceeded. Keep it above `storage.archiveCacheMaxMb`. Empty means no limit. | `1Gi` |
 
 ### Database Parameters
