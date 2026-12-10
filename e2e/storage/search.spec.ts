@@ -220,6 +220,13 @@ test.describe('Storage Search', () => {
         .first()
         .click();
       await expect(page.getByLabel('Search query')).toHaveValue('recent-report');
+
+      await page.getByRole('tab', { name: 'Recent', exact: true }).click();
+      await page.getByRole('button', { name: 'Clear recent searches' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Clear recent searches?' });
+      await dialog.getByRole('button', { name: 'Clear', exact: true }).click();
+      await expect(dialog).toBeHidden();
+      await expect(page.getByText('Your recent searches will appear here.')).toBeVisible();
     } finally {
       await deleteKnownKeys(client, credentials.bucket, [file]);
     }

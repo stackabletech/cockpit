@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as m from '$lib/paraglide/messages.js';
-  import Modal from '$lib/components/ui/Modal.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import StorageSearchHistoryEntry from '$lib/components/storage/StorageSearchHistoryEntry.svelte';
   import type { RecentSearchEntry } from '$lib/storage/types.js';
   import IconDelete from 'virtual:icons/material-symbols/delete';
@@ -49,21 +49,13 @@
   {/if}
 </section>
 
-<Modal bind:open={confirmOpen}>
-  <div class="modal-box max-w-sm">
-    <h3 class="mb-3 flex items-center gap-2 text-lg font-bold">
-      <IconDelete class="text-error size-5 shrink-0" aria-hidden="true" />
-      {m.storage_search_recent_clear_confirm_title()}
-    </h3>
-    <p class="text-base-content/80 text-sm">{m.storage_search_recent_clear_confirm_message()}</p>
-    <div class="modal-action mt-6">
-      <button class="btn btn-ghost" onclick={() => (confirmOpen = false)}>
-        {m.storage_search_recent_clear_cancel()}
-      </button>
-      <button class="btn btn-outline btn-error" onclick={confirmClear}>
-        <IconDelete class="size-4" aria-hidden="true" />
-        {m.storage_search_recent_clear_confirm()}
-      </button>
-    </div>
-  </div>
-</Modal>
+<ConfirmDialog
+  bind:open={confirmOpen}
+  variant="danger"
+  icon={IconDelete}
+  title={m.storage_search_recent_clear_confirm_title()}
+  message={m.storage_search_recent_clear_confirm_message()}
+  confirmLabel={m.storage_search_recent_clear_confirm()}
+  cancelLabel={m.storage_search_recent_clear_cancel()}
+  onconfirm={confirmClear}
+/>
