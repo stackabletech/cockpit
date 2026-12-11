@@ -21,3 +21,32 @@ database:
 <1> `verify-full` (default), `require` (encrypt without verification) or `disable`.
 
 For a PostgreSQL server with a private CA, see xref:installation/helm.adoc#_ca_certificates[CA certificates].
+
+== Schema
+
+By default, the tables go into the first schema of the user's `search_path` (usually `public`) and the migration history into the schema `drizzle`, which Cockpit creates.
+If the user may not use `public` or create schemas, set a schema for both:
+
+[source,yaml]
+----
+database:
+  schema: cockpit # <1>
+----
+<1> Must exist. The user needs `USAGE` and `CREATE` on it.
+
+[source,sql]
+----
+CREATE SCHEMA cockpit AUTHORIZATION cockpit;
+----
+
+Cockpit sets the `search_path` through the startup parameter `options`.
+A connection pooler must pass it on or ignore it; one that rejects it fails every connection (PgBouncer: add `options` to `ignore_startup_parameters`).
+If it is ignored, Cockpit stops on startup; set the `search_path` for the user instead:
+
+[source,sql]
+----
+ALTER ROLE cockpit SET search_path = cockpit;
+----
+
+Setting `schema` later doesn't move existing data: a new, empty schema starts with an empty database.
+If `schema` names the schema that already holds the tables, such as `public`, Cockpit stops on startup, because its migration history is still in `drizzle`.

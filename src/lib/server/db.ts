@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 import { logger } from './logging';
 import { trustCaCerts } from './ca-certs';
 import { databaseSsl, databaseTlsMode } from './db-tls';
+import { databaseSchema } from './db-schema';
 
 const log = logger.child({ module: 'database' });
 
@@ -48,6 +49,10 @@ if (isProduction && tlsMode !== 'verify-full') {
 log.debug({ tls_mode: tlsMode }, 'Database TLS');
 const sslMode = databaseSsl(tlsMode);
 
+/** The schema set with DATABASE_SCHEMA, or `undefined` for the role's default search_path. */
+export const dbSchema = databaseSchema(env);
+if (dbSchema) log.info({ schema: dbSchema }, 'Using database schema');
+
 // Create a connection pool
 const pool = new Pool({
   host: dbHost,
@@ -56,6 +61,8 @@ const pool = new Pool({
   user: dbUser,
   password: dbPassword,
   ssl: sslMode,
+  // Unqualified table names in queries and migrations resolve to this schema.
+  ...(dbSchema && { options: `-c search_path=${dbSchema}` }),
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000
