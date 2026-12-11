@@ -105,4 +105,14 @@ describe('ResizeHandle with createResizablePanel', () => {
     document.documentElement.style.setProperty('--panel-width-a', '900px');
     await expect.poll(() => renderedWidth('a')).toBe(300);
   });
+
+  it('fills the gap-4 next to the panel without covering it', async () => {
+    const handle = renderPanel('a');
+    await expect.element(handle).toBeVisible();
+    const panelRect = document.querySelector('[data-testid="panel-a"]')!.getBoundingClientRect();
+    const handleRect = (handle.element() as HTMLElement).getBoundingClientRect();
+
+    expect(handleRect.left).toBe(panelRect.right);
+    expect(handleRect.width).toBe(16);
+  });
 });

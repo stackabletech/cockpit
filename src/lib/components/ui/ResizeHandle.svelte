@@ -10,6 +10,10 @@
   let { panel, label }: Props = $props();
 </script>
 
+<!-- Assumes the panel and the content next to it are separated by gap-4. The handle fills that
+     gap, so its line sits in the middle and it stays clear of the panel's content and scrollbar.
+     It is placed from the panel's padding edge: on a panel with a border it starts on the
+     border, 1px left of the gap. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
@@ -20,7 +24,7 @@
   aria-valuemin={panel.minWidth}
   aria-valuemax={panel.maxWidth}
   tabindex="0"
-  class="group focus-visible:outline-primary/50 absolute inset-y-0 -right-2 z-10 w-4 cursor-col-resize touch-none rounded-r-lg select-none focus-visible:outline-2 focus-visible:outline-offset-0"
+  class="group focus-visible:outline-primary/50 absolute inset-y-0 -right-4 z-10 w-4 cursor-col-resize touch-none select-none focus-visible:outline-2 focus-visible:outline-offset-0"
   onpointerdown={panel.onResizeStart}
   onpointermove={panel.onResizeMove}
   onpointerup={panel.onResizeEnd}

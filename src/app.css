@@ -27,6 +27,20 @@
 }
 
 /*
+ * App shell geometry, set once here. The header is --header-height tall, and <main> keeps
+ * --page-gutter of space around every page, so pages add no outer padding of their own.
+ * Anything that needs the height left for a page calculates it from these variables.
+ */
+:root {
+  --header-height: 4rem;
+  --page-gutter: 1rem;
+
+  @variant lg {
+    --page-gutter: 1.5rem;
+  }
+}
+
+/*
  * DaisyUI renders inactive tabs at 50% base-content, which fails 4.5:1 in the light theme.
  * Unlayered on purpose: DaisyUI's layers come after Tailwind's utilities layer, so neither a
  * layered rule nor a colour utility on the tab can override its colour.

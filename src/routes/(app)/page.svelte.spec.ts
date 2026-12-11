@@ -2,6 +2,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { Bookmark, BookmarkLink } from '$lib/dashboard/types';
+import * as m from '$lib/paraglide/messages.js';
 import Page from './+page.svelte';
 
 const globalBookmark: BookmarkLink = {
@@ -26,7 +27,8 @@ const renderPage = (
       storageBrowserEnabled: false,
       bookmarks,
       bookmarksFailed,
-      globalBookmarks
+      globalBookmarks,
+      title: m.page_title_dashboard
     }
   });
 

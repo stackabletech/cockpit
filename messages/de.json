@@ -35,7 +35,7 @@
   "theme_switch_dark": "Zum dunklen Modus wechseln",
   "theme_toggle": "Design umschalten",
   "page_title_dashboard": "Dashboard",
-  "page_title_default": "Stackable",
+  "page_title_settings": "Einstellungen",
   "app_name": "Stackable Cockpit",
   "meta_description": "Stackable Cockpit: Die UI für die Stackable Data Platform (SDP). Arbeiten Sie an einem zentralen Ort mit den Diensten der Plattform.",
   "page_title_trino": "Trino",

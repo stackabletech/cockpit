@@ -86,7 +86,7 @@
   }
 </script>
 
-<div class="mx-auto max-w-4xl p-6">
+<div class="mx-auto max-w-4xl">
   <a href={resolve('/storage')} class="btn btn-ghost btn-sm mb-4 -ml-2">
     <IconArrowBack class="size-4" aria-hidden="true" />
     {m.storage_connections_back()}
