@@ -23,7 +23,8 @@ const schema = databaseSchema(process.env);
 
 export default defineConfig({
   schema: ['./src/lib/server/schema.ts', './src/lib/server/auth-schema.ts'],
-  out: './src/lib/server/migrations',
+  // DRIZZLE_OUT: dev/check-migration-drift.sh generates into a copy.
+  out: process.env.DRIZZLE_OUT ?? './src/lib/server/migrations',
   dialect: 'postgresql',
   // For drizzle-kit studio. Migrations run through src/lib/server/migrate.ts (npm run db:migrate),
   // which honours DATABASE_SCHEMA; drizzle-kit migrate cannot set the search_path.
