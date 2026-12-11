@@ -1,8 +1,7 @@
 <script lang="ts">
   import { getLocale } from '$lib/paraglide/runtime.js';
   import * as m from '$lib/paraglide/messages.js';
-
-  type TooltipPosition = 'tooltip-top' | 'tooltip-bottom' | 'tooltip-left' | 'tooltip-right';
+  import Tooltip, { type TooltipOrientation } from '$lib/components/ui/Tooltip.svelte';
 
   interface Props {
     /** The date to display. Accepts a `Date` object or an ISO string. */
@@ -12,18 +11,13 @@
      * When false (default), the label shows a short formatted date ("13 May 2026").
      */
     relative?: boolean;
-    /** When true, the tooltip shows the full timestamp. */
+    /** When true (and not `relative`), the label is the full timestamp, with no tooltip. */
     showFullTimestamp?: boolean;
-    /** DaisyUI tooltip direction. */
-    tooltip?: TooltipPosition;
+    /** Side of the tooltip with the full timestamp. */
+    tooltip?: TooltipOrientation;
   }
 
-  let {
-    date,
-    relative = false,
-    tooltip = 'tooltip-top',
-    showFullTimestamp = false
-  }: Props = $props();
+  let { date, relative = false, tooltip = 'up', showFullTimestamp = false }: Props = $props();
 
   const d = $derived(typeof date === 'string' ? new Date(date) : date);
 
@@ -36,6 +30,8 @@
       minute: '2-digit'
     })
   );
+
+  const labelIsFull = $derived(showFullTimestamp && !relative);
 
   const label = $derived.by(() => {
     if (relative) {
@@ -52,7 +48,7 @@
       const years = Math.floor(days / 365);
       return m.timestamp_years_ago({ count: years });
     }
-    if (showFullTimestamp) return fullTimestamp;
+    if (labelIsFull) return fullTimestamp;
     return new Intl.DateTimeFormat(getLocale(), {
       year: 'numeric',
       month: 'short',
@@ -61,4 +57,10 @@
   });
 </script>
 
-<span class="tooltip {tooltip}" data-tip={fullTimestamp}>{label}</span>
+<!-- Not focusable: tables show dozens of timestamps, and one tab stop each would bury the row
+     actions. Screen readers get the full timestamp as text, sighted keyboard users in Details. -->
+<Tooltip text={labelIsFull ? undefined : fullTimestamp} orientation={tooltip}>
+  <time datetime={Number.isNaN(d.getTime()) ? undefined : d.toISOString()}
+    >{label}{#if !labelIsFull}<span class="sr-only">, {fullTimestamp}</span>{/if}</time
+  >
+</Tooltip>

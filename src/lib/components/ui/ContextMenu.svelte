@@ -41,6 +41,7 @@
   import IconClose from 'virtual:icons/material-symbols/close';
   import * as m from '$lib/paraglide/messages.js';
   import MenuItems, { type MenuAction } from './MenuItems.svelte';
+  import Tooltip from './Tooltip.svelte';
   import { menuItems } from './menu-keyboard.js';
 
   interface Props {
@@ -144,7 +145,7 @@
     -->
     <div class="flex items-center justify-between py-1 pr-0 pl-2">
       <span class="text-base-content/70 text-xs font-medium">{title}</span>
-      <div class="tooltip tooltip-left" data-tip={m.action_close()}>
+      <Tooltip text={m.action_close()} orientation="left">
         <button
           type="button"
           tabindex="-1"
@@ -154,7 +155,7 @@
         >
           <IconClose class="size-4" aria-hidden="true" />
         </button>
-      </div>
+      </Tooltip>
     </div>
   {/if}
   <MenuItems {actions} onselect={run} label={title} />

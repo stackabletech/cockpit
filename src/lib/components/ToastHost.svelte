@@ -22,9 +22,10 @@
     error: 'alert-error'
   };
 
-  // Native dialogs render in the browser's top layer, above any element
-  // attached to <body>. Keep toasts in the active dialog so their controls
-  // remain clickable while an editor modal is open.
+  // The toasts are a manual popover, so they sit in the browser's top layer above every z-index.
+  // An open modal makes everything outside it inert, top layer included, so they move into the
+  // topmost open dialog to keep their buttons clickable. Moving a popover closes it, and showing
+  // it again also stacks it above the dialog that just opened.
   function portalToActiveDialog(node: HTMLElement) {
     if (typeof document === 'undefined') return {};
 
@@ -32,9 +33,11 @@
     const move = () => {
       const dialogs = document.querySelectorAll<HTMLDialogElement>('dialog[open]');
       const nextTarget = dialogs[dialogs.length - 1] ?? document.body;
-      if (nextTarget === target) return;
-      nextTarget.appendChild(node);
-      target = nextTarget;
+      if (nextTarget !== target) {
+        nextTarget.appendChild(node);
+        target = nextTarget;
+      }
+      if (node.isConnected && !node.matches(':popover-open')) node.showPopover();
     };
 
     move();
@@ -56,7 +59,8 @@
 
 <div
   use:portalToActiveDialog
-  class="toast toast-end toast-bottom z-[10001] gap-2"
+  popover="manual"
+  class="toast toast-end toast-bottom m-0 gap-2 overflow-visible border-0 p-0"
   aria-live="polite"
   aria-atomic="false"
 >

@@ -4,6 +4,7 @@
   import IconLanguage from 'virtual:icons/material-symbols/language';
   import IconCheck from 'virtual:icons/material-symbols/check';
   import Dropdown from '$lib/components/ui/Dropdown.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { handleMenuKeydown, menuItems } from '$lib/components/ui/menu-keyboard.js';
 
   type LocaleMeta = {
@@ -39,10 +40,7 @@
 
 <Dropdown bind:open align="end" class="w-40 p-1" onopen={focusCurrent}>
   {#snippet trigger(dropdown)}
-    <div
-      class={showLabel ? '' : 'tooltip tooltip-bottom z-150 before:z-200'}
-      data-tip={showLabel ? undefined : m.language_label()}
-    >
+    <Tooltip text={showLabel ? undefined : m.language_label()} orientation="down">
       <button
         {...dropdown}
         type="button"
@@ -59,7 +57,7 @@
           <span class="text-sm font-medium">{currentLocaleMeta.label()}</span>
         {/if}
       </button>
-    </div>
+    </Tooltip>
   {/snippet}
   <ul
     class="menu w-full p-0"

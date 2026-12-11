@@ -22,7 +22,7 @@
 <script lang="ts">
   import IconClose from 'virtual:icons/material-symbols/close';
   import IconAdd from 'virtual:icons/material-symbols/add';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
   let {
     items,
@@ -317,7 +317,7 @@
         {#if canClose(item)}
           <!-- A tablist may only contain tabs, so the close button is a mouse-only
                affordance; keyboard and screen-reader users close tabs with Delete. -->
-          <TooltipTrigger text={closeLabel(item)} orientation="down">
+          <Tooltip text={closeLabel(item)} orientation="down">
             <button
               type="button"
               class="btn btn-ghost btn-xs mr-1 h-5 min-h-0 w-5 p-0 opacity-0 group-hover:opacity-100
@@ -329,14 +329,14 @@
             >
               <IconClose class="h-3 w-3" aria-hidden="true" />
             </button>
-          </TooltipTrigger>
+          </Tooltip>
         {/if}
       </div>
     {/each}
   </div>
 
   {#if showAdd}
-    <TooltipTrigger text={addLabel} orientation="down">
+    <Tooltip text={addLabel} orientation="down">
       <button
         type="button"
         class="btn btn-ghost btn-xs mb-0.5 h-7 min-h-0 shrink-0 px-2"
@@ -345,7 +345,7 @@
       >
         <IconAdd class="h-4 w-4" aria-hidden="true" />
       </button>
-    </TooltipTrigger>
+    </Tooltip>
   {/if}
 </div>
 

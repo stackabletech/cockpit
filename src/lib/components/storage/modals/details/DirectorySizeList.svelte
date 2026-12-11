@@ -135,7 +135,7 @@
           </td>
           <td class="text-sm">
             {#if item.lastModified}
-              <TimestampDisplay date={item.lastModified} tooltip="tooltip-left" />
+              <TimestampDisplay date={item.lastModified} tooltip="left" />
             {:else}
               <span class="text-muted">—</span>
             {/if}

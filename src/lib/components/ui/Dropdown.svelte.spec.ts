@@ -3,12 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import DropdownWrapper from './__tests__/DropdownWrapper.svelte';
 
-const anchorSupport = vi.hoisted(() => ({ value: true }));
-vi.mock('./popover-position.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./popover-position.js')>()),
-  supportsAnchorPositioning: () => anchorSupport.value
-}));
-
 const trigger = () => page.getByRole('button', { name: 'Trigger' });
 const panel = () => page.getByRole('dialog', { name: 'Panel' });
 
@@ -106,20 +100,5 @@ describe('Dropdown', () => {
     await expect.element(panel()).not.toBeInTheDocument();
     expect(document.querySelector(':popover-open')).toBeNull();
     await expect.element(trigger()).toHaveFocus();
-  });
-
-  it('positions itself by script below the trigger without CSS anchor positioning', async () => {
-    anchorSupport.value = false;
-    try {
-      render(DropdownWrapper);
-      await trigger().click();
-      await expect.element(panel()).toBeVisible();
-
-      const triggerRect = trigger().element().getBoundingClientRect();
-      const panelEl = panel().element() as HTMLElement;
-      expect(panelEl.style.top).toBe(`${triggerRect.bottom + 8}px`);
-    } finally {
-      anchorSupport.value = true;
-    }
   });
 });

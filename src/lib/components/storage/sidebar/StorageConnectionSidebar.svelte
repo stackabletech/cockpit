@@ -3,7 +3,7 @@
   import IconMoreHoriz from 'virtual:icons/material-symbols/more-horiz';
   import IconEdit from 'virtual:icons/material-symbols/edit';
   import IconClose from 'virtual:icons/material-symbols/close';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
   import type { MenuAction } from '$lib/components/ui/MenuItems.svelte';
   import DropdownMenu from '$lib/components/ui/DropdownMenu.svelte';
@@ -176,38 +176,38 @@
       {#each connections as conn (conn.id)}
         <div class="relative shrink-0" role="listitem">
           {#if onselect}
-            <button
-              type="button"
-              onclick={() => onselect(conn)}
-              class="
+            <Tooltip text={connectionLabel(conn)} orientation="down">
+              <button
+                type="button"
+                onclick={() => onselect(conn)}
+                class="
                 border-base-300 bg-base-100 hover:border-primary hover:bg-primary/5 focus-visible:outline-primary
                 flex flex-col items-center gap-1.5 rounded-xl
                 border p-3 text-center transition-colors
                 {activeId === conn.id ? 'border-primary bg-primary/5' : ''}
               "
-              title={connectionLabel(conn)}
-              data-tip={connectionLabel(conn)}
-            >
-              <IconStorage class="text-primary size-8" aria-hidden="true" />
-              <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
-            </button>
+              >
+                <IconStorage class="text-primary size-8" aria-hidden="true" />
+                <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
+              </button>
+            </Tooltip>
           {:else}
             <form method="POST" action="?/use">
               <input type="hidden" name="connectionId" value={conn.id} />
-              <button
-                type="submit"
-                class="
+              <Tooltip text={connectionLabel(conn)} orientation="down">
+                <button
+                  type="submit"
+                  class="
                   border-base-300 bg-base-100 hover:border-primary hover:bg-primary/5 focus-visible:outline-primary
                   flex flex-col items-center gap-1.5 rounded-xl
                   border p-3 text-center transition-colors
                   {activeId === conn.id ? 'border-primary bg-primary/5' : ''}
                 "
-                title={connectionLabel(conn)}
-                data-tip={connectionLabel(conn)}
-              >
-                <IconStorage class="text-primary size-8" aria-hidden="true" />
-                <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
-              </button>
+                >
+                  <IconStorage class="text-primary size-8" aria-hidden="true" />
+                  <span class="w-20 truncate text-xs font-medium">{connectionLabel(conn)}</span>
+                </button>
+              </Tooltip>
             </form>
           {/if}
           <form
@@ -265,7 +265,7 @@
         <li class="group relative">
           <div class="relative z-150 w-full">
             {#if onselect}
-              <TooltipTrigger text={connectionLabel(conn)} orientation="right">
+              <Tooltip text={connectionLabel(conn)} orientation="right">
                 <button
                   type="button"
                   onclick={() => onselect(conn)}
@@ -287,11 +287,11 @@
                   />
                   <span class="truncate">{connectionLabel(conn)}</span>
                 </button>
-              </TooltipTrigger>
+              </Tooltip>
             {:else}
               <form method="POST" action="?/use">
                 <input type="hidden" name="connectionId" value={conn.id} />
-                <TooltipTrigger text={connectionLabel(conn)} orientation="right">
+                <Tooltip text={connectionLabel(conn)} orientation="right">
                   <button
                     type="submit"
                     class="
@@ -312,7 +312,7 @@
                     />
                     <span class="truncate">{connectionLabel(conn)}</span>
                   </button>
-                </TooltipTrigger>
+                </Tooltip>
               </form>
             {/if}
           </div>
@@ -323,7 +323,7 @@
             label={m.storage_more_options()}
           >
             {#snippet trigger(dropdown)}
-              <TooltipTrigger text={m.storage_more_options()} orientation="right">
+              <Tooltip text={m.storage_more_options()} orientation="right">
                 <button
                   {...dropdown}
                   type="button"
@@ -336,7 +336,7 @@
                 >
                   <IconMoreHoriz class="size-3.5" aria-hidden="true" />
                 </button>
-              </TooltipTrigger>
+              </Tooltip>
             {/snippet}
           </DropdownMenu>
         </li>
