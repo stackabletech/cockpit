@@ -2,7 +2,8 @@ import { browser } from '$app/environment';
 import { STORAGE_CONNECTION_ID_HEADER } from '$lib/storage/connection-id-header.js';
 import { connectionStore } from '$lib/storage/connection-store.svelte.js';
 import { isNotConnectedBody } from '$lib/storage/storage-fetch.js';
-import type { LayoutLoad } from './$types';
+import * as m from '$lib/paraglide/messages.js';
+import type { LayoutLoad, LayoutLoadEvent } from './$types';
 
 /** Why the active connection could not be opened; the connect form shows it. */
 type BucketsError = 'access_denied' | 'unreachable' | null;
@@ -22,15 +23,16 @@ const DISCONNECTED = {
   bucketsError: null as BucketsError
 };
 
+export const load: LayoutLoad = async (event) => ({
+  ...(await loadConnection(event)),
+  title: m.page_title_storage
+});
+
 /**
- * Universal load: on the client, auto-connects to the session's active storage
- * connection. The session's `activeStorageConnectionId` (set by the connect/use
- * actions and cleared by disconnect/deleteConnection) is the source of truth —
- * no URL-param tricks needed.
- *
+ * On the client, auto-connects to the session's active storage connection.
  * During SSR returns the disconnected default; the layout re-runs after hydration.
  */
-export const load: LayoutLoad = async ({ fetch, data }) => {
+async function loadConnection({ fetch, data }: LayoutLoadEvent) {
   if (!browser) {
     return {
       ...DISCONNECTED,
@@ -104,4 +106,4 @@ export const load: LayoutLoad = async ({ fetch, data }) => {
       hasActiveConnection: false as const
     };
   }
-};
+}

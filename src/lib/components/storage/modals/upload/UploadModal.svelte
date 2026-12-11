@@ -11,7 +11,9 @@
   import IconCheckCircle from 'virtual:icons/material-symbols/check-circle';
   import * as m from '$lib/paraglide/messages.js';
   import Modal from '$lib/components/ui/Modal.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { checkObjectExists, uploadFile } from '$lib/storage/upload.js';
+  import { MAX_UPLOAD_FILE_SIZE } from '$lib/storage/multipart.js';
   import { StorageError } from '$lib/storage/errors.js';
   import { formatFileSize, keyToName } from '$lib/storage/utils.js';
   import { connectionStore } from '$lib/storage/connection-store.svelte.js';
@@ -43,7 +45,6 @@
   let cancelRequested = $state(false);
   /** The conflict check failed, so nothing was uploaded. */
   let checkFailed = $state(false);
-  const uid = $props.id();
   let uploadButton = $state<HTMLButtonElement>();
   /** Aborts the requests of the running upload. */
   let uploadAbort: AbortController | null = null;
@@ -446,6 +447,11 @@
         return m.storage_upload_error_invalid_part();
       case 'file_too_large':
         return m.storage_upload_error_file_too_large();
+      case 'exceeds_upload_limit':
+        return m.storage_upload_error_exceeds_upload_limit({
+          // No fixed-width padding inside a sentence.
+          size: formatFileSize(MAX_UPLOAD_FILE_SIZE, undefined, {})
+        });
       case 'server_error':
         return m.storage_upload_error_server_error();
       default:
@@ -665,31 +671,18 @@
   </div>
 </Modal>
 
-<Modal bind:open={stopConfirmOpen} aria-labelledby="{uid}-stop-title">
-  <div class="modal-box max-w-sm">
-    <h3 id="{uid}-stop-title" class="mb-3 flex items-center gap-2 text-lg font-bold">
-      <IconWarning class="text-warning size-5 shrink-0" aria-hidden="true" />
-      {m.storage_upload_leave_title()}
-    </h3>
-    <p class="text-base-content/80 text-sm">
-      {stopReason === 'leave' ? m.storage_upload_leave_desc() : m.storage_upload_close_desc()}
-    </p>
-    <div class="modal-action mt-6">
-      {#if stopReason === 'leave'}
-        <button class="btn btn-ghost btn-sm" onclick={continueUpload}>
-          {m.storage_upload_leave_stay()}
-        </button>
-        <button class="btn btn-error btn-sm" onclick={stopUploadAndLeave}>
-          {m.storage_upload_leave_confirm()}
-        </button>
-      {:else}
-        <button class="btn btn-ghost btn-sm" onclick={continueUpload}>
-          {m.storage_upload_close_continue()}
-        </button>
-        <button class="btn btn-error btn-sm" onclick={stopUploadAndClose}>
-          {m.storage_upload_close_confirm()}
-        </button>
-      {/if}
-    </div>
-  </div>
-</Modal>
+<ConfirmDialog
+  bind:open={stopConfirmOpen}
+  variant="danger"
+  icon={IconWarning}
+  title={m.storage_upload_leave_title()}
+  message={stopReason === 'leave' ? m.storage_upload_leave_desc() : m.storage_upload_close_desc()}
+  confirmLabel={stopReason === 'leave'
+    ? m.storage_upload_leave_confirm()
+    : m.storage_upload_close_confirm()}
+  cancelLabel={stopReason === 'leave'
+    ? m.storage_upload_leave_stay()
+    : m.storage_upload_close_continue()}
+  onconfirm={stopReason === 'leave' ? stopUploadAndLeave : stopUploadAndClose}
+  oncancel={continueUpload}
+/>

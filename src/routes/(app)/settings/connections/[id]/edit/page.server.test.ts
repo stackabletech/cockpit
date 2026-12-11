@@ -30,8 +30,8 @@ vi.mock('sveltekit-superforms', () => ({
   setError: vi.fn((form, field, msg) => ({ form, field, error: msg }))
 }));
 
-vi.mock('sveltekit-superforms/adapters', () => ({
-  zod4: vi.fn((schema) => schema)
+vi.mock('sveltekit-superforms/adapters/zod4', () => ({
+  zod: vi.fn((schema) => schema)
 }));
 
 const mockDbSelect = vi.fn();

@@ -79,7 +79,7 @@ export default defineConfig(
     }
   },
   {
-    // Plain JS files (root configs, server.js, CLI scripts) are outside every tsconfig.
+    // Plain JS files (root configs, CLI scripts) are outside every tsconfig.
     files: ['**/*.js', '**/*.mjs'],
     ...ts.configs.disableTypeChecked
   },

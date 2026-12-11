@@ -10,7 +10,9 @@
   import * as m from '$lib/paraglide/messages.js';
   import type { ConnectionListItem } from '$lib/storage/connection-store.svelte.js';
   import { connectionLabel } from '$lib/storage/display-helpers.js';
-  import ContextMenu, { type ContextMenuAction } from '$lib/components/ui/ContextMenu.svelte';
+  import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
+  import type { MenuAction } from '$lib/components/ui/MenuItems.svelte';
+  import DropdownMenu from '$lib/components/ui/DropdownMenu.svelte';
   import DeleteConnectionModal from '$lib/components/storage/modals/DeleteConnectionModal.svelte';
   import type { SavedConnection } from '$lib/storage/connection-id-header.js';
 
@@ -31,14 +33,13 @@
     menuConn = null;
   }
 
-  const menuActions = $derived.by<ContextMenuAction[]>(() => {
-    if (!menuConn) return [];
+  function connectionActions(conn: ConnectionListItem): MenuAction[] {
     return [
       {
         key: 'edit',
         icon: IconEdit,
         label: m.storage_connections_edit(),
-        href: resolve(`/settings/connections/${menuConn.id}/edit`)
+        href: resolve(`/settings/connections/${conn.id}/edit`)
       },
       {
         key: 'delete',
@@ -47,11 +48,11 @@
         class: 'text-error'
       }
     ];
-  });
+  }
 
-  function handleMenuAction(key: string) {
-    if (key !== 'delete' || !menuConn) return;
-    deleteTarget = menuConn;
+  function handleConnectionAction(key: string, conn: ConnectionListItem) {
+    if (key !== 'delete') return;
+    deleteTarget = conn;
     deleteConfirmOpen = true;
   }
 
@@ -86,7 +87,7 @@
   }
 </script>
 
-<div class="mx-auto max-w-4xl p-6">
+<div class="mx-auto max-w-4xl">
   <a href={resolve('/storage')} class="btn btn-ghost btn-sm mb-4 -ml-2">
     <IconArrowBack class="size-4" aria-hidden="true" />
     {m.storage_connections_back()}
@@ -130,19 +131,30 @@
               </td>
               <td class="text-muted text-xs uppercase">s3</td>
               <td>
-                <Tooltip
-                  text={m.storage_connections_options({ label: connectionLabel(conn) })}
-                  orientation="left"
+                <DropdownMenu
+                  actions={connectionActions(conn)}
+                  onaction={(key) => handleConnectionAction(key, conn)}
+                  label={m.storage_connections_options({ label: connectionLabel(conn) })}
                 >
-                  <button
-                    type="button"
-                    class="btn btn-ghost btn-xs btn-square opacity-0 group-hover:opacity-100"
-                    aria-label={m.storage_connections_options({ label: connectionLabel(conn) })}
-                    onclick={(e) => openContextMenu(e, conn)}
-                  >
-                    <IconMoreHoriz class="size-4" aria-hidden="true" />
-                  </button>
-                </Tooltip>
+                  {#snippet trigger(dropdown)}
+                    <Tooltip
+                      text={m.storage_connections_options({ label: connectionLabel(conn) })}
+                      orientation="left"
+                    >
+                      <button
+                        {...dropdown}
+                        type="button"
+                        class="
+                          btn btn-ghost btn-xs btn-square opacity-0 group-hover:opacity-100
+                          focus:opacity-100 aria-expanded:opacity-100
+                        "
+                        aria-label={m.storage_connections_options({ label: connectionLabel(conn) })}
+                      >
+                        <IconMoreHoriz class="size-4" aria-hidden="true" />
+                      </button>
+                    </Tooltip>
+                  {/snippet}
+                </DropdownMenu>
               </td>
             </tr>
           {/each}
@@ -157,8 +169,8 @@
   y={menuPos.y}
   open={menuConn !== null}
   onclose={closeContextMenu}
-  onaction={handleMenuAction}
-  actions={menuActions}
+  onaction={(key) => menuConn && handleConnectionAction(key, menuConn)}
+  actions={menuConn ? connectionActions(menuConn) : []}
 />
 
 {#if deleteTarget}

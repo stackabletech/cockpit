@@ -7,6 +7,7 @@
   import SessionExpiredModal from '$lib/components/layout/SessionExpiredModal.svelte';
   import { bookmarksInDisplayOrder } from '$lib/dashboard/types';
   import { readStorage, writeStorage } from '$lib/client/local-storage';
+  import { errorTitle } from '$lib/client/error-title';
 
   let { children, data } = $props();
 
@@ -17,21 +18,11 @@
     writeStorage('sidebar_collapsed', String(sidebarCollapsed));
   });
 
-  const pageTitles: Record<string, () => string> = {
-    '/': m.page_title_dashboard,
-    '/trino': m.page_title_trino
-  };
-
-  function pageTitle(): () => string {
-    // Unknown pages render the 404 of the catch-all route.
-    if (page.route.id === '/(app)/[...path]') return m.error_not_found_title;
-    return (
-      pageTitles[page.url.pathname] ??
-      (page.url.pathname.startsWith('/storage') ? m.page_title_storage : m.page_title_default)
-    );
-  }
-
-  let title = $derived(pageTitle()());
+  // Routes name themselves through their load (`PageData.title`). An error page without
+  // one, such as the 404 of the catch-all route, is titled after the error.
+  const pageTitle = $derived(
+    page.data.title?.() ?? (page.error ? errorTitle(page.status) : undefined)
+  );
 
   let mainEl: HTMLElement | undefined = $state();
 
@@ -49,7 +40,7 @@
 </script>
 
 <svelte:head>
-  <title>{title} | {m.app_name()}</title>
+  <title>{pageTitle ? `${pageTitle} | ${m.app_name()}` : m.app_name()}</title>
 </svelte:head>
 
 <div class="bg-base-100 flex h-dvh overflow-hidden">
@@ -74,7 +65,7 @@
 
   <div class="flex min-w-0 flex-1 flex-col">
     <Header
-      {title}
+      title={pageTitle ?? m.app_name()}
       {mobileOpen}
       user={data.user}
       onToggleMobile={() => (mobileOpen = !mobileOpen)}
@@ -83,7 +74,7 @@
     <main
       bind:this={mainEl}
       id="main-content"
-      class="bg-base-200 flex-1 overflow-auto p-6 focus:outline-none"
+      class="bg-base-200 flex-1 overflow-auto p-(--page-gutter) focus:outline-none"
     >
       {@render children()}
     </main>

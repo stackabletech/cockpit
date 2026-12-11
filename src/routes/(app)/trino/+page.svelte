@@ -13,7 +13,7 @@
   import Modal from '$lib/components/ui/Modal.svelte';
   import { readStorage, writeStorage } from '$lib/client/local-storage';
   import { superForm } from 'sveltekit-superforms';
-  import { zod4Client } from 'sveltekit-superforms/adapters';
+  import { zodClient } from 'sveltekit-superforms/adapters/zod4';
   import { ConnectionSchema, type ConnectionMessage } from './validation.js';
   import TabBar, { tabElementId } from '$lib/components/ui/TabBar.svelte';
   import { tabStore, MAX_SQL_LENGTH } from '$lib/stores/tab-store.svelte.js';
@@ -96,7 +96,7 @@
   } = superForm(
     untrack(() => data.connectionForm),
     {
-      validators: zod4Client(ConnectionSchema),
+      validators: zodClient(ConnectionSchema),
       // Keep the entered connection after a successful save instead of resetting to the defaults.
       resetForm: false,
       onUpdated({ form }) {

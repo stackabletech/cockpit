@@ -195,7 +195,7 @@
     {collapsed ? 'w-16' : 'w-60'}"
 >
   <!-- Brand -->
-  <div class="border-base-300 flex h-16 shrink-0 items-center gap-3 border-b px-4">
+  <div class="border-base-300 flex h-(--header-height) shrink-0 items-center gap-3 border-b px-4">
     <enhanced:img
       src={stackableLogo}
       alt={collapsed ? m.app_name() : ''}

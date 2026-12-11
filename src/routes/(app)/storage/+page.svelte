@@ -97,7 +97,11 @@
 </script>
 
 {#if data.connected && storage.connectionHostname}
-  <div class="relative flex h-full min-h-0 flex-col overflow-x-hidden overflow-y-auto p-2">
+  <!-- The padding keeps focus rings and card shadows clear of the scroll containers' edges; the
+       negative margins cancel it outside, so the content lines up with the bucket list. -->
+  <div
+    class="relative -mx-2 -mt-2 flex h-full min-h-0 flex-col overflow-x-hidden overflow-y-auto p-2"
+  >
     {#if navigating?.to?.url.pathname.startsWith('/storage/')}
       <div
         class="bg-base-100/70 absolute inset-0 z-10 flex items-center justify-center rounded-xl"
@@ -151,7 +155,7 @@
     </div>
     <BucketGrid buckets={storage.buckets} loading={data.hydrating || !storage.connectionHostname} />
   </div>
-  <div class="relative flex h-full min-h-0 flex-col overflow-y-auto p-2">
+  <div class="relative -mx-2 -mb-2 flex h-full min-h-0 flex-col overflow-y-auto p-2">
     <RecentItems loading={data.hydrating} />
   </div>
   <AddBucketModal bind:open={addBucketOpen} />

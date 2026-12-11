@@ -5,11 +5,9 @@ import type { RequestHandler } from './$types';
 /**
  * POST /api/storage/upload?bucket=<bucket>&key=<object-key>
  *
- * Streams an uploaded file directly to S3 using multipart upload (via
- * @aws-sdk/lib-storage). The request body is piped to the S3 SDK without
- * buffering the whole file in server memory. adapter-node rejects bodies above
- * BODY_SIZE_LIMIT, which therefore caps the file size; that rejection surfaces
- * from `putObject` and is answered with 413 (see wrap-provider.ts).
+ * Uploads a file of up to one part (5 MiB, see `$lib/storage/multipart.ts`)
+ * in a single request; the body is streamed to S3. Larger files go through
+ * the multipart upload endpoints under `./multipart`.
  *
  * The connection config is parsed and validated by the `handleStorageConnection`
  * middleware in hooks.server.ts before this handler runs.

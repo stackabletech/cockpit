@@ -4,10 +4,10 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { superForm } from 'sveltekit-superforms';
-  import { zod4Client as zod } from 'sveltekit-superforms/adapters';
+  import { zodClient as zod } from 'sveltekit-superforms/adapters/zod4';
   import IconInfo from 'virtual:icons/material-symbols/info';
   import * as m from '$lib/paraglide/messages.js';
-  import Modal from '$lib/components/ui/Modal.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import {
     EditStorageConnectionSchema,
     type StorageConnectionMessage
@@ -58,7 +58,9 @@
       taintedMessage: askLeave,
       onUpdated({ form }) {
         if ((form.message as StorageConnectionMessage | undefined)?.type === 'success') {
-          void goto(resolve('/settings/connections'));
+          // The connection list comes from the settings layout, which stays mounted, so reload
+          // it to show the saved name and endpoint.
+          void goto(resolve('/settings/connections'), { invalidateAll: true });
         }
       },
       // Network failures or unexpected server errors: show them in the form instead of the error page.
@@ -100,20 +102,15 @@
   }
 </script>
 
-<Modal bind:open={() => confirmLeaveOpen, setLeaveDialogOpen}>
-  <div class="modal-box">
-    <h3 class="text-lg font-semibold">{m.storage_connection_edit_unsaved_title()}</h3>
-    <p class="text-base-content/70 mt-2 text-sm">{m.storage_connection_edit_unsaved_body()}</p>
-    <div class="modal-action">
-      <button type="button" class="btn btn-ghost" onclick={() => closeLeaveDialog(false)}>
-        {m.storage_connection_edit_unsaved_stay()}
-      </button>
-      <button type="button" class="btn btn-error" onclick={() => closeLeaveDialog(true)}>
-        {m.storage_connection_edit_unsaved_leave()}
-      </button>
-    </div>
-  </div>
-</Modal>
+<ConfirmDialog
+  bind:open={() => confirmLeaveOpen, setLeaveDialogOpen}
+  variant="danger"
+  title={m.storage_connection_edit_unsaved_title()}
+  message={m.storage_connection_edit_unsaved_body()}
+  confirmLabel={m.storage_connection_edit_unsaved_leave()}
+  cancelLabel={m.storage_connection_edit_unsaved_stay()}
+  onconfirm={() => closeLeaveDialog(true)}
+/>
 
 <h2 class="mb-1 text-xl font-semibold">{m.storage_connection_edit_title()}</h2>
 

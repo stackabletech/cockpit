@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { superValidate, message } from 'sveltekit-superforms';
-import { zod4 as zod } from 'sveltekit-superforms/adapters';
+import { zod } from 'sveltekit-superforms/adapters/zod4';
 import { desc, eq } from 'drizzle-orm';
 import type { Actions, PageServerLoad } from './$types';
 import type { Infer, InferIn } from 'sveltekit-superforms';

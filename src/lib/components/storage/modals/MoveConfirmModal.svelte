@@ -3,7 +3,7 @@
   import IconFolder from 'virtual:icons/material-symbols/folder-outline';
   import IconDescription from 'virtual:icons/material-symbols/description-outline';
   import * as m from '$lib/paraglide/messages.js';
-  import Modal from '$lib/components/ui/Modal.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { formatFileSize } from '$lib/storage/utils.js';
 
   interface MoveItem {
@@ -35,49 +35,39 @@
   const hasSizes = $derived(items.some((i) => !i.isDirectory && i.size !== undefined));
 </script>
 
-<Modal bind:open>
-  <div class="modal-box max-w-md">
-    <h3 class="mb-1 flex items-center gap-2 text-lg font-bold">
-      <IconDriveFileMove class="size-5 shrink-0" aria-hidden="true" />
-      {m.storage_move_confirm_title()}
-    </h3>
+<ConfirmDialog
+  bind:open
+  size="md"
+  icon={IconDriveFileMove}
+  title={m.storage_move_confirm_title()}
+  message={m.storage_move_confirm_body({ count: keys.length, destination })}
+  confirmLabel={m.storage_move_confirm_label()}
+  cancelLabel={m.storage_move_confirm_cancel()}
+  onconfirm={onConfirm}
+  oncancel={onCancel}
+>
+  <ul
+    class="bg-base-200/50 mt-3 max-h-40 overflow-y-auto rounded-lg p-2 text-sm"
+    aria-label={m.storage_move_confirm_title()}
+  >
+    {#each items as item (item.key)}
+      <li class="flex items-center gap-2 py-0.5">
+        {#if item.isDirectory}
+          <IconFolder class="text-warning size-4 shrink-0" aria-hidden="true" />
+        {:else}
+          <IconDescription class="text-base-content/50 size-4 shrink-0" aria-hidden="true" />
+        {/if}
+        <span class="min-w-0 flex-1 truncate">{item.name}</span>
+        {#if !item.isDirectory && item.size !== undefined}
+          <span class="text-muted shrink-0 font-mono text-xs">{formatFileSize(item.size)}</span>
+        {/if}
+      </li>
+    {/each}
+  </ul>
 
-    <p class="text-base-content/70 mt-2 text-sm">
-      {m.storage_move_confirm_body({ count: keys.length, destination })}
+  {#if hasSizes && totalSize > 0}
+    <p class="text-muted mt-2 text-xs">
+      {m.storage_move_confirm_total_size({ size: formatFileSize(totalSize) })}
     </p>
-
-    <ul
-      class="bg-base-200/50 mt-3 max-h-40 overflow-y-auto rounded-lg p-2 text-sm"
-      aria-label={m.storage_move_confirm_title()}
-    >
-      {#each items as item (item.key)}
-        <li class="flex items-center gap-2 py-0.5">
-          {#if item.isDirectory}
-            <IconFolder class="text-warning size-4 shrink-0" aria-hidden="true" />
-          {:else}
-            <IconDescription class="text-base-content/50 size-4 shrink-0" aria-hidden="true" />
-          {/if}
-          <span class="min-w-0 flex-1 truncate">{item.name}</span>
-          {#if !item.isDirectory && item.size !== undefined}
-            <span class="text-muted shrink-0 font-mono text-xs">{formatFileSize(item.size)}</span>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-
-    {#if hasSizes && totalSize > 0}
-      <p class="text-muted mt-2 text-xs">
-        {m.storage_move_confirm_total_size({ size: formatFileSize(totalSize) })}
-      </p>
-    {/if}
-
-    <div class="modal-action mt-6">
-      <button class="btn btn-ghost btn-sm" onclick={onCancel}>
-        {m.storage_move_confirm_cancel()}
-      </button>
-      <button class="btn btn-primary btn-sm" onclick={onConfirm}>
-        {m.storage_move_confirm_label()}
-      </button>
-    </div>
-  </div>
-</Modal>
+  {/if}
+</ConfirmDialog>

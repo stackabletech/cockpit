@@ -14,6 +14,7 @@ import {
   GetBucketAclCommand,
   CopyObjectCommand,
   CreateMultipartUploadCommand,
+  UploadPartCommand,
   UploadPartCopyCommand,
   CompleteMultipartUploadCommand,
   AbortMultipartUploadCommand,
@@ -32,6 +33,7 @@ import type {
   CopyObjectOptions
 } from './provider.js';
 import type { S3Config } from './types.js';
+import type { UploadedPart } from '$lib/storage/multipart.js';
 import type {
   StoragePage,
   StorageObject,
@@ -338,6 +340,87 @@ export class S3StorageProvider implements StorageProvider {
       });
     }
     await withS3Errors(() => upload.done(), { bucket: this.bucket, key, operation: 'putObject' });
+  }
+
+  async createMultipartUpload(key: string, contentType: string): Promise<string> {
+    log.trace({ bucket: this.bucket, key, content_type: contentType }, 'S3 CreateMultipartUpload');
+    const { UploadId } = await withS3Errors(
+      () =>
+        this.client.send(
+          new CreateMultipartUploadCommand({
+            Bucket: this.bucket,
+            Key: key,
+            ContentType: contentType
+          })
+        ),
+      { bucket: this.bucket, key, operation: 'createMultipartUpload' }
+    );
+    if (!UploadId) error(502, 'S3 returned no upload id');
+    return UploadId;
+  }
+
+  async uploadPart(
+    key: string,
+    uploadId: string,
+    partNumber: number,
+    body: Buffer
+  ): Promise<string> {
+    log.trace(
+      { bucket: this.bucket, key, part_number: partNumber, content_length: body.length },
+      'S3 UploadPart'
+    );
+    const { ETag } = await withS3Errors(
+      () =>
+        this.client.send(
+          new UploadPartCommand({
+            Bucket: this.bucket,
+            Key: key,
+            UploadId: uploadId,
+            PartNumber: partNumber,
+            Body: body,
+            ContentLength: body.length
+          })
+        ),
+      { bucket: this.bucket, key, operation: 'uploadPart' }
+    );
+    if (!ETag) error(502, 'S3 returned no ETag for the part');
+    return ETag;
+  }
+
+  async completeMultipartUpload(
+    key: string,
+    uploadId: string,
+    parts: UploadedPart[]
+  ): Promise<void> {
+    log.trace({ bucket: this.bucket, key, part_count: parts.length }, 'S3 CompleteMultipartUpload');
+    await withS3Errors(
+      () =>
+        this.client.send(
+          new CompleteMultipartUploadCommand({
+            Bucket: this.bucket,
+            Key: key,
+            UploadId: uploadId,
+            MultipartUpload: {
+              // S3 requires ascending part numbers; parts finish in any order.
+              Parts: parts
+                .toSorted((a, b) => a.partNumber - b.partNumber)
+                .map((part) => ({ PartNumber: part.partNumber, ETag: part.etag }))
+            }
+          })
+        ),
+      { bucket: this.bucket, key, operation: 'completeMultipartUpload' }
+    );
+  }
+
+  async abortMultipartUpload(key: string, uploadId: string): Promise<void> {
+    log.trace({ bucket: this.bucket, key }, 'S3 AbortMultipartUpload');
+    await withS3Errors(
+      () =>
+        this.client.send(
+          new AbortMultipartUploadCommand({ Bucket: this.bucket, Key: key, UploadId: uploadId })
+        ),
+      { bucket: this.bucket, key, operation: 'abortMultipartUpload' }
+    );
   }
 
   async putObjectIfMatch(

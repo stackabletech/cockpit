@@ -22,6 +22,15 @@ export function requireObjectKey(event: RequestEvent): string {
   return parsed.data;
 }
 
+/** The `uploadId` query parameter of a multipart upload. */
+export function requireUploadId(event: RequestEvent): string {
+  const uploadId = event.url.searchParams.get('uploadId');
+  if (!uploadId || uploadId.length > 1024) {
+    error(400, 'Missing or invalid query parameter: uploadId');
+  }
+  return uploadId;
+}
+
 export function requireConfig(event: RequestEvent) {
   const config = event.locals.storageConfig;
   if (!config) notConnected();

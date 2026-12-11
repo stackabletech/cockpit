@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { GetObjectCommand, ListMultipartUploadsCommand } from '@aws-sdk/client-s3';
 import { test, expect, type Route } from '../support/fixtures.js';
 import {
   createS3Client,
@@ -445,14 +445,22 @@ test.describe('Storage S3 — Upload', () => {
     }
   });
 
-  test('uploads a file larger than the old 6 MiB body size limit', async ({ page }, testInfo) => {
+  test('uploads a file larger than one part as a multipart upload', async ({ page }, testInfo) => {
     const credentials = requireGarageCredentials();
     const client = createS3Client(credentials);
-    const prefix = uniquePrefix(testInfo, 'upload-large');
+    const prefix = uniquePrefix(testInfo, 'upload-multipart');
     const key = `${prefix}large.bin`;
-    // Random bytes, so a reordered or dropped multipart part changes the hash.
-    const buffer = randomBytes(10 * 1024 * 1024);
+    // Two parts of 5 MiB and a shorter last one. Random bytes, so a reordered
+    // or dropped part changes the hash.
+    const buffer = randomBytes(12 * 1024 * 1024);
     const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname.startsWith('/api/storage/upload')) {
+        requests.push(`${request.method()} ${pathname}`);
+      }
+    });
 
     try {
       await connectAndOpenPrefix(page, credentials, prefix);
@@ -469,6 +477,13 @@ test.describe('Storage S3 — Upload', () => {
       await uploadModal.getByRole('button', { name: 'Done' }).click();
       await expect(rowByName(page, 'large.bin')).toBeVisible();
 
+      expect(requests.toSorted()).toEqual([
+        'POST /api/storage/upload/multipart',
+        'POST /api/storage/upload/multipart/complete',
+        'PUT /api/storage/upload/multipart/part',
+        'PUT /api/storage/upload/multipart/part',
+        'PUT /api/storage/upload/multipart/part'
+      ]);
       const output = await client.send(
         new GetObjectCommand({ Bucket: credentials.bucket, Key: key })
       );
@@ -480,33 +495,65 @@ test.describe('Storage S3 — Upload', () => {
     }
   });
 
-  test('says the file is too large when the server rejects its size', async ({
-    page
-  }, testInfo) => {
+  test('stopping a multipart upload discards its parts', async ({ page }, testInfo) => {
     const credentials = requireGarageCredentials();
-    const prefix = uniquePrefix(testInfo, 'upload-too-large');
+    const client = createS3Client(credentials);
+    const prefix = uniquePrefix(testInfo, 'upload-multipart-stop');
+    const key = `${prefix}large.bin`;
+    const pendingUploads = async () =>
+      (
+        await client.send(
+          new ListMultipartUploadsCommand({ Bucket: credentials.bucket, Prefix: prefix })
+        )
+      ).Uploads ?? [];
+    let held = false;
 
-    await connectAndOpenPrefix(page, credentials, prefix);
-    // The server answers a body above BODY_SIZE_LIMIT with 413 (unit-tested in
-    // wrap-provider.test.ts); the E2E app's limit is too large to hit here.
-    await page.route('**/api/storage/upload*', (route) =>
-      route.fulfill({
-        status: 413,
-        json: { message: 'Content-length of 10485760 exceeds limit of 6291456 bytes.' }
-      })
-    );
+    try {
+      await connectAndOpenPrefix(page, credentials, prefix);
+      // The second part hangs, so the upload is still running when it is stopped.
+      await page.route('**/api/storage/upload/multipart/part?*', async (route) => {
+        if (new URL(route.request().url()).searchParams.get('partNumber') === '2') {
+          held = true;
+          return;
+        }
+        await route.continue();
+      });
 
-    await page.getByRole('button', { name: 'Upload' }).click();
-    const uploadModal = modalBox(page);
-    await uploadModal.locator('input[aria-label="Select files"]').setInputFiles({
-      name: 'too-large.txt',
-      mimeType: 'text/plain',
-      buffer: Buffer.from('too large')
-    });
-    await uploadModal.getByRole('button', { name: 'Upload' }).click();
-    await expect(uploadModal.getByText('0 uploaded · 0 skipped · 1 failed')).toBeVisible();
-    await expect(
-      uploadModal.getByText('File exceeds the maximum upload size of the server.')
-    ).toBeVisible();
+      await page.getByRole('button', { name: 'Upload', exact: true }).click();
+      const uploadModal = modalBox(page);
+      await uploadModal.locator('input[aria-label="Select files"]').setInputFiles({
+        name: 'large.bin',
+        mimeType: 'application/octet-stream',
+        buffer: randomBytes(12 * 1024 * 1024)
+      });
+      // Stop only once a part is stored, so that aborting has parts to discard.
+      const storedPart = page.waitForResponse(
+        (response) =>
+          new URL(response.url()).searchParams.get('partNumber') === '1' && response.ok()
+      );
+      await uploadModal.getByRole('button', { name: 'Upload' }).click();
+      await storedPart;
+      await expect.poll(() => held).toBe(true);
+      await expect.poll(async () => (await pendingUploads()).length).toBe(1);
+
+      await uploadModal.getByRole('button', { name: 'Close' }).click();
+      const aborted = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'DELETE' &&
+          new URL(response.url()).pathname === '/api/storage/upload/multipart'
+      );
+      await page
+        .getByRole('dialog', { name: 'Upload in progress' })
+        .getByRole('button', { name: 'Stop upload' })
+        .click();
+      expect((await aborted).status()).toBe(204);
+
+      await expect(page.getByRole('heading', { name: 'Upload', exact: true })).toBeHidden();
+      expect(await pendingUploads()).toEqual([]);
+      await expect(rowByName(page, 'large.bin')).toBeHidden();
+    } finally {
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await deleteKnownKeys(client, credentials.bucket, [key]);
+    }
   });
 });
