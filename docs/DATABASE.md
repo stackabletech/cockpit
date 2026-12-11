@@ -77,6 +77,8 @@ The migration history starts with a baseline migration (`0000_initial_schema.sql
 Databases created with the migration sequence from before that baseline must be reset.
 Never edit a migration that has already been released; migrations run automatically at startup.
 
+Migrations must not name a schema. `drizzle-kit` writes `"public".` into foreign keys and enum types; `npm run db:generate` strips it, and `npm run test:arch` fails if one is left.
+
 ## NPM Scripts
 
 All Drizzle commands load `.env.development` by default through Node.js `process.loadEnvFile` in `drizzle.config.ts`. The database connection variables are required; commands fail rather than falling back to another database.
