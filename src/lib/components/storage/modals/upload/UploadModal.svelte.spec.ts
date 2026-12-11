@@ -455,6 +455,24 @@ describe('UploadModal', () => {
       await expect.element(errorList).toBeInTheDocument();
     });
 
+    it('names the maximum upload size for a file above it', async () => {
+      mockUploadFile.mockRejectedValue(new StorageError('exceeds_upload_limit', 'Too large'));
+      render(UploadModal, defaultProps);
+      await selectAndUpload([createFile('a.txt')]);
+
+      await expect.element(page.getByText(/maximum upload size of 52.4 GB/)).toBeInTheDocument();
+    });
+
+    it('blames the server or a proxy for a 413', async () => {
+      mockUploadFile.mockRejectedValue(new StorageError('file_too_large', 'Too large'));
+      render(UploadModal, defaultProps);
+      await selectAndUpload([createFile('a.txt')]);
+
+      await expect
+        .element(page.getByText('The server or a proxy rejected the file as too large.'))
+        .toBeInTheDocument();
+    });
+
     it('should handle server_error', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('server_error', 'Server error'));
       render(UploadModal, defaultProps);
