@@ -101,7 +101,7 @@
     "hyparquet": "^1.31.5",
     "hyparquet-compressors": "^1.1.2",
     "monaco-editor": "^0.57.0",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.1",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pretty-bytes": "^7.2.0",
