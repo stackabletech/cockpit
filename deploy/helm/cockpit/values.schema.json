@@ -1,0 +1,761 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Stackable Cockpit",
+  "description": "Values accepted by the Stackable Cockpit Helm chart.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "replicaCount": {
+      "type": "integer",
+      "title": "Number of replicas",
+      "minimum": 0
+    },
+    "image": {
+      "type": "object",
+      "title": "Container image",
+      "additionalProperties": false,
+      "properties": {
+        "registry": {
+          "type": "string",
+          "title": "Image registry",
+          "description": "Set automatically when the chart is packaged, from the registry it is published to: oci.stackable.tech or quay.io."
+        },
+        "repository": {
+          "type": "string",
+          "title": "Image repository",
+          "description": "Repository within the registry: sdp/cockpit on oci.stackable.tech, stackable/sdp/cockpit on quay.io."
+        },
+        "pullPolicy": {
+          "type": "string",
+          "title": "Image pull policy",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+        "tag": {
+          "type": "string",
+          "title": "Image tag",
+          "description": "Overrides the image tag. Defaults to the chart appVersion."
+        }
+      }
+    },
+    "imagePullSecrets": {
+      "type": "array",
+      "title": "Image pull secrets"
+    },
+    "nameOverride": {
+      "type": "string",
+      "title": "Name override"
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "title": "Full name override"
+    },
+    "serviceAccount": {
+      "type": "object",
+      "title": "ServiceAccount",
+      "additionalProperties": false,
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "title": "Create a ServiceAccount"
+        },
+        "automount": {
+          "type": "boolean",
+          "title": "Mount the ServiceAccount token"
+        },
+        "annotations": {
+          "type": "object",
+          "title": "ServiceAccount annotations"
+        },
+        "name": {
+          "type": "string",
+          "title": "ServiceAccount name",
+          "description": "Generated from the release name when empty."
+        }
+      }
+    },
+    "podAnnotations": {
+      "type": "object",
+      "title": "Pod annotations"
+    },
+    "podLabels": {
+      "type": "object",
+      "title": "Pod labels"
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "title": "Pod security context"
+    },
+    "securityContext": {
+      "type": "object",
+      "title": "Container security context"
+    },
+    "service": {
+      "type": "object",
+      "title": "Service",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "title": "Service type"
+        },
+        "port": {
+          "type": "integer",
+          "title": "Service port"
+        },
+        "targetPort": {
+          "type": "integer",
+          "title": "Container port"
+        },
+        "annotations": {
+          "type": "object",
+          "title": "Service annotations"
+        }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "title": "Ingress",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "title": "Create an Ingress"
+        },
+        "className": {
+          "type": "string",
+          "title": "Ingress class name"
+        },
+        "annotations": {
+          "type": "object",
+          "title": "Ingress annotations"
+        },
+        "hosts": {
+          "type": "array",
+          "title": "Ingress hosts"
+        },
+        "tls": {
+          "type": "array",
+          "title": "Ingress TLS"
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "title": "Container resources"
+    },
+    "livenessProbe": {
+      "type": "object",
+      "title": "Liveness probe"
+    },
+    "readinessProbe": {
+      "type": "object",
+      "title": "Readiness probe"
+    },
+    "startupProbe": {
+      "type": "object",
+      "title": "Startup probe"
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "integer",
+      "title": "Termination grace period in seconds",
+      "minimum": 0
+    },
+    "logging": {
+      "type": "object",
+      "title": "Logging",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "type": "string",
+          "title": "Log level",
+          "description": "Empty uses the application default."
+        }
+      }
+    },
+    "extraVolumes": {
+      "type": "array",
+      "title": "Extra volumes"
+    },
+    "extraVolumeMounts": {
+      "type": "array",
+      "title": "Extra volume mounts"
+    },
+    "extraEnv": {
+      "type": "array",
+      "title": "Extra environment variables"
+    },
+    "extraEnvFrom": {
+      "type": "array",
+      "title": "Extra environment sources"
+    },
+    "nodeSelector": {
+      "type": "object",
+      "title": "Node selector"
+    },
+    "tolerations": {
+      "type": "array",
+      "title": "Tolerations"
+    },
+    "affinity": {
+      "type": "object",
+      "title": "Affinity"
+    },
+    "config": {
+      "type": "object",
+      "title": "Application configuration",
+      "additionalProperties": false,
+      "properties": {
+        "nodeEnv": {
+          "type": "string",
+          "title": "NODE_ENV"
+        },
+        "bodySizeLimit": {
+          "type": "string",
+          "title": "Request body size limit",
+          "description": "Sets BODY_SIZE_LIMIT, for example 6M. Empty uses the application default."
+        }
+      }
+    },
+    "tmp": {
+      "type": "object",
+      "title": "Temporary storage",
+      "additionalProperties": false,
+      "properties": {
+        "sizeLimit": {
+          "type": "string",
+          "title": "Size limit of the /tmp volume"
+        }
+      }
+    },
+    "sessionSecret": {
+      "type": "object",
+      "title": "Session secret",
+      "description": "Secret holding the session signing key. Generated by the chart when the name is empty.",
+      "additionalProperties": false,
+      "properties": {
+        "secretKeyRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Secret name"
+            },
+            "key": {
+              "type": "string",
+              "title": "Key in the Secret"
+            }
+          }
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "title": "Database",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "string",
+          "title": "PostgreSQL host",
+          "description": "Required. The chart does not deploy a database."
+        },
+        "port": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "PostgreSQL port"
+        },
+        "name": {
+          "type": "string",
+          "title": "Database name"
+        },
+        "user": {
+          "type": "string",
+          "title": "Database user"
+        },
+        "password": {
+          "type": "object",
+          "title": "Database password",
+          "description": "Secret holding the database password. Required.",
+          "additionalProperties": false,
+          "properties": {
+            "secretKeyRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Secret name"
+                },
+                "key": {
+                  "type": "string",
+                  "title": "Key in the Secret"
+                }
+              }
+            }
+          }
+        },
+        "tls": {
+          "type": "object",
+          "title": "Database TLS",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "title": "TLS mode",
+              "description": "Empty uses the application default."
+            }
+          }
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "title": "Features",
+      "description": "Optional. Omitted features use the application defaults.",
+      "additionalProperties": false,
+      "properties": {
+        "trino": {
+          "type": "object",
+          "title": "Trino features",
+          "additionalProperties": false,
+          "properties": {
+            "completion": {
+              "type": "object",
+              "title": "Code completion",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": [
+                    "boolean",
+                    "string"
+                  ],
+                  "title": "SQL code completion"
+                }
+              }
+            }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "title": "Storage features",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "title": "S3/HDFS file browser"
+            },
+            "transfer": {
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "title": "Cut, copy, paste, rename and move in the file browser"
+            }
+          }
+        }
+      }
+    },
+    "bookmarks": {
+      "type": "object",
+      "title": "Bookmarks",
+      "additionalProperties": false,
+      "properties": {
+        "global": {
+          "type": "array",
+          "title": "Global bookmarks",
+          "description": "Bookmarks shown to every user, as a YAML list."
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "title": "Storage browser",
+      "additionalProperties": false,
+      "properties": {
+        "pageSizes": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "pageSizes",
+          "description": "Empty uses the application default."
+        },
+        "defaultPageSize": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "defaultPageSize",
+          "description": "Empty uses the application default."
+        },
+        "maxRecentFiles": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "maxRecentFiles",
+          "description": "Empty uses the application default."
+        },
+        "uploadConcurrency": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "uploadConcurrency",
+          "description": "Empty uses the application default."
+        },
+        "transferConcurrency": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "transferConcurrency",
+          "description": "Empty uses the application default."
+        },
+        "textPreviewBytes": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "textPreviewBytes",
+          "description": "Empty uses the application default."
+        },
+        "imagePreviewBytes": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "imagePreviewBytes",
+          "description": "Empty uses the application default."
+        },
+        "pdfPreviewBytes": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "pdfPreviewBytes",
+          "description": "Empty uses the application default."
+        },
+        "filePreviewRows": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "filePreviewRows",
+          "description": "Empty uses the application default."
+        },
+        "filePreviewColumns": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "filePreviewColumns",
+          "description": "Empty uses the application default."
+        },
+        "maxEditableFileSize": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "maxEditableFileSize",
+          "description": "Empty uses the application default."
+        },
+        "archivePreviewMaxMb": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "archivePreviewMaxMb",
+          "description": "Empty uses the application default."
+        },
+        "archiveCacheMaxMb": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "archiveCacheMaxMb",
+          "description": "Empty uses the application default."
+        },
+        "parquetPreviewDisallowedCompressionTypes": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "parquetPreviewDisallowedCompressionTypes",
+          "description": "Empty uses the application default."
+        },
+        "downloadHistoryRetentionDays": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "downloadHistoryRetentionDays",
+          "description": "Empty uses the application default."
+        },
+        "encryptionKey": {
+          "type": "object",
+          "title": "Storage encryption key",
+          "description": "Secret holding the key that encrypts stored connection credentials. Required when features.storage.enabled is true.",
+          "additionalProperties": false,
+          "properties": {
+            "secretKeyRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Secret name"
+                },
+                "key": {
+                  "type": "string",
+                  "title": "Key in the Secret"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tls": {
+      "type": "object",
+      "title": "TLS",
+      "additionalProperties": false,
+      "properties": {
+        "caCerts": {
+          "type": "array",
+          "title": "CA certificate files",
+          "description": "PEM files inside the container, for example mounted through extraVolumes.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "secretClasses": {
+          "type": "array",
+          "title": "SecretClasses providing a CA certificate",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "origin": {
+      "type": "string",
+      "title": "Public origin",
+      "description": "Origin for the CSRF check, for example https://cockpit.example.com. Leave empty when relying on forwarded headers."
+    },
+    "proxy": {
+      "type": "object",
+      "title": "Reverse proxy",
+      "additionalProperties": false,
+      "properties": {
+        "protocolHeader": {
+          "type": "string",
+          "title": "Trusted forwarded protocol header",
+          "description": "For example x-forwarded-proto."
+        },
+        "hostHeader": {
+          "type": "string",
+          "title": "Trusted forwarded host header",
+          "description": "For example x-forwarded-host."
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "title": "Authentication",
+      "additionalProperties": false,
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "title": "Public base URL",
+          "description": "Used for OIDC callbacks."
+        },
+        "oidc": {
+          "type": "object",
+          "title": "OIDC",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "title": "Enable OIDC login"
+            },
+            "discoveryUrl": {
+              "type": "string",
+              "title": "OIDC discovery URL"
+            },
+            "clientId": {
+              "type": "string",
+              "title": "OIDC client ID"
+            },
+            "clientSecret": {
+              "type": "object",
+              "title": "OIDC client secret",
+              "description": "Required when OIDC is enabled.",
+              "additionalProperties": false,
+              "properties": {
+                "secretKeyRef": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "Secret name"
+                    },
+                    "key": {
+                      "type": "string",
+                      "title": "Key in the Secret"
+                    }
+                  }
+                }
+              }
+            },
+            "extraScopes": {
+              "type": "array",
+              "title": "Extra OIDC scopes",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "trino": {
+      "type": "object",
+      "title": "Trino",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "Trino URL",
+          "description": "Empty lets users enter their own connection."
+        },
+        "publicUrl": {
+          "type": "string",
+          "title": "Browser-facing Trino URL",
+          "description": "Used for links to the Trino UI. Defaults to trino.url."
+        },
+        "queryTtl": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "Query result TTL in seconds",
+          "description": "Empty uses the application default."
+        },
+        "userImpersonation": {
+          "type": "object",
+          "title": "User impersonation",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "title": "Run queries as the logged-in user"
+            },
+            "userClaim": {
+              "type": "string",
+              "title": "OIDC claim holding the Trino user name"
+            }
+          }
+        },
+        "auth": {
+          "type": "object",
+          "title": "Trino authentication",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "title": "Trino authentication type",
+              "description": "Empty uses the application default.",
+              "enum": [
+                "",
+                "none",
+                "basic"
+              ]
+            },
+            "username": {
+              "type": "string",
+              "title": "Trino user name"
+            },
+            "password": {
+              "type": "object",
+              "title": "Trino password",
+              "additionalProperties": false,
+              "properties": {
+                "secretKeyRef": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "Secret name"
+                    },
+                    "key": {
+                      "type": "string",
+                      "title": "Key in the Secret"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tls": {
+          "type": "object",
+          "title": "Trino TLS",
+          "additionalProperties": false,
+          "properties": {
+            "insecure": {
+              "type": "boolean",
+              "title": "Skip Trino TLS certificate verification"
+            }
+          }
+        },
+        "userConnection": {
+          "type": "object",
+          "title": "User connections",
+          "additionalProperties": false,
+          "properties": {
+            "tls": {
+              "type": "object",
+              "title": "TLS",
+              "additionalProperties": false,
+              "properties": {
+                "allowInsecure": {
+                  "type": "boolean",
+                  "title": "Allow users to skip TLS verification on their own connections"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

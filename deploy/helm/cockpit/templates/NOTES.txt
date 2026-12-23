@@ -1,0 +1,22 @@
+{{ .Chart.Name }} {{ .Chart.AppVersion }} is installed in namespace {{ .Release.Namespace }}.
+{{- if .Values.ingress.enabled }}
+
+Open it at:
+{{- range .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- else }}
+
+No Ingress is enabled. To try it locally:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "cockpit.fullname" . }} {{ .Values.service.port }}
+
+and open http://localhost:{{ .Values.service.port }}.
+{{- end }}
+
+Find more information in our documentation:
+
+* https://docs.stackable.tech/home/stable/cockpit/
+
+Learn more at https://stackable.tech
+Thank you for using Stackable!

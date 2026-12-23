@@ -5,7 +5,7 @@ This Helm chart deploys the Stackable Data Platform (SDP) Cockpit UI on Kubernet
 ## Requirements
 
 - A Kubernetes cluster
-- [Helm](https://helm.sh/docs/intro/install/) installed
+- [Helm](https://helm.sh/docs/intro/install/) 3.8 or newer, for OCI support
 - A PostgreSQL database. The chart does not deploy one. See [Database Parameters](#database-parameters).
 
 ## Installing the Chart
@@ -15,26 +15,31 @@ This Helm chart deploys the Stackable Data Platform (SDP) Cockpit UI on Kubernet
 ```bash
 kubectl create secret generic cockpit-database --from-literal=database-password='<password>'
 
-helm install cockpit ./deploy/helm/cockpit \
+helm install cockpit oci://oci.stackable.tech/sdp-charts/cockpit \
   --set database.host=postgresql.example.svc \
   --set database.password.secretKeyRef.name=cockpit-database
 ```
 
 OIDC is enabled by default, so also set the `auth.oidc.*` values or disable it (see [Authentication Parameters](#authentication-parameters)).
 
-### Installation with Custom Values
+Add `--version <version>` to pin a release.
+Released versions are listed in the [SDP release notes](https://docs.stackable.tech/home/stable/release-notes/) and on the [Stackable Hub](https://hub.stackable.tech/components/cockpit).
 
-```bash
-helm install cockpit ./deploy/helm/cockpit \
-  --set image.tag=0.0.0-dev
-```
+The chart is published to two registries:
+
+- `oci://oci.stackable.tech/sdp-charts/cockpit`
+- `oci://quay.io/stackable/sdp-charts/cockpit`
+
+Both hold the same chart, but the registry you install from also decides where the Cockpit image is pulled from.
 
 ### Installation with Values File
 
 ```bash
-helm install cockpit ./deploy/helm/cockpit \
+helm install cockpit oci://oci.stackable.tech/sdp-charts/cockpit \
   -f my-values.yaml
 ```
+
+The chart validates values against `values.schema.json`, so a misspelt key fails the install instead of being ignored.
 
 ### Upgrading
 
