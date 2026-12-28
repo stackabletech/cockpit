@@ -50,7 +50,7 @@
     onclick={skipToMain}
     class="
       btn btn-primary btn-sm sr-only
-      focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100
+      focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30
     "
   >
     {m.skip_to_content()}

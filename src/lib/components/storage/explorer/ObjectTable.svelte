@@ -218,11 +218,7 @@
       <SelectionToolbar />
 
       <!-- Column headers -->
-      <tr
-        class="
-          bg-base-200 text-muted z-10 text-xs tracking-wide uppercase
-        "
-      >
+      <tr class="bg-base-200 text-muted text-xs tracking-wide uppercase">
         <th class="w-8 pr-0">
           <input
             type="checkbox"

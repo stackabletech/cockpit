@@ -263,7 +263,7 @@
     {:else}
       {#each connections as conn (conn.id)}
         <li class="group relative">
-          <div class="relative z-150 w-full">
+          <div class="w-full">
             {#if onselect}
               <Tooltip text={connectionLabel(conn)} orientation="right">
                 <button
@@ -328,7 +328,7 @@
                   {...dropdown}
                   type="button"
                   class="
-                    btn btn-ghost btn-xs absolute top-1/2 right-1 z-150 -translate-y-1/2
+                    btn btn-ghost btn-xs absolute top-1/2 right-1 -translate-y-1/2
                     p-0 opacity-0 transition-opacity
                     group-hover:opacity-100 focus:opacity-100 aria-expanded:opacity-100
                   "

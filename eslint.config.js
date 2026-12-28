@@ -120,6 +120,11 @@ export default defineConfig(
               pattern:
                 '^tooltip(-(open|top|bottom|left|right|content|primary|secondary|accent|info|success|warning|error|neutral))?$',
               message: 'Use the shared Tooltip component instead of DaisyUI tooltips.'
+            },
+            {
+              // Also matches behind variants (`focus:z-50`), negative and important values.
+              pattern: '^(.*:)?!?(-z-.+|z-(?!(10|20|30|auto)$).+)$',
+              message: 'Use z-10, z-20 or z-30 (see "Layering" in AGENTS.md).'
             }
           ]
         }
