@@ -47,7 +47,7 @@
 
   const sortedResults = $derived.by(() => {
     return [...session.results].sort((a, b) => {
-      let cmp = 0;
+      let cmp: number;
       if (sortKey === 'name') {
         cmp = a.key.localeCompare(b.key);
       } else if (sortKey === 'bucket') {

@@ -33,7 +33,7 @@
 
   const sortedItems = $derived.by(() => {
     return [...list.items].sort((a, b) => {
-      let cmp = 0;
+      let cmp: number;
       if (sortKey === 'name') {
         cmp = a.name.localeCompare(b.name);
       } else if (sortKey === 'size') {
