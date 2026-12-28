@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import IconStorage from 'virtual:icons/material-symbols/storage';
@@ -136,9 +137,9 @@
                   label={m.storage_connections_options({ label: connectionLabel(conn) })}
                 >
                   {#snippet trigger(dropdown)}
-                    <div
-                      class="tooltip tooltip-left"
-                      data-tip={m.storage_connections_options({ label: connectionLabel(conn) })}
+                    <Tooltip
+                      text={m.storage_connections_options({ label: connectionLabel(conn) })}
+                      orientation="left"
                     >
                       <button
                         {...dropdown}
@@ -151,7 +152,7 @@
                       >
                         <IconMoreHoriz class="size-4" aria-hidden="true" />
                       </button>
-                    </div>
+                    </Tooltip>
                   {/snippet}
                 </DropdownMenu>
               </td>

@@ -7,7 +7,7 @@
   import IconGridView from 'virtual:icons/material-symbols/grid-view';
   import IconPowerOff from 'virtual:icons/material-symbols/power-settings-new';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import * as m from '$lib/paraglide/messages.js';
   import { getStorageState } from '$lib/storage/context.js';
   import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
@@ -110,7 +110,7 @@
           {#each storage.bookmarks.pinnedLocations as pin (pin.bucket + '::' + pin.prefix)}
             {@const active = isPinnedActive(pin)}
             <li class="group relative">
-              <TooltipTrigger text={locationLabel(pin)} orientation="right">
+              <Tooltip text={locationLabel(pin)} orientation="right">
                 <a
                   href={locationHref(storage.connectionHostname, pin)}
                   data-sveltekit-preload-data="off"
@@ -131,8 +131,8 @@
                   {/if}
                   <span class="truncate">{locationLabel(pin)}</span>
                 </a>
-              </TooltipTrigger>
-              <TooltipTrigger text={m.storage_action_unpin()} orientation="right">
+              </Tooltip>
+              <Tooltip text={m.storage_action_unpin()} orientation="right">
                 <button
                   type="button"
                   class="
@@ -145,7 +145,7 @@
                 >
                   <IconKeepOff class="size-3.5" aria-hidden="true" />
                 </button>
-              </TooltipTrigger>
+              </Tooltip>
             </li>
           {/each}
         </ul>
@@ -164,18 +164,19 @@
       >
         {m.storage_buckets_label()}
       </span>
-      <a
-        href={resolve('/storage')}
-        data-sveltekit-preload-data="off"
-        class="btn btn-ghost btn-xs group tooltip tooltip-right z-150 before:z-200"
-        title={m.storage_view_all_buckets()}
-        data-tip={m.storage_view_all_buckets()}
-      >
-        <IconGridView
-          class="group-hover:text-primary size-3.5 transition-colors"
-          aria-hidden="true"
-        />
-      </a>
+      <Tooltip text={m.storage_view_all_buckets()} orientation="right">
+        <a
+          href={resolve('/storage')}
+          data-sveltekit-preload-data="off"
+          class="btn btn-ghost btn-xs group"
+          aria-label={m.storage_view_all_buckets()}
+        >
+          <IconGridView
+            class="group-hover:text-primary size-3.5 transition-colors"
+            aria-hidden="true"
+          />
+        </a>
+      </Tooltip>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto">
@@ -187,7 +188,7 @@
         {:else}
           {#each storage.buckets as bucket (bucket)}
             <li>
-              <TooltipTrigger text={bucket} orientation="right">
+              <Tooltip text={bucket} orientation="right">
                 <a
                   href={resolve('/(app)/storage/browse/[connection]/[bucket]/[...prefix]', {
                     connection: encodeURIComponent(storage.connectionHostname),
@@ -211,7 +212,7 @@
                   <IconBucket class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
                   <span class="truncate">{bucket}</span>
                 </a>
-              </TooltipTrigger>
+              </Tooltip>
             </li>
           {/each}
         {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import IconFirstPage from 'virtual:icons/material-symbols/first-page';
   import IconChevronLeft from 'virtual:icons/material-symbols/chevron-left';
   import IconChevronRight from 'virtual:icons/material-symbols/chevron-right';
@@ -106,7 +107,7 @@
     <div class="flex items-center gap-3">
       {#if showNavButtons}
         <nav class="flex items-center" aria-label={m.pagination_nav()}>
-          <div class="tooltip tooltip-top" data-tip={m.pagination_first_page()}>
+          <Tooltip text={m.pagination_first_page()} orientation="up">
             <button
               class="btn btn-ghost btn-xs"
               onclick={onfirst}
@@ -115,8 +116,8 @@
             >
               <IconFirstPage class="size-4 {canGoFirst ? '' : 'opacity-40'}" aria-hidden="true" />
             </button>
-          </div>
-          <div class="tooltip tooltip-top" data-tip={m.pagination_prev_page()}>
+          </Tooltip>
+          <Tooltip text={m.pagination_prev_page()} orientation="up">
             <button
               class="btn btn-ghost btn-xs"
               onclick={onprev}
@@ -125,8 +126,8 @@
             >
               <IconChevronLeft class="size-4 {canGoPrev ? '' : 'opacity-40'}" aria-hidden="true" />
             </button>
-          </div>
-          <div class="tooltip tooltip-top" data-tip={m.pagination_next_page()}>
+          </Tooltip>
+          <Tooltip text={m.pagination_next_page()} orientation="up">
             <button
               class="btn btn-ghost btn-xs"
               onclick={onnext}
@@ -135,9 +136,9 @@
             >
               <IconChevronRight class="size-4 {canGoNext ? '' : 'opacity-40'}" aria-hidden="true" />
             </button>
-          </div>
+          </Tooltip>
           {#if showLast}
-            <div class="tooltip tooltip-top" data-tip={m.pagination_last_page()}>
+            <Tooltip text={m.pagination_last_page()} orientation="up">
               <button
                 class="btn btn-ghost btn-xs"
                 onclick={onlast}
@@ -146,7 +147,7 @@
               >
                 <IconLastPage class="size-4 {canGoLast ? '' : 'opacity-40'}" aria-hidden="true" />
               </button>
-            </div>
+            </Tooltip>
           {/if}
         </nav>
       {/if}
@@ -166,7 +167,7 @@
       <span class="text-muted mr-1 text-xs">{infoLabel}</span>
     {/if}
     <nav class="flex items-center gap-1" aria-label={m.pagination_nav()}>
-      <div class="tooltip tooltip-top" data-tip={m.pagination_first_page()}>
+      <Tooltip text={m.pagination_first_page()} orientation="up">
         <button
           class="btn btn-ghost btn-sm"
           onclick={onfirst}
@@ -175,8 +176,8 @@
         >
           <IconFirstPage class="size-4 {canGoFirst ? '' : 'opacity-40'}" aria-hidden="true" />
         </button>
-      </div>
-      <div class="tooltip tooltip-top" data-tip={m.pagination_prev_page()}>
+      </Tooltip>
+      <Tooltip text={m.pagination_prev_page()} orientation="up">
         <button
           class="btn btn-ghost btn-sm"
           onclick={onprev}
@@ -185,8 +186,8 @@
         >
           <IconChevronLeft class="size-4 {canGoPrev ? '' : 'opacity-40'}" aria-hidden="true" />
         </button>
-      </div>
-      <div class="tooltip tooltip-top" data-tip={m.pagination_next_page()}>
+      </Tooltip>
+      <Tooltip text={m.pagination_next_page()} orientation="up">
         <button
           class="btn btn-ghost btn-sm"
           onclick={onnext}
@@ -195,9 +196,9 @@
         >
           <IconChevronRight class="size-4 {canGoNext ? '' : 'opacity-40'}" aria-hidden="true" />
         </button>
-      </div>
+      </Tooltip>
       {#if showLast}
-        <div class="tooltip tooltip-top" data-tip={m.pagination_last_page()}>
+        <Tooltip text={m.pagination_last_page()} orientation="up">
           <button
             class="btn btn-ghost btn-sm"
             onclick={onlast}
@@ -206,7 +207,7 @@
           >
             <IconLastPage class="size-4 {canGoLast ? '' : 'opacity-40'}" aria-hidden="true" />
           </button>
-        </div>
+        </Tooltip>
       {/if}
     </nav>
   </div>

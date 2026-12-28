@@ -18,7 +18,6 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
-  import { supportsAnchorPositioning, trackPopover } from './popover-position.js';
 
   interface Props {
     /** Whether the panel is open; set it to false to close the panel, e.g. after an action. */
@@ -80,12 +79,6 @@
     const el = panelEl;
     if (!el) return;
     if (open !== el.matches(':popover-open')) el.togglePopover(open);
-  });
-
-  // Without CSS anchor positioning the popover would sit in the middle of the viewport.
-  $effect(() => {
-    if (open && triggerEl && panelEl && !supportsAnchorPositioning())
-      return trackPopover(triggerEl, panelEl, { align });
   });
 
   function handleBeforeToggle(e: ToggleEvent) {

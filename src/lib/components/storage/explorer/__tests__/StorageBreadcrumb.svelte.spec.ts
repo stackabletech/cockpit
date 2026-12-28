@@ -110,6 +110,23 @@ describe('StorageBreadcrumb', () => {
         .element(page.getByText('3', { exact: true }))
         .toHaveAttribute('aria-hidden', 'true');
     });
+
+    it('should explain a count badge in a tooltip on hover', async () => {
+      const state = createState({ folders: makeFolders(3), files: makeFiles(1) });
+      render(StorageBreadcrumbWrapper, { state });
+
+      await page.getByText('3', { exact: true }).hover();
+      await expect.element(page.getByRole('tooltip')).toHaveTextContent('3 folders');
+    });
+
+    it('should make the count badges focusable for their tooltips', async () => {
+      const state = createState({ folders: makeFolders(3), files: makeFiles(1) });
+      render(StorageBreadcrumbWrapper, { state });
+
+      for (const text of ['3 folders', '1 file']) {
+        expect(page.getByText(text, { exact: true }).element().parentElement!.tabIndex).toBe(0);
+      }
+    });
   });
 
   describe('single level prefix', () => {

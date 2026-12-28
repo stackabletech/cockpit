@@ -11,7 +11,7 @@
   import * as m from '$lib/paraglide/messages.js';
   import { getLocale } from '$lib/paraglide/runtime.js';
   import Modal from '$lib/components/ui/Modal.svelte';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import TextEditor from '$lib/components/editor/TextEditor.svelte';
   import UnsavedConfirmDialog from './UnsavedConfirmDialog.svelte';
   import CsvPreview from './preview/CsvPreview.svelte';
@@ -775,7 +775,7 @@
       </div>
 
       {#if maximized}
-        <TooltipTrigger text={m.storage_preview_restore()} orientation="down">
+        <Tooltip text={m.storage_preview_restore()} orientation="down">
           <button
             class="btn btn-ghost btn-sm btn-square"
             onclick={toggleMaximized}
@@ -783,9 +783,9 @@
           >
             <IconCloseFullscreen class="size-4" aria-hidden="true" />
           </button>
-        </TooltipTrigger>
+        </Tooltip>
       {:else}
-        <TooltipTrigger text={m.storage_preview_maximise()} orientation="down">
+        <Tooltip text={m.storage_preview_maximise()} orientation="down">
           <button
             class="btn btn-ghost btn-sm btn-square"
             onclick={toggleMaximized}
@@ -793,10 +793,10 @@
           >
             <IconOpenInFull class="size-4" aria-hidden="true" />
           </button>
-        </TooltipTrigger>
+        </Tooltip>
       {/if}
 
-      <TooltipTrigger text={m.storage_preview_close()} orientation="down">
+      <Tooltip text={m.storage_preview_close()} orientation="down">
         <button
           class="btn btn-ghost btn-sm btn-square"
           onclick={handleCloseClick}
@@ -804,7 +804,7 @@
         >
           <IconClose class="size-5" aria-hidden="true" />
         </button>
-      </TooltipTrigger>
+      </Tooltip>
     </div>
 
     {#if preview.kind === 'parquet'}

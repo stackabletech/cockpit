@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import * as m from '$lib/paraglide/messages.js';
@@ -264,7 +265,7 @@
   <!-- Tree view -->
   <div class="border-base-300 flex items-center justify-between border-b px-3 py-1">
     <span class="text-muted text-xs font-medium">{m.trino_catalog_browser()}</span>
-    <div class="tooltip tooltip-bottom" data-tip={m.trino_catalog_refresh()}>
+    <Tooltip text={m.trino_catalog_refresh()} orientation="down">
       <button
         class="btn btn-ghost btn-xs"
         aria-label={m.trino_catalog_refresh()}
@@ -273,7 +274,7 @@
       >
         <IconRefresh class="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-    </div>
+    </Tooltip>
   </div>
   <div class="min-h-0 flex-1 overflow-auto p-2">
     {#if catalogsLoading}

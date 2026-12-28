@@ -14,7 +14,7 @@
   import ProductIcon from '$lib/components/dashboard/ProductIcon.svelte';
   import type { BookmarkLink } from '$lib/dashboard/types';
   import stackableLogo from '$lib/logos/stackable.svg?enhanced';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
   let {
     collapsed = $bindable(false),
@@ -106,7 +106,7 @@
 {#snippet navItem(item: NavItem)}
   {@const active = isActive((resolve as (pathname: string) => string)(item.route))}
   <li>
-    <TooltipTrigger text={collapsed ? item.label : undefined} orientation="right">
+    <Tooltip text={collapsed ? item.label : undefined} orientation="right">
       <!-- The path is resolved; the rule does not recognise the cast needed for dynamic nav routes. -->
       <!-- eslint-disable svelte/no-navigation-without-resolve -->
       <a
@@ -137,7 +137,7 @@
           {/if}
         {/if}
       </a>
-    </TooltipTrigger>
+    </Tooltip>
   </li>
 {/snippet}
 
@@ -148,7 +148,7 @@
 
 {#snippet bookmarkItem(bookmark: BookmarkLink)}
   <li>
-    <TooltipTrigger text={collapsed ? bookmark.name : undefined} orientation="right">
+    <Tooltip text={collapsed ? bookmark.name : undefined} orientation="right">
       <a
         href={bookmark.url}
         target="_blank"
@@ -166,7 +166,7 @@
           <span class="truncate">{bookmark.name}</span>
         {/if}
       </a>
-    </TooltipTrigger>
+    </Tooltip>
   </li>
 {/snippet}
 
@@ -268,7 +268,7 @@
 
   <!-- Footer: collapse toggle (desktop only) -->
   <div class="border-base-300 hidden shrink-0 border-t p-3 lg:block">
-    <TooltipTrigger text={collapsed ? m.sidebar_expand() : undefined} orientation="right">
+    <Tooltip text={collapsed ? m.sidebar_expand() : undefined} orientation="right">
       <button
         onclick={() => (collapsed = !collapsed)}
         class="text-muted hover:bg-base-content/5 hover:text-base-content flex w-full items-center gap-3 rounded-lg px-3 py-2
@@ -283,6 +283,6 @@
           <span>{m.sidebar_collapse_label()}</span>
         {/if}
       </button>
-    </TooltipTrigger>
+    </Tooltip>
   </div>
 </aside>

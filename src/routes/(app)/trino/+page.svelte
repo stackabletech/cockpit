@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { onMount, tick, untrack } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import * as m from '$lib/paraglide/messages.js';
@@ -635,16 +636,19 @@
       >
         <div class="flex items-center gap-2">
           <!-- Mobile only: the desktop catalog browser is always shown. -->
-          <div class="tooltip tooltip-right lg:hidden" data-tip={m.trino_catalog_browser_toggle()}>
+          <Tooltip text={m.trino_catalog_browser_toggle()} orientation="right">
             <button
               type="button"
-              class="btn btn-ghost btn-xs"
+              class="
+                btn btn-ghost btn-xs
+                lg:hidden
+              "
               onclick={() => (mobileCatalogOpen = true)}
               aria-label={m.trino_catalog_browser_toggle()}
             >
               <IconPanelOpen class="size-4" aria-hidden="true" />
             </button>
-          </div>
+          </Tooltip>
           <span class="text-muted text-sm font-medium">{m.trino_editor_label()}</span>
           {#if charLimitReached}
             <span class="text-warning text-xs" role="status"

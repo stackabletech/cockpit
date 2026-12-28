@@ -1,4 +1,4 @@
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import ToastHost from './ToastHost.svelte';
@@ -46,5 +46,28 @@ describe('ToastHost', () => {
     render(ToastHost);
     const container = document.querySelector('[aria-live="polite"]');
     expect(container).not.toBeNull();
+  });
+
+  it('stays in the top layer and clickable while a modal is open', async () => {
+    addToast('info', 'Over the modal');
+    render(ToastHost);
+    const host = document.querySelector<HTMLElement>('[aria-live="polite"]')!;
+    expect(host.matches(':popover-open')).toBe(true);
+
+    const dialog = document.createElement('dialog');
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    try {
+      await expect.poll(() => dialog.contains(host)).toBe(true);
+      expect(host.matches(':popover-open')).toBe(true);
+      await userEvent.click(page.getByRole('button', { name: 'Dismiss' }));
+      await expect.element(page.getByText('Over the modal')).not.toBeInTheDocument();
+
+      dialog.close();
+      await expect.poll(() => host.parentElement).toBe(document.body);
+      expect(host.matches(':popover-open')).toBe(true);
+    } finally {
+      dialog.remove();
+    }
   });
 });

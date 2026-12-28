@@ -5,6 +5,7 @@
 <script lang="ts">
   import * as m from '$lib/paraglide/messages.js';
   import Dropdown from '$lib/components/ui/Dropdown.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { handleMenuKeydown, menuItems } from '$lib/components/ui/menu-keyboard.js';
   import IconExpandMore from 'virtual:icons/material-symbols/expand-more';
   import IconCheck from 'virtual:icons/material-symbols/check';
@@ -111,21 +112,19 @@
       onopen={(panel) => menuItems(panel)[focusIndex]?.focus()}
     >
       {#snippet trigger(dropdown)}
-        <button
-          {...dropdown}
-          type="button"
-          class="
-            btn join-item border-l-primary-content/20 btn-primary
-            tooltip tooltip-left z-150 self-stretch border-l px-2 before:z-200
-            {open ? 'before:hidden after:hidden' : ''}"
-          data-tip={m.trino_run_mode_select()}
-          disabled={isActive}
-          aria-label={m.trino_run_mode_select()}
-          onclick={() => (focusIndex = checkedIndex())}
-          onkeydown={handleToggleKeydown}
-        >
-          <IconExpandMore class="size-3" aria-hidden="true" />
-        </button>
+        <Tooltip text={open ? undefined : m.trino_run_mode_select()} orientation="left">
+          <button
+            {...dropdown}
+            type="button"
+            class="btn join-item border-l-primary-content/20 btn-primary self-stretch border-l px-2"
+            disabled={isActive}
+            aria-label={m.trino_run_mode_select()}
+            onclick={() => (focusIndex = checkedIndex())}
+            onkeydown={handleToggleKeydown}
+          >
+            <IconExpandMore class="size-3" aria-hidden="true" />
+          </button>
+        </Tooltip>
       {/snippet}
       <div
         role="menu"

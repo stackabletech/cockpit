@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import type { Snippet } from 'svelte';
   import IconArrowForward from 'virtual:icons/material-symbols/arrow-forward';
   import IconDescriptionOutline from 'virtual:icons/material-symbols/description-outline';
@@ -138,11 +139,11 @@
             {formatFileSize(file.size)}
           </td>
           <td class="text-muted text-xs whitespace-nowrap">
-            <TimestampDisplay date={file.visitedAt} relative tooltip="tooltip-left" />
+            <TimestampDisplay date={file.visitedAt} relative tooltip="left" />
           </td>
           <td>
             <div class="flex items-center gap-1">
-              <div class="tooltip tooltip-left" data-tip={m.storage_recent_preview_file()}>
+              <Tooltip text={m.storage_recent_preview_file()} orientation="left">
                 <button
                   class="btn btn-ghost btn-xs"
                   aria-label="{m.storage_recent_preview_file()} — {keyToName(file.key)}"
@@ -150,8 +151,8 @@
                 >
                   <IconPreviewOutline class="size-3.5" aria-hidden="true" />
                 </button>
-              </div>
-              <div class="tooltip tooltip-left" data-tip={m.storage_recent_open_folder()}>
+              </Tooltip>
+              <Tooltip text={m.storage_recent_open_folder()} orientation="left">
                 <a
                   href={fileHref(storage.connectionHostname, file)}
                   data-sveltekit-preload-data="off"
@@ -160,7 +161,7 @@
                 >
                   <IconFolderOpenOutline class="size-3.5" aria-hidden="true" />
                 </a>
-              </div>
+              </Tooltip>
             </div>
           </td>
         </tr>
@@ -206,10 +207,10 @@
             </a>
           </td>
           <td class="text-muted text-xs whitespace-nowrap">
-            <TimestampDisplay date={loc.visitedAt} relative tooltip="tooltip-left" />
+            <TimestampDisplay date={loc.visitedAt} relative tooltip="left" />
           </td>
           <td>
-            <div class="tooltip tooltip-left" data-tip={m.storage_recent_go_to_location()}>
+            <Tooltip text={m.storage_recent_go_to_location()} orientation="left">
               <a
                 href={locationHref(storage.connectionHostname, loc)}
                 data-sveltekit-preload-data="off"
@@ -218,7 +219,7 @@
               >
                 <IconArrowForward class="size-3.5" aria-hidden="true" />
               </a>
-            </div>
+            </Tooltip>
           </td>
         </tr>
       {/each}

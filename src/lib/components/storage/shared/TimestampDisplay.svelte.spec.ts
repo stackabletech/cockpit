@@ -1,4 +1,4 @@
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { faker } from '@faker-js/faker';
@@ -28,8 +28,22 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 4, 13, 14, 30);
       render(TimestampDisplay, { date });
 
-      const el = page.getByText(/May.*13.*2026|13.*May.*2026/);
-      await expect.element(el).toHaveAttribute('data-tip');
+      await userEvent.hover(document.querySelector('time')!);
+      await expect.element(page.getByRole('tooltip')).toHaveTextContent(/14:30|2:30/);
+    });
+  });
+
+  describe('accessibility', () => {
+    it('gives screen readers the full timestamp and a machine-readable date', async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 0, 1, 14, 0, 0));
+      const date = new Date(2026, 0, 1, 12, 0, 0);
+      render(TimestampDisplay, { date, relative: true });
+
+      await expect.element(page.getByText('2h ago')).toBeInTheDocument();
+      const time = document.querySelector('time')!;
+      expect(time.dateTime).toBe(date.toISOString());
+      expect(time.querySelector('.sr-only')?.textContent).toMatch(/Jan.*2026.*12:00|12:00.*2026/);
     });
   });
 
@@ -104,20 +118,14 @@ describe('TimestampDisplay', () => {
   });
 
   describe('tooltip position', () => {
-    it('should default to tooltip-top', async () => {
-      const date = new Date();
-      render(TimestampDisplay, { date });
+    it('places the tooltip on the requested side', async () => {
+      render(TimestampDisplay, { date: new Date(), relative: true, tooltip: 'down' });
 
-      const el = page.getByText(/.+/).element();
-      expect(el?.classList.contains('tooltip-top')).toBe(true);
-    });
-
-    it('should accept custom tooltip position', async () => {
-      const date = new Date();
-      render(TimestampDisplay, { date, tooltip: 'tooltip-bottom' });
-
-      const el = page.getByText(/.+/).element();
-      expect(el?.classList.contains('tooltip-bottom')).toBe(true);
+      const label = page.getByText('just now');
+      await label.hover();
+      await expect.element(page.getByRole('tooltip')).toBeVisible();
+      const tooltip = page.getByRole('tooltip').element().getBoundingClientRect();
+      expect(tooltip.top).toBeGreaterThanOrEqual(label.element().getBoundingClientRect().bottom);
     });
   });
 

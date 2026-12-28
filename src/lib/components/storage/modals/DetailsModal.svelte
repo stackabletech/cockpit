@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import Modal from '$lib/components/ui/Modal.svelte';
   import IconClose from 'virtual:icons/material-symbols/close';
   import IconOpenInFull from 'virtual:icons/material-symbols/open-in-full';
@@ -97,9 +98,9 @@
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-1">
-        <div
-          class="tooltip tooltip-bottom"
-          data-tip={maximized ? m.storage_details_restore() : m.storage_details_maximise()}
+        <Tooltip
+          text={maximized ? m.storage_details_restore() : m.storage_details_maximise()}
+          orientation="down"
         >
           <button
             class="btn btn-ghost btn-sm btn-square"
@@ -112,8 +113,8 @@
               <IconOpenInFull class="size-4" aria-hidden="true" />
             {/if}
           </button>
-        </div>
-        <div class="tooltip tooltip-bottom" data-tip={m.storage_details_close()}>
+        </Tooltip>
+        <Tooltip text={m.storage_details_close()} orientation="down">
           <button
             class="btn btn-ghost btn-sm btn-square"
             onclick={() => (open = false)}
@@ -121,7 +122,7 @@
           >
             <IconClose class="size-4" aria-hidden="true" />
           </button>
-        </div>
+        </Tooltip>
       </div>
     </div>
 

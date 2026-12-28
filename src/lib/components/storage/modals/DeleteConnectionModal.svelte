@@ -3,7 +3,7 @@
   import IconCheck from 'virtual:icons/material-symbols/check';
   import IconDelete from 'virtual:icons/material-symbols/delete';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import * as m from '$lib/paraglide/messages.js';
   import type { SavedConnection } from '$lib/storage/connection-id-header.js';
 
@@ -64,7 +64,7 @@
       <table class="table-sm table">
         <tbody>
           {#snippet copyBtn(value: string, field: string)}
-            <TooltipTrigger
+            <Tooltip
               text={copiedField === field ? m.storage_connect_copied() : m.storage_connect_copy()}
               orientation="left"
             >
@@ -82,7 +82,7 @@
                   <IconContentCopy class="h-4 w-4" />
                 {/if}
               </button>
-            </TooltipTrigger>
+            </Tooltip>
           {/snippet}
           <tr>
             <th>{m.storage_connect_host()}</th>

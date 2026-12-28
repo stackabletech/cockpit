@@ -91,6 +91,24 @@ describe('ParquetMetadata', () => {
     await expect.element(page.getByText('Not stored')).toBeInTheDocument();
   });
 
+  it('should put all size details of a column on one focusable element', async () => {
+    render(ParquetMetadata, {
+      headers: ['id', 'name', 'score'],
+      columnTypes: defaultColumnTypes,
+      totalRows: 1000,
+      totalSize: 50000,
+      metadata: defaultMetadata
+    });
+
+    // id: 500 B of 2,800 B uncompressed in total.
+    const details = page.getByText(
+      /^Compressed: .+ \/ Uncompressed: .+ \(18% of the file's uncompressed size\)$/
+    );
+    await expect.element(details).toBeInTheDocument();
+    const focusable = details.element().parentElement!;
+    expect(focusable.tabIndex).toBe(0);
+  });
+
   it('should render compression and indexes section', async () => {
     render(ParquetMetadata, {
       headers: ['id'],

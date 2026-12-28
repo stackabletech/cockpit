@@ -1,6 +1,6 @@
 <script lang="ts">
   import Modal from '$lib/components/ui/Modal.svelte';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
   interface Props {
     text?: string;
@@ -12,7 +12,7 @@
 </script>
 
 <Modal bind:open>
-  <TooltipTrigger {text} {orientation}>
+  <Tooltip {text} {orientation}>
     <button type="button">Trigger</button>
-  </TooltipTrigger>
+  </Tooltip>
 </Modal>

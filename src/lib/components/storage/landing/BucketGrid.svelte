@@ -1,6 +1,6 @@
 <script lang="ts">
   import IconBucket from '../shared/BucketIcon.svelte';
-  import TooltipTrigger from '$lib/components/ui/TooltipTrigger.svelte';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import IconInfo from 'virtual:icons/material-symbols/info';
   import * as m from '$lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
@@ -71,7 +71,7 @@
     "
   >
     {#each buckets as bucket (bucket)}
-      <TooltipTrigger text={bucket} orientation="down">
+      <Tooltip text={bucket} orientation="down">
         <a
           href={resolve('/(app)/storage/browse/[connection]/[bucket]/[...prefix]', {
             connection: encodeURIComponent(storage.connectionHostname),
@@ -89,7 +89,7 @@
           <IconBucket class="text-warning size-10" aria-hidden="true" />
           <span class="w-full truncate text-sm font-medium">{bucket}</span>
         </a>
-      </TooltipTrigger>
+      </Tooltip>
     {/each}
   </div>
 {:else}

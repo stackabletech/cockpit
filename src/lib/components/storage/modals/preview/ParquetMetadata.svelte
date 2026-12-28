@@ -6,6 +6,7 @@
   import IconArrow from 'virtual:icons/material-symbols/arrow-circle-right';
   import IconUnfold from 'virtual:icons/material-symbols/unfold-more';
   import * as m from '$lib/paraglide/messages.js';
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { getLocale } from '$lib/paraglide/runtime.js';
   import { formatFileSize } from '$lib/storage/utils.js';
 
@@ -134,46 +135,45 @@
               </td>
               <td class="min-w-36">
                 {#if col.uncompressedSize > 0 || col.compressedSize > 0}
+                  {@const sizes = `${m.storage_preview_parquet_compressed()}: ${formatFileSize(
+                    col.compressedSize
+                  )} / ${m.storage_preview_parquet_uncompressed()}: ${formatFileSize(
+                    col.uncompressedSize
+                  )}`}
+                  {@const percent =
+                    totalUncompressed > 0
+                      ? Math.round((col.uncompressedSize / totalUncompressed) * 100)
+                      : undefined}
+                  {@const details =
+                    percent === undefined
+                      ? sizes
+                      : `${sizes} (${m.storage_preview_parquet_share_of_file({ percent })})`}
                   <div class="flex flex-col gap-0.5">
-                    <div class="flex items-center gap-1 text-xs">
-                      <span
-                        class="tooltip tooltip-bottom"
-                        data-tip="{m.storage_preview_parquet_compressed()}: {formatFileSize(
-                          col.compressedSize
-                        )} / {m.storage_preview_parquet_uncompressed()}: {formatFileSize(
-                          col.uncompressedSize
-                        )}"
-                      >
+                    <!-- One focusable element per column carries all of its size details, so
+                         keyboard users get the tooltip without a tab stop per number. -->
+                    <Tooltip text={details} orientation="down">
+                      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                      <span class="flex w-fit items-center gap-1 text-xs" tabindex="0">
                         <span class="text-base-content/70" aria-hidden="true">&#8595;</span>
-                        <span class="font-mono">{formatFileSize(col.compressedSize)}</span>
-                      </span>
-                      {#if totalUncompressed > 0}
-                        <span
-                          class="tooltip tooltip-bottom text-muted text-[10px]"
-                          data-tip="{Math.round(
-                            (col.uncompressedSize / totalUncompressed) * 100
-                          )}% of file uncompressed size"
+                        <span class="font-mono" aria-hidden="true"
+                          >{formatFileSize(col.compressedSize)}</span
                         >
-                          ({Math.round((col.uncompressedSize / totalUncompressed) * 100)}%)
-                        </span>
-                      {/if}
-                    </div>
+                        {#if percent !== undefined}
+                          <span class="text-muted text-[10px]" aria-hidden="true">({percent}%)</span
+                          >
+                        {/if}
+                        <span class="sr-only">{details}</span>
+                      </span>
+                    </Tooltip>
                     <div
-                      class="tooltip tooltip-bottom bg-base-300 h-1 w-full overflow-hidden rounded-full"
-                      data-tip="{m.storage_preview_parquet_compressed()}: {formatFileSize(
-                        col.compressedSize
-                      )} / {m.storage_preview_parquet_uncompressed()}: {formatFileSize(
-                        col.uncompressedSize
-                      )}"
+                      class="bg-base-300 h-1 w-full overflow-hidden rounded-full"
                       role="progressbar"
                       aria-valuenow={Math.round(
                         (col.compressedSize / Math.max(col.uncompressedSize, 1)) * 100
                       )}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      aria-label="{formatFileSize(col.compressedSize)} compressed / {formatFileSize(
-                        col.uncompressedSize
-                      )} uncompressed"
+                      aria-label={sizes}
                     >
                       <div
                         class="bg-primary h-full rounded-full transition-all"

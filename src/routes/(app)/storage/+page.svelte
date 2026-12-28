@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tooltip from '$lib/components/ui/Tooltip.svelte';
   import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -122,7 +123,7 @@
         <button class="btn btn-sm btn-neutral shrink-0" onclick={handleRestore}>
           {m.storage_restore_tabs_action()}
         </button>
-        <div class="tooltip tooltip-bottom" data-tip={m.storage_download_dismiss()}>
+        <Tooltip text={m.storage_download_dismiss()} orientation="down">
           <button
             class="btn btn-ghost btn-sm btn-square shrink-0"
             aria-label={m.storage_download_dismiss()}
@@ -130,7 +131,7 @@
           >
             <IconClose class="size-4" aria-hidden="true" />
           </button>
-        </div>
+        </Tooltip>
       </div>
     {/if}
 
