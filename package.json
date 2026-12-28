@@ -24,9 +24,8 @@
     "test:e2e:ui": "playwright test --ui",
     "docs:screenshots": "node --env-file=.env.test node_modules/.bin/vite build && DOCS_SCREENSHOTS=1 playwright test --project docs",
     "generate:antlr": "cd src/lib/editor/grammar && antlr-ng -v -l -Dlanguage=TypeScript -o ../generated SqlBase.g4 && node patch-generated.mjs",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:migrate:run": "tsx src/lib/server/migrate.ts",
+    "db:generate": "drizzle-kit generate && sed -i 's/\"public\"\\.//g' src/lib/server/migrations/*.sql",
+    "db:migrate": "tsx --env-file-if-exists=${DRIZZLE_ENV_FILE:-.env.development} src/lib/server/migrate.ts",
     "db:studio": "drizzle-kit studio"
   },
   "devDependencies": {

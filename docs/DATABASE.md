@@ -13,6 +13,7 @@ DATABASE_NAME=cockpit            # Database name
 DATABASE_USER=cockpit            # Database user
 DATABASE_PASSWORD=cockpit-dev-password  # Database password
 DATABASE_TLS_MODE=disable        # Optional: verify-full, require or disable (see below)
+# DATABASE_SCHEMA=cockpit        # Optional: existing schema for tables and migration history (see below)
 ```
 
 These are automatically set in `.env.development` by `./dev/setup.sh`.
@@ -62,11 +63,8 @@ export const users = pgTable('users', {
 # Generate migration files from schema
 npm run db:generate
 
-# Run migrations against the database (manual)
+# Run pending migrations (same as what the app does on startup)
 npm run db:migrate
-
-# Or run via Node script (same as setup.sh uses)
-npm run db:migrate:run
 ```
 
 **Automatic Migrations**: When you run `./dev/setup.sh`, migrations are automatically applied after PostgreSQL is deployed. You don't need to run them manually in that case.
@@ -77,14 +75,15 @@ The migration history starts with a baseline migration (`0000_initial_schema.sql
 Databases created with the migration sequence from before that baseline must be reset.
 Never edit a migration that has already been released; migrations run automatically at startup.
 
+Migrations must not name a schema. `drizzle-kit` writes `"public".` into foreign keys and enum types; `npm run db:generate` strips it, and `npm run test:arch` fails if one is left.
+
 ## NPM Scripts
 
 All Drizzle commands load `.env.development` by default through Node.js `process.loadEnvFile` in `drizzle.config.ts`. The database connection variables are required; commands fail rather than falling back to another database.
 
 ```bash
 npm run db:generate        # Generate new migrations from schema changes
-npm run db:migrate         # Run pending migrations (via drizzle-kit)
-npm run db:migrate:run     # Run pending migrations (via Node script, used by setup.sh)
+npm run db:migrate         # Run pending migrations (the app's runner, honours DATABASE_SCHEMA)
 npm run db:studio          # Open Drizzle Studio (web-based DB preview/management)
 ```
 
@@ -179,6 +178,16 @@ psql -h localhost -U cockpit -d cockpit
 \d <table_name>        # Describe a table
 SELECT * FROM <table>; # View data
 ```
+
+## Schema
+
+Without `DATABASE_SCHEMA`, the tables go into the first schema of the user's `search_path` (usually `public`) and the migration history into `drizzle.__drizzle_migrations`.
+
+With `DATABASE_SCHEMA`, the connection's `search_path` is set to that schema only, and the history goes into the same schema. This is for users that may not use `public` or run `CREATE SCHEMA`. The schema must exist, and the user needs `USAGE` and `CREATE` on it.
+
+The `search_path` is passed as the startup parameter `options` (`-c search_path=<schema>`). A connection pooler must pass it on or ignore it (PgBouncer: `ignore_startup_parameters = options`); one that rejects it fails every connection. If a pooler ignores it, the runner stops before creating anything; set it with `ALTER ROLE ... SET search_path` instead.
+
+The runner (`src/lib/server/migrate.ts`) stops with an error when the schema is missing or not usable, and when the schema already holds the tables but not their history, e.g. `DATABASE_SCHEMA=public` for a database migrated without it. Pointing `DATABASE_SCHEMA` at a new, empty schema starts with an empty database; existing data stays where it was. Its history table has the same layout as drizzle-orm's `migrate()`, and an advisory lock keeps replicas from migrating at the same time.
 
 ## Security
 

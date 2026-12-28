@@ -178,6 +178,10 @@ spec:
                 secretKeyRef:
                   name: {{ required "database.password.secretKeyRef.name is required" .Values.database.password.secretKeyRef.name | quote }}
                   key: {{ .Values.database.password.secretKeyRef.key | quote }}
+            {{- with .Values.database.schema }}
+            - name: DATABASE_SCHEMA
+              value: {{ . | quote }}
+            {{- end }}
             {{- with .Values.database.tls.mode }}
             - name: DATABASE_TLS_MODE
               value: {{ . | quote }}

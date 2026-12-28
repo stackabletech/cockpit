@@ -69,6 +69,32 @@ describe('database environment', () => {
     expect(poolOptions).not.toHaveBeenCalled();
   });
 
+  describe('schema', () => {
+    it('leaves the search_path to the role by default', async () => {
+      await import('./db');
+
+      expect(poolOptions.mock.calls[0][0]).not.toHaveProperty('options');
+    });
+
+    it('sets the search_path to DATABASE_SCHEMA', async () => {
+      env.DATABASE_SCHEMA = 'cockpit_app';
+
+      const { dbSchema } = await import('./db');
+
+      expect(dbSchema).toBe('cockpit_app');
+      expect(poolOptions).toHaveBeenCalledWith(
+        expect.objectContaining({ options: '-c search_path=cockpit_app' })
+      );
+    });
+
+    it('rejects an invalid schema name before connecting', async () => {
+      env.DATABASE_SCHEMA = 'app,public';
+
+      await expect(import('./db')).rejects.toThrow('DATABASE_SCHEMA must be');
+      expect(poolOptions).not.toHaveBeenCalled();
+    });
+  });
+
   describe('TLS', () => {
     beforeEach(() => {
       vi.stubEnv('NODE_ENV', 'production');

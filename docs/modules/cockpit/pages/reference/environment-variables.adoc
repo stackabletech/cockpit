@@ -77,6 +77,10 @@ Must be above 5 MiB, the fixed chunk size of uploads, and above `PUBLIC_STACKABL
 |
 |Database password. Required.
 
+|`DATABASE_SCHEMA`
+|
+|Existing schema for the tables and the migration history. Without it, the tables go into the user's `search_path` and the migration history into `drizzle`.
+
 |`DATABASE_TLS_MODE`
 |`verify-full` in production, otherwise `disable`
 |`verify-full`, `require` or `disable`.

@@ -107,6 +107,7 @@ Cockpit stores sessions, users and storage connections in PostgreSQL. Migrations
 | `database.port` | PostgreSQL port. | `5432` |
 | `database.name` | Database name. | `cockpit` |
 | `database.user` | Database user. | `cockpit` |
+| `database.schema` | Schema for the tables and the migration history, for users that do not use `public`. Must exist; the user needs to be allowed to use `USAGE` and `CREATE` on it. | `""` (tables in the user's `search_path`, migration history in `drizzle`) |
 | `database.password.secretKeyRef.name` | Name of the Secret holding the database password. Required. | `""` |
 | `database.password.secretKeyRef.key` | Key inside the Secret. | `database-password` |
 | `database.tls.mode` | `verify-full` (verify certificate and host name), `require` (encrypt without verification) or `disable`. | `""` (application default: `verify-full` when `config.nodeEnv` is `production`, otherwise `disable`) |

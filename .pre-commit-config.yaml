@@ -89,6 +89,14 @@ repos:
         stages: [pre-commit, pre-merge-commit, manual]
         pass_filenames: false
 
+      - id: migration-drift
+        name: database schema has a migration
+        language: system
+        entry: dev/check-migration-drift.sh
+        stages: [pre-commit, pre-merge-commit, manual]
+        pass_filenames: false
+        files: ^(src/lib/server/(schema|auth-schema)\.ts|src/lib/server/migrations/.*|drizzle\.config\.ts)$
+
       - id: helm-lint
         name: helm lint
         language: system

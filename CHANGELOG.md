@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `DATABASE_SCHEMA` (Helm: `database.schema`) puts the tables and the migration history into an existing schema, for database users that may not use `public` or create schemas.
+
 ### Changed
 
 - The S3 file browser uploads files larger than 5 MiB as multipart uploads, one request per 5 MiB part, up to about 48.8 GiB (52.4 GB) per file. Uploads interrupted by closing the browser stay incomplete; clean them up with a lifecycle rule or your S3 implementation's own mechanism, see the storage module docs.

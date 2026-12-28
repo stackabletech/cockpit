@@ -177,6 +177,10 @@ database:
   port: 5432
   name: cockpit
   user: cockpit
+  # Schema for Cockpit's tables and migration history, for roles that do not use "public".
+  # It must exist, and the user needs to be allowed to use USAGE and CREATE on it. Empty uses the user's
+  # search_path for the tables and the schema "drizzle" for the migration history.
+  schema: ""
   # Required.
   password:
     secretKeyRef:
