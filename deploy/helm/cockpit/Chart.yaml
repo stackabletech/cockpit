@@ -5,14 +5,42 @@ description: Stackable Cockpit, the UI for the Stackable Data Platform (SDP)
 type: application
 version: 0.0.0-dev
 appVersion: "0.0.0-dev"
-home: https://stackable.tech
+
+home: https://github.com/stackabletech/cockpit
+# Artifact Hub downloads the icon and re-hosts it.
+icon: https://raw.githubusercontent.com/stackabletech/cockpit/main/.readme/static/borrowed/Icon_Stackable.svg
 sources:
   - https://github.com/stackabletech/cockpit
+
+keywords:
+  - stackable
+  - sdp
+  - ui
+  - data-platform
+  - trino
+  - sql
+  - s3
+  - hdfs
+
+# Artifact Hub drops any maintainer entry that has no email.
 maintainers:
   - name: Stackable GmbH
     email: info@stackable.tech
-    url: https://stackable.tech
-keywords:
-  - stackable
-  - ui
-  - data-platform
+    url: https://www.stackable.tech
+
+# Consumed by Artifact Hub, see https://artifacthub.io/docs/topics/annotations/helm/
+annotations:
+  # The chart package ships no LICENSE file, so Artifact Hub cannot detect this itself.
+  artifacthub.io/license: OSL-3.0
+  # Unset means Artifact Hub predicts a category from the keywords.
+  artifacthub.io/category: data-processing
+  # A link named "support" is rendered highlighted by Artifact Hub. Keep it lowercase.
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://docs.stackable.tech/home/stable/cockpit/
+    - name: Stackable Hub
+      url: https://hub.stackable.tech/components/cockpit
+    - name: support
+      url: https://github.com/stackabletech/cockpit/issues
+    - name: Image on quay.io
+      url: https://quay.io/repository/stackable/sdp/cockpit
