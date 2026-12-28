@@ -16,3 +16,6 @@ INSERT INTO "user_storage_connections" ("id", "user_id", "name", "encrypted_payl
   ('a0000000-0000-4000-8000-000000000001', 'user-alice', 'Garage', 'payload-1', 'hash-1', '["extra"]'),
   ('a0000000-0000-4000-8000-000000000002', 'user-alice', 'Archive', 'payload-2', 'hash-2', '[]'),
   ('b0000000-0000-4000-8000-000000000001', 'user-bob', 'Garage', 'payload-3', 'hash-3', '[]');
+
+INSERT INTO "verification" ("id", "identifier", "value", "expires_at") VALUES
+  ('verification-1', 'state-1', 'value-1', now() + interval '1 hour');
