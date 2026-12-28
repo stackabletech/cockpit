@@ -17,8 +17,9 @@ async function tablesIn(admin: Client, schema: string): Promise<string[]> {
 }
 
 test.describe('Database schema', () => {
-  // No browser involved: once is enough.
+  // No browser involved: once is enough, and the fixtures' login isn't needed.
   test.skip(({ browserName }) => browserName !== 'chromium', 'runs without a browser');
+  test.use({ storageState: { cookies: [], origins: [] } });
   // One worker, so the hooks run once around all tests (fullyParallel would spread them and
   // repeat the hooks).
   test.describe.configure({ mode: 'default', timeout: 60_000 });

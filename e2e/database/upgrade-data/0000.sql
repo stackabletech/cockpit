@@ -1,5 +1,4 @@
--- Data as it could exist after 0000_initial_schema. Never change it once released, like a migration.
-
+-- Data as it could exist after 0000_initial_schema.
 INSERT INTO "user" ("id", "name", "email", "username") VALUES
   ('user-alice', 'Alice', 'alice@example.com', 'alice_trino'),
   ('user-bob', 'Bob', 'bob@example.com', 'bob_trino'),

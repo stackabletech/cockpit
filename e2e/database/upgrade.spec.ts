@@ -1,15 +1,18 @@
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { Client } from 'pg';
 import { test, expect } from '../support/fixtures.js';
 import { adminClient, migrateCli } from './migration-cli.js';
 
-// Migrates a database one migration at a time and loads e2e/database/upgrade-data/<NNNN>.sql
-// after migration NNNN, so every later migration runs on top of data, as on an installation that
-// is upgraded. New migrations are picked up from the journal; add data for them if they change
-// existing rows.
+// Migrates databases that contain data, as on an installation that is upgraded.
+//
+// e2e/database/upgrade-data/<NNNN>.sql is loaded after migration NNNN, so only later migrations
+// run on its rows. Rows that a migration has to convert therefore belong in the file of an
+// earlier migration, usually the one right before it. In the migration's own file they would
+// test nothing. New migrations are picked up from the journal.
 
 const MIGRATIONS = 'src/lib/server/migrations';
 const DATA = 'e2e/database/upgrade-data';
@@ -18,6 +21,9 @@ type JournalEntry = { idx: number; tag: string };
 type Journal = { entries: JournalEntry[] };
 
 const journal: Journal = JSON.parse(readFileSync(`${MIGRATIONS}/meta/_journal.json`, 'utf8'));
+
+const dataFile = (tag: string) => `${tag.slice(0, 4)}.sql`;
+const hasData = (tag: string) => existsSync(`${DATA}/${dataFile(tag)}`);
 
 /** A copy of the first `count` migrations, laid out like the container image's `migrations/`. */
 async function migrationsUpTo(root: string, count: number): Promise<string> {
@@ -35,30 +41,42 @@ async function migrationsUpTo(root: string, count: number): Promise<string> {
 }
 
 test.describe('Database upgrade', () => {
-  // No browser involved: once is enough.
+  // No browser involved: once is enough, and the fixtures' login isn't needed.
   test.skip(({ browserName }) => browserName !== 'chromium', 'runs without a browser');
-  test.describe.configure({ mode: 'default', timeout: 120_000 });
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test.describe.configure({ timeout: 120_000 });
 
-  const schema = `cockpit_upgrade_${randomBytes(4).toString('hex')}`;
-  const env = { DATABASE_SCHEMA: schema };
-  const db = adminClient(`-c search_path=${schema}`);
-  let root = '';
-  let connected = false;
+  let schema: string;
+  let root: string;
+  let db: Client;
 
-  test.beforeAll(async () => {
-    await db.connect();
-    connected = true;
-    await db.query(`create schema ${schema}`);
+  test.beforeEach(async () => {
+    schema = `cockpit_upgrade_${randomBytes(4).toString('hex')}`;
     root = await mkdtemp(join(tmpdir(), 'cockpit-upgrade-'));
+    db = adminClient(`-c search_path=${schema}`);
+    await db.connect();
+    await db.query(`create schema ${schema}`);
   });
 
-  test.afterAll(async () => {
-    // Playwright runs afterAll even when every test was skipped and beforeAll was not.
-    if (!connected) return;
+  test.afterEach(async () => {
     await db.query(`drop schema if exists ${schema} cascade`);
     await db.end();
-    if (root) await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   });
+
+  /** Runs the migration CLI with the migrations up to and including `idx`. */
+  async function migrateTo(idx: number, expectedCount: number): Promise<void> {
+    const result = await migrateCli(
+      { DATABASE_SCHEMA: schema },
+      await migrationsUpTo(root, idx + 1)
+    );
+    expect(result.output).toContain(`"applied_count":${expectedCount}`);
+    expect(result.code).toBe(0);
+  }
+
+  async function loadData(tag: string): Promise<void> {
+    if (hasData(tag)) await db.query(await readFile(`${DATA}/${dataFile(tag)}`, 'utf8'));
+  }
 
   async function count(table: string, where = 'true'): Promise<number> {
     const { rows } = await db.query<{ n: number }>(
@@ -67,20 +85,42 @@ test.describe('Database upgrade', () => {
     return rows[0].n;
   }
 
+  async function expectConnectionsKept(): Promise<void> {
+    const { rows } = await db.query(
+      'select user_id, name, encrypted_payload, additional_buckets from user_storage_connections order by id'
+    );
+    expect(rows).toEqual([
+      {
+        user_id: 'user-alice',
+        name: 'Garage',
+        encrypted_payload: 'payload-1',
+        additional_buckets: ['extra']
+      },
+      {
+        user_id: 'user-alice',
+        name: 'Archive',
+        encrypted_payload: 'payload-2',
+        additional_buckets: []
+      },
+      {
+        user_id: 'user-bob',
+        name: 'Garage',
+        encrypted_payload: 'payload-3',
+        additional_buckets: []
+      }
+    ]);
+  }
+
   test('keeps and converts existing data through every migration', async () => {
-    const data = new Set((await readdir(DATA)).filter((file) => file.endsWith('.sql')));
-    const prefixes = new Set(journal.entries.map(({ tag }) => `${tag.slice(0, 4)}.sql`));
+    const files = (await readdir(DATA)).filter((file) => file.endsWith('.sql'));
+    const expected = new Set(journal.entries.map(({ tag }) => dataFile(tag)));
     // A data file without its migration would silently never load.
-    expect([...data].filter((file) => !prefixes.has(file))).toEqual([]);
+    expect(files.filter((file) => !expected.has(file))).toEqual([]);
 
     for (const { idx, tag } of journal.entries) {
       await test.step(tag, async () => {
-        const result = await migrateCli(env, await migrationsUpTo(root, idx + 1));
-        expect(result.output).toContain('"applied_count":1');
-        expect(result.code).toBe(0);
-
-        const file = `${tag.slice(0, 4)}.sql`;
-        if (data.has(file)) await db.query(await readFile(`${DATA}/${file}`, 'utf8'));
+        await migrateTo(idx, 1);
+        await loadData(tag);
       });
     }
 
@@ -88,10 +128,55 @@ test.describe('Database upgrade', () => {
       expect(await count('user')).toBe(3);
       expect(await count('account')).toBe(2);
       expect(await count('session')).toBe(2);
-      expect(await count('user_storage_connections')).toBe(3);
-      expect(await count('user_recent_searches')).toBe(3);
-      expect(await count('user_bookmarks')).toBe(2);
       expect(await count('__drizzle_migrations')).toBe(journal.entries.length);
+      await expectConnectionsKept();
+
+      const searches = await db.query(
+        'select user_id, buckets, query, use_regex, exclude_patterns from user_recent_searches order by id'
+      );
+      expect(searches.rows).toEqual([
+        {
+          user_id: 'user-alice',
+          buckets: ['data'],
+          query: 'report',
+          use_regex: false,
+          exclude_patterns: []
+        },
+        {
+          user_id: 'user-alice',
+          buckets: [],
+          query: '^log-.*',
+          use_regex: true,
+          exclude_patterns: ['tmp']
+        },
+        {
+          user_id: 'user-bob',
+          buckets: [],
+          query: 'report',
+          use_regex: false,
+          exclude_patterns: []
+        }
+      ]);
+
+      const bookmarks = await db.query(
+        'select user_id, name, environment, url, pinned from user_bookmarks order by id'
+      );
+      expect(bookmarks.rows).toEqual([
+        {
+          user_id: 'user-alice',
+          name: 'Trino prod',
+          environment: 'prod',
+          url: 'https://trino.example.com',
+          pinned: true
+        },
+        {
+          user_id: 'user-alice',
+          name: 'Garage',
+          environment: 'dev',
+          url: 'https://garage.example.com',
+          pinned: false
+        }
+      ]);
     });
 
     await test.step('0002 drops the manifest whose connection is gone', async () => {
@@ -132,9 +217,28 @@ test.describe('Database upgrade', () => {
     });
 
     await test.step('the repository migrations have nothing left to apply', async () => {
-      const result = await migrateCli(env);
+      const result = await migrateCli({ DATABASE_SCHEMA: schema });
       expect(result.output).toContain('"applied_count":0');
       expect(result.code).toBe(0);
     });
   });
+
+  // The runner applies all pending migrations in one transaction. Some statements only fail
+  // there, e.g. using an enum value that an earlier pending migration adds to an existing type.
+  // The last two entries are left out: from there at most one migration is pending.
+  for (const start of journal.entries.slice(0, -2)) {
+    test(`applies everything after ${start.tag} in one run`, async () => {
+      let applied = 0;
+      for (const { idx, tag } of journal.entries.slice(0, start.idx + 1)) {
+        if (!hasData(tag) && idx !== start.idx) continue;
+        await migrateTo(idx, idx + 1 - applied);
+        await loadData(tag);
+        applied = idx + 1;
+      }
+
+      await migrateTo(journal.entries.length - 1, journal.entries.length - applied);
+
+      await expectConnectionsKept();
+    });
+  }
 });

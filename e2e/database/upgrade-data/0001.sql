@@ -1,5 +1,4 @@
--- Data as it could exist after 0001_common_spot. Never change it once released, like a migration.
-
+-- Data as it could exist after 0001_common_spot.
 INSERT INTO "user_recent_searches" ("id", "user_id", "connection_id", "buckets", "query", "use_regex", "exclude_patterns") VALUES
   ('c0000000-0000-4000-8000-000000000001', 'user-alice', 'a0000000-0000-4000-8000-000000000001', '["data"]', 'report', false, '{}'),
   ('c0000000-0000-4000-8000-000000000002', 'user-alice', 'a0000000-0000-4000-8000-000000000001', '[]', '^log-.*', true, '{tmp}'),
