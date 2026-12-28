@@ -5,7 +5,7 @@ import { defineConfig } from 'eslint/config';
 import svelte from 'eslint-plugin-svelte';
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import security from 'eslint-plugin-security';
-import importPlugin from 'eslint-plugin-import';
+import importPlugin from 'eslint-plugin-import-x';
 import checkFile from 'eslint-plugin-check-file';
 import globals from 'globals';
 import { fileURLToPath } from 'node:url';
@@ -265,10 +265,10 @@ export default defineConfig(
       'src/lib/editor/**/*.ts',
       'src/lib/types/**/*.ts'
     ],
-    plugins: { import: importPlugin },
-    settings: { 'import/resolver': { typescript: true } },
+    plugins: { 'import-x': importPlugin },
+    settings: { 'import-x/resolver': { typescript: true } },
     rules: {
-      'import/no-restricted-paths': [
+      'import-x/no-restricted-paths': [
         'error',
         {
           zones: [
@@ -284,10 +284,10 @@ export default defineConfig(
   },
   {
     files: ['src/lib/server/**/*.ts'],
-    plugins: { import: importPlugin },
-    settings: { 'import/resolver': { typescript: true } },
+    plugins: { 'import-x': importPlugin },
+    settings: { 'import-x/resolver': { typescript: true } },
     rules: {
-      'import/no-restricted-paths': [
+      'import-x/no-restricted-paths': [
         'error',
         {
           zones: [
