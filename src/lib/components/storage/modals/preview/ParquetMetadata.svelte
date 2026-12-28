@@ -155,12 +155,13 @@
                       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                       <span class="flex w-fit items-center gap-1 text-xs" tabindex="0">
                         <span class="text-base-content/70" aria-hidden="true">&#8595;</span>
-                        <span class="font-mono" aria-hidden="true"
-                          >{formatFileSize(col.compressedSize)}</span
-                        >
+                        <span class="font-mono" aria-hidden="true">
+                          {formatFileSize(col.compressedSize)}
+                        </span>
                         {#if percent !== undefined}
-                          <span class="text-muted text-[10px]" aria-hidden="true">({percent}%)</span
-                          >
+                          <span class="text-muted text-[10px]" aria-hidden="true">
+                            ({percent}%)
+                          </span>
                         {/if}
                         <span class="sr-only">{details}</span>
                       </span>

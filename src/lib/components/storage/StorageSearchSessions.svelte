@@ -35,25 +35,30 @@
               aria-label={m.storage_search_status_running()}
             ></span>{/if}
           {#if session.status === 'done' && session.failures.length === 0}<span
-              class="badge badge-success badge-xs">{m.storage_search_status_done()}</span
-            >{/if}
+              class="badge badge-success badge-xs"
+            >
+              {m.storage_search_status_done()}
+            </span>{/if}
           {#if session.status === 'done' && session.failures.length > 0}<span
-              class="badge badge-warning badge-xs">{m.storage_search_status_partial()}</span
-            >{/if}
-          {#if session.status === 'cancelled'}<span class="badge badge-ghost badge-xs"
-              >{m.storage_search_status_cancelled()}</span
-            >{/if}
-          {#if session.status === 'error'}<span class="badge badge-error badge-xs"
-              >{m.storage_search_status_error()}</span
-            >{/if}
+              class="badge badge-warning badge-xs"
+            >
+              {m.storage_search_status_partial()}
+            </span>{/if}
+          {#if session.status === 'cancelled'}<span class="badge badge-ghost badge-xs">
+              {m.storage_search_status_cancelled()}
+            </span>{/if}
+          {#if session.status === 'error'}<span class="badge badge-error badge-xs">
+              {m.storage_search_status_error()}
+            </span>{/if}
         </button>
         <button
           type="button"
           class="btn btn-ghost btn-xs btn-square"
           aria-label={m.storage_search_remove_session({ name: session.label })}
           onclick={() => onRemove(session.id)}
-          ><IconClose class="size-3" aria-hidden="true" /></button
         >
+          <IconClose class="size-3" aria-hidden="true" />
+        </button>
       </div>
     {/each}
   </nav>

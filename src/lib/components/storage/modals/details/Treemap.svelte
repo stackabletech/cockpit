@@ -283,28 +283,36 @@
                 x={rect.x + MARGIN + 4}
                 y={rect.y + MARGIN + 3}
                 class="fill-base-content text-[11px] font-medium"
-                dominant-baseline="hanging">{rect.name}</text
+                dominant-baseline="hanging"
               >
+                {rect.name}
+              </text>
               {#if ih >= 38}
                 <text
                   x={rect.x + MARGIN + 4}
                   y={rect.y + MARGIN + 16}
                   class="fill-base-content/45 text-[9px]"
-                  dominant-baseline="hanging">{rect.path || './'}</text
+                  dominant-baseline="hanging"
                 >
+                  {rect.path || './'}
+                </text>
                 <text
                   x={rect.x + MARGIN + 4}
                   y={rect.y + MARGIN + 27}
                   class="fill-base-content/70 text-[10px]"
-                  dominant-baseline="hanging">{formatFileSize(rect.size)}</text
+                  dominant-baseline="hanging"
                 >
+                  {formatFileSize(rect.size)}
+                </text>
               {:else if ih >= 27}
                 <text
                   x={rect.x + MARGIN + 4}
                   y={rect.y + MARGIN + 16}
                   class="fill-base-content/70 text-[10px]"
-                  dominant-baseline="hanging">{formatFileSize(rect.size)}</text
+                  dominant-baseline="hanging"
                 >
+                  {formatFileSize(rect.size)}
+                </text>
               {/if}
             </g>
           {/if}

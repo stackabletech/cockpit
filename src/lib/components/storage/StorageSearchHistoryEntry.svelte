@@ -80,13 +80,13 @@
           <span class="text-muted block truncate font-mono text-xs">{summary}</span>
         </span>
         {#if multipleBuckets}
-          <span class="badge badge-outline badge-sm shrink-0 font-mono"
-            >{m.storage_search_recent_bucket_count({ count: entry.buckets.length })}</span
-          >
+          <span class="badge badge-outline badge-sm shrink-0 font-mono">
+            {m.storage_search_recent_bucket_count({ count: entry.buckets.length })}
+          </span>
         {:else}
-          <span class="badge badge-outline badge-sm mr-2 shrink-0 font-mono"
-            >{entry.buckets[0]}</span
-          >
+          <span class="badge badge-outline badge-sm mr-2 shrink-0 font-mono">
+            {entry.buckets[0]}
+          </span>
         {/if}
       </span>
     </button>

@@ -68,9 +68,9 @@
             onclick={() => toggleDetails(entry.id)}
           >
             <span class="min-w-0 flex-1">
-              <span class="text-base-content block truncate text-xs font-medium"
-                >{entry.bucket}</span
-              >
+              <span class="text-base-content block truncate text-xs font-medium">
+                {entry.bucket}
+              </span>
               <span class="text-muted block text-[10px]">
                 {new Date(entry.createdAt).toLocaleString(getLocale())} · {m.storage_download_history_file_count(
                   { count: entry.entries.length }
@@ -106,9 +106,10 @@
                   <label
                     for={`${uid}-${entry.id}-${index}`}
                     class="text-base-content min-w-0 flex-1 truncate text-xs"
-                    >{item.key}
-                    <span class="text-muted">({formatFileSize(item.size)})</span></label
                   >
+                    {item.key}
+                    <span class="text-muted">({formatFileSize(item.size)})</span>
+                  </label>
                 </div>
               {/each}
             </fieldset>
@@ -117,8 +118,9 @@
                 class="btn btn-primary btn-xs"
                 disabled={chosen.length === 0 || downloading.has(entry.id)}
                 onclick={() => download(entry.id, chosen)}
-                >{m.storage_download_history_download_selected()}</button
               >
+                {m.storage_download_history_download_selected()}
+              </button>
               <button
                 class="btn btn-ghost btn-xs"
                 disabled={downloading.has(entry.id)}
@@ -126,8 +128,10 @@
                   download(
                     entry.id,
                     entry.entries.map((item) => item.key)
-                  )}>{m.storage_download_history_download_all()}</button
+                  )}
               >
+                {m.storage_download_history_download_all()}
+              </button>
             </div>
           {/if}
         </li>

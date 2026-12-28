@@ -186,9 +186,9 @@
           {#each details.lifecycleRules as rule (rule.id)}
             <div class="border-base-300 rounded-box border p-3">
               <div class="mb-2 flex items-center gap-2">
-                <span class="text-sm font-medium"
-                  >{rule.id || m.storage_details_unnamed_rule()}</span
-                >
+                <span class="text-sm font-medium">
+                  {rule.id || m.storage_details_unnamed_rule()}
+                </span>
                 <span
                   class="badge badge-xs {rule.status === 'Enabled'
                     ? 'badge-success'
@@ -205,9 +205,9 @@
                   {#if i > 0}<span>&nbsp;{m.storage_details_lifecycle_filter_and()}</span>{/if}
                   <span class="text-base-content font-mono leading-none">{condition}</span>
                 {:else}
-                  <span class="text-muted leading-none italic"
-                    >{m.storage_details_lifecycle_all_objects()}</span
-                  >
+                  <span class="text-muted leading-none italic">
+                    {m.storage_details_lifecycle_all_objects()}
+                  </span>
                 {/each}
               </div>
 

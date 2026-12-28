@@ -196,8 +196,10 @@
             {#each headers as header, j (header)}
               <th
                 class="truncate font-semibold"
-                style={columnWidths.length > 0 ? `width: ${columnWidths[j]}px` : ''}>{header}</th
+                style={columnWidths.length > 0 ? `width: ${columnWidths[j]}px` : ''}
               >
+                {header}
+              </th>
             {/each}
           </tr>
         </thead>
@@ -209,9 +211,9 @@
           {/if}
           {#each visibleRows as row (row.index)}
             <tr class="hover:bg-base-200 h-8 transition-colors">
-              <td class="text-muted w-10 pr-1 text-right text-xs select-none"
-                >{(row.index + 1).toLocaleString(getLocale())}</td
-              >
+              <td class="text-muted w-10 pr-1 text-right text-xs select-none">
+                {(row.index + 1).toLocaleString(getLocale())}
+              </td>
               {#if row.data !== null && row.data !== undefined}
                 <!--eslint-disable-next-line @typescript-eslint/no-unused-vars-->
                 {#each headers as _h, j (j)}

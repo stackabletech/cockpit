@@ -182,8 +182,10 @@
     aria-haspopup="dialog"
     aria-expanded={open}
     aria-label={m.datepicker_open()}
-    title={m.datepicker_open()}><IconCalendar class="size-4" aria-hidden="true" /></button
+    title={m.datepicker_open()}
   >
+    <IconCalendar class="size-4" aria-hidden="true" />
+  </button>
 </div>
 
 <div
@@ -202,22 +204,26 @@
       class="btn btn-ghost btn-xs btn-square"
       aria-label={m.datepicker_previous_month()}
       title={m.datepicker_previous_month()}
-      onclick={() => shiftMonth(-1)}><IconChevronLeft class="size-4" aria-hidden="true" /></button
+      onclick={() => shiftMonth(-1)}
     >
+      <IconChevronLeft class="size-4" aria-hidden="true" />
+    </button>
     <span class="text-sm font-medium">{monthLabel}</span>
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
       aria-label={m.datepicker_next_month()}
       title={m.datepicker_next_month()}
-      onclick={() => shiftMonth(1)}><IconChevronRight class="size-4" aria-hidden="true" /></button
+      onclick={() => shiftMonth(1)}
     >
+      <IconChevronRight class="size-4" aria-hidden="true" />
+    </button>
   </div>
   <div class="grid grid-cols-7 gap-1">
     {#each weekdayNames as weekday (weekday)}
-      <span class="text-muted px-0.5 py-1 text-center text-xs font-medium" aria-hidden="true"
-        >{weekday}</span
-      >
+      <span class="text-muted px-0.5 py-1 text-center text-xs font-medium" aria-hidden="true">
+        {weekday}
+      </span>
     {/each}
     {#each weeks as cell (cell.key)}
       {#if cell.date}
@@ -234,8 +240,10 @@
           onkeydown={(event) => navigateDate(event, cell.date!)}
           aria-current={iso === todayIso ? 'date' : undefined}
           aria-label={m.datepicker_day_select({ date: dayFormatter.format(cell.date) })}
-          onclick={() => selectDate(cell.date!)}>{cell.date.getDate()}</button
-        >{:else}<span class="h-8" aria-hidden="true"></span>{/if}
+          onclick={() => selectDate(cell.date!)}
+        >
+          {cell.date.getDate()}
+        </button>{:else}<span class="h-8" aria-hidden="true"></span>{/if}
     {/each}
   </div>
 </div>

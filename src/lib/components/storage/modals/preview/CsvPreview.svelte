@@ -259,9 +259,9 @@
         <tbody>
           {#each textRows as row, i (i)}
             <tr class="hover:bg-base-200 transition-colors">
-              <td class="text-muted w-10 pr-1 text-right text-xs select-none"
-                >{(i + 1).toLocaleString()}</td
-              >
+              <td class="text-muted w-10 pr-1 text-right text-xs select-none">
+                {(i + 1).toLocaleString()}
+              </td>
               <!--eslint-disable-next-line @typescript-eslint/no-unused-vars-->
               {#each textHeaders as _h, j (j)}
                 <td class="text-base-content/80 max-w-xs truncate text-xs">{row[j] ?? ''}</td>
@@ -311,8 +311,10 @@
                   class="truncate font-semibold"
                   style={columnWidths.length > 0 && columnWidths[colStartIndex + j] !== undefined
                     ? `width: ${columnWidths[colStartIndex + j]}px`
-                    : 'width: 120px'}>{header}</th
+                    : 'width: 120px'}
                 >
+                  {header}
+                </th>
               {/each}
               {#if rightPadWidth > 0}
                 <th style="width: {rightPadWidth}px" class="border-0 p-0"></th>
@@ -327,9 +329,9 @@
             {/if}
             {#each visibleRows as row (row.index)}
               <tr class="hover:bg-base-200 h-8 transition-colors">
-                <td class="text-muted w-10 pr-1 text-right text-xs select-none"
-                  >{(row.index + 1).toLocaleString(getLocale())}</td
-                >
+                <td class="text-muted w-10 pr-1 text-right text-xs select-none">
+                  {(row.index + 1).toLocaleString(getLocale())}
+                </td>
                 {#if leftPadWidth > 0}
                   <td style="width: {leftPadWidth}px" class="border-0 p-0"></td>
                 {/if}

@@ -114,24 +114,27 @@
 {#if session.status !== 'idle'}
   <section class="mt-4">
     <div aria-live="polite" class="text-muted mb-2 flex items-center justify-between gap-3 text-xs">
-      <span
-        >{session.status === 'running'
+      <span>
+        {session.status === 'running'
           ? m.storage_search_searching()
           : m.storage_search_results_elapsed({
               count: session.results.length,
               elapsed: session.elapsed
-            })}</span
-      >
-      {#if session.status === 'running'}<span class="badge badge-warning badge-sm"
-          >{m.storage_search_status_running()}</span
-        >{:else if session.status === 'done' && session.failures.length === 0}<span
-          class="badge badge-success badge-sm">{m.storage_search_status_done()}</span
-        >{:else if session.status === 'done'}<span class="badge badge-warning badge-sm"
-          >{m.storage_search_status_partial()}</span
-        >{:else if session.status === 'cancelled'}<span class="badge badge-ghost badge-sm"
-          >{m.storage_search_status_cancelled()}</span
-        >{:else}<span class="badge badge-error badge-sm">{m.storage_search_status_error()}</span
-        >{/if}
+            })}
+      </span>
+      {#if session.status === 'running'}<span class="badge badge-warning badge-sm">
+          {m.storage_search_status_running()}
+        </span>{:else if session.status === 'done' && session.failures.length === 0}<span
+          class="badge badge-success badge-sm"
+        >
+          {m.storage_search_status_done()}
+        </span>{:else if session.status === 'done'}<span class="badge badge-warning badge-sm">
+          {m.storage_search_status_partial()}
+        </span>{:else if session.status === 'cancelled'}<span class="badge badge-ghost badge-sm">
+          {m.storage_search_status_cancelled()}
+        </span>{:else}<span class="badge badge-error badge-sm">
+          {m.storage_search_status_error()}
+        </span>{/if}
     </div>
     {#if session.status === 'running'}<progress
         aria-label={m.storage_search_searching()}
@@ -151,71 +154,77 @@
         class="border-base-300 mt-2 max-h-64 overflow-auto rounded-lg border"
       >
         <table class="table-xs table-pin-rows table">
-          <thead
-            ><tr
-              ><th>{m.storage_search_result_type()}</th><th aria-sort={sortAria('name')}
-                ><button
+          <thead>
+            <tr>
+              <th>{m.storage_search_result_type()}</th><th aria-sort={sortAria('name')}>
+                <button
                   type="button"
                   class="flex cursor-pointer items-center gap-1 font-medium"
                   onclick={() => toggleSort('name')}
-                  >{m.storage_header_name()}{@render SortIcon('name')}</button
-                ></th
-              ><th aria-sort={sortAria('bucket')}
-                ><button
+                >
+                  {m.storage_header_name()}{@render SortIcon('name')}
+                </button>
+              </th><th aria-sort={sortAria('bucket')}>
+                <button
                   type="button"
                   class="flex cursor-pointer items-center gap-1 font-medium"
                   onclick={() => toggleSort('bucket')}
-                  >{m.storage_search_scope_label()}{@render SortIcon('bucket')}</button
-                ></th
-              ><th aria-sort={sortAria('size')}
-                ><button
+                >
+                  {m.storage_search_scope_label()}{@render SortIcon('bucket')}
+                </button>
+              </th><th aria-sort={sortAria('size')}>
+                <button
                   type="button"
                   class="flex cursor-pointer items-center gap-1 font-medium"
                   onclick={() => toggleSort('size')}
-                  >{m.storage_header_size()}{@render SortIcon('size')}</button
-                ></th
-              ><th aria-sort={sortAria('lastModified')}
-                ><button
+                >
+                  {m.storage_header_size()}{@render SortIcon('size')}
+                </button>
+              </th><th aria-sort={sortAria('lastModified')}>
+                <button
                   type="button"
                   class="flex cursor-pointer items-center gap-1 font-medium"
                   onclick={() => toggleSort('lastModified')}
-                  >{m.storage_header_last_modified()}{@render SortIcon('lastModified')}</button
-                ></th
-              ></tr
-            ></thead
-          >
-          <tbody
-            >{#each paginatedResults as result (result.bucket + result.key)}<tr
+                >
+                  {m.storage_header_last_modified()}{@render SortIcon('lastModified')}
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each paginatedResults as result (result.bucket + result.key)}<tr
                 class="group hover:bg-base-300 cursor-pointer [&_td]:cursor-pointer"
                 onclick={() => onOpen(result)}
-                ><td
-                  >{#if result.isDirectory}<IconFolder
+              >
+                <td>
+                  {#if result.isDirectory}<IconFolder
                       class="size-4"
                       aria-label={m.storage_folder()}
-                    />{:else}<IconDescription
-                      class="size-4"
-                      aria-label={m.storage_file()}
-                    />{/if}</td
-                ><td
-                  ><button
+                    />{:else}<IconDescription class="size-4" aria-label={m.storage_file()} />{/if}
+                </td><td>
+                  <button
                     type="button"
                     class="text-left"
                     onclick={(event) => {
                       event.stopPropagation();
                       onOpen(result);
                     }}
-                    ><span class="block font-mono font-medium">{keyToName(result.key)}</span><span
-                      class="text-muted block font-mono text-xs">{result.key}</span
-                    ></button
-                  ></td
-                ><td><span class="badge badge-ghost badge-sm font-mono">{result.bucket}</span></td
-                ><td class="text-muted font-mono text-xs"
-                  >{result.isDirectory ? '-' : formatFileSize(result.size)}</td
-                ><td class="text-muted font-mono text-xs"
-                  ><TimestampDisplay date={result.lastModified} tooltip="left" /></td
-                ></tr
-              >{/each}</tbody
-          >
+                  >
+                    <span class="block font-mono font-medium">{keyToName(result.key)}</span><span
+                      class="text-muted block font-mono text-xs"
+                    >
+                      {result.key}
+                    </span>
+                  </button>
+                </td><td>
+                  <span class="badge badge-ghost badge-sm font-mono">{result.bucket}</span>
+                </td><td class="text-muted font-mono text-xs">
+                  {result.isDirectory ? '-' : formatFileSize(result.size)}
+                </td><td class="text-muted font-mono text-xs">
+                  <TimestampDisplay date={result.lastModified} tooltip="left" />
+                </td>
+              </tr>{/each}
+          </tbody>
         </table>
       </div>
       <div class="mt-2">
