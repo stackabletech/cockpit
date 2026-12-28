@@ -178,9 +178,9 @@
       <div class="mt-6 space-y-6">
         <!-- Section 1: Product selection -->
         <fieldset>
-          <legend class="text-base-content/80 mb-3 text-sm font-medium"
-            >{m.bookmark_product_label()}</legend
-          >
+          <legend class="text-base-content/80 mb-3 text-sm font-medium">
+            {m.bookmark_product_label()}
+          </legend>
           <div class="flex flex-wrap gap-2">
             {#each PRODUCTS as product (product.id)}
               <button

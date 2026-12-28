@@ -127,19 +127,21 @@
       aria-label={m.storage_search_regex_label()}
       title={m.storage_search_regex_label()}
       onclick={() => update({ useRegex: !session.useRegex })}
-      >{m.storage_search_regex_badge()}</button
     >
+      {m.storage_search_regex_badge()}
+    </button>
     {#if session.status === 'running'}
-      <button type="button" class="btn btn-outline" onclick={() => searchState.cancel(session.id)}
-        ><IconStop class="size-4" aria-hidden="true" />{m.storage_search_cancel()}</button
-      >
+      <button type="button" class="btn btn-outline" onclick={() => searchState.cancel(session.id)}>
+        <IconStop class="size-4" aria-hidden="true" />{m.storage_search_cancel()}
+      </button>
     {:else}
       <button
         type="submit"
         class="btn btn-primary"
         disabled={hasInvalidFilter || !regexValid || !depthValid || !session.query.trim()}
-        ><IconSearch class="size-4" aria-hidden="true" />{m.storage_search_submit()}</button
       >
+        <IconSearch class="size-4" aria-hidden="true" />{m.storage_search_submit()}
+      </button>
     {/if}
   </div>
 
@@ -149,9 +151,9 @@
 
   <div class="flex flex-col gap-3">
     <fieldset class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-      <legend class="text-muted w-24 shrink-0 text-xs font-medium"
-        >{m.storage_search_scope_label()}</legend
-      >
+      <legend class="text-muted w-24 shrink-0 text-xs font-medium">
+        {m.storage_search_scope_label()}
+      </legend>
       <BucketSelect {session} {buckets} {searchState} />
     </fieldset>
   </div>
@@ -161,9 +163,9 @@
     open={searchState.advancedOpen}
     ontoggle={(event) => (searchState.advancedOpen = event.currentTarget.open)}
   >
-    <summary class="collapse-title text-muted min-h-0 py-2 text-sm font-medium"
-      >{m.storage_search_advanced_options()}</summary
-    >
+    <summary class="collapse-title text-muted min-h-0 py-2 text-sm font-medium">
+      {m.storage_search_advanced_options()}
+    </summary>
     <div class="collapse-content flex flex-col gap-3 pt-1">
       <fieldset>
         <legend class="text-muted mb-1 block text-xs">{m.storage_search_filters_label()}</legend>
@@ -181,25 +183,29 @@
           class="btn btn-ghost btn-xs mt-2 gap-1"
           aria-label={m.storage_search_filter_add()}
           onclick={() => searchState.addFilter()}
-          ><IconAdd class="size-3.5" aria-hidden="true" />{m.storage_search_filter_add()}</button
         >
+          <IconAdd class="size-3.5" aria-hidden="true" />{m.storage_search_filter_add()}
+        </button>
       </fieldset>
       <div>
-        <label for="{id}-exclude" class="text-muted mb-1 block text-xs"
-          >{m.storage_search_exclude_patterns()}</label
-        >
+        <label for="{id}-exclude" class="text-muted mb-1 block text-xs">
+          {m.storage_search_exclude_patterns()}
+        </label>
         <div class="flex flex-wrap gap-1.5">
           {#each session.excludePatterns as pattern (pattern)}<span
               class="badge badge-error badge-outline badge-sm gap-1 font-mono"
-              >{pattern}<button
+            >
+              {pattern}<button
                 type="button"
                 aria-label={m.storage_search_remove_exclude({ pattern })}
                 onclick={() =>
                   update({
                     excludePatterns: session.excludePatterns.filter((item) => item !== pattern)
-                  })}><IconClose class="size-3" aria-hidden="true" /></button
-              ></span
-            >{/each}<input
+                  })}
+              >
+                <IconClose class="size-3" aria-hidden="true" />
+              </button>
+            </span>{/each}<input
             id="{id}-exclude"
             class="input input-xs w-36 border-dashed font-mono"
             value={searchState.excludeInput}
@@ -216,9 +222,9 @@
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
-          <label for="{id}-prefix" class="text-muted mb-1 block text-xs"
-            >{m.storage_search_path_prefix()}</label
-          ><input
+          <label for="{id}-prefix" class="text-muted mb-1 block text-xs">
+            {m.storage_search_path_prefix()}
+          </label><input
             id="{id}-prefix"
             class="input input-sm w-full font-mono"
             value={session.searchPath}
@@ -227,9 +233,9 @@
           />
         </div>
         <div>
-          <label for="{id}-depth" class="text-muted mb-1 block text-xs"
-            >{m.storage_search_max_depth()}</label
-          ><input
+          <label for="{id}-depth" class="text-muted mb-1 block text-xs">
+            {m.storage_search_max_depth()}
+          </label><input
             id="{id}-depth"
             class={['input input-sm w-full font-mono', !depthValid && 'input-error']}
             type="number"

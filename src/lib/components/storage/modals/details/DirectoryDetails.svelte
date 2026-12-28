@@ -127,66 +127,66 @@
         <tbody>
           {#if meta.markerExists}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_marker_exists()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_marker_exists()}
+              </td>
               <td class="font-mono text-sm break-all">{keyToName(prefix)}</td>
             </tr>
           {:else}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_marker_exists()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_marker_exists()}
+              </td>
               <td class="text-muted text-sm italic">{m.storage_details_marker_none()}</td>
             </tr>
           {/if}
           {#if meta.markerLastModified}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_last_modified()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_last_modified()}
+              </td>
               <td><TimestampDisplay date={meta.markerLastModified} /></td>
             </tr>
           {/if}
           {#if meta.markerStorageClass}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_storage_class()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_storage_class()}
+              </td>
               <td class="font-mono text-sm">{meta.markerStorageClass}</td>
             </tr>
           {/if}
           {#if meta.markerVersionId}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_version_id()}</td
-              >
-              <td class="max-w-xs truncate font-mono text-sm" title={meta.markerVersionId}
-                >{meta.markerVersionId.slice(0, 20)}...</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_version_id()}
+              </td>
+              <td class="max-w-xs truncate font-mono text-sm" title={meta.markerVersionId}>
+                {meta.markerVersionId.slice(0, 20)}...
+              </td>
             </tr>
           {/if}
           {#if meta.markerServerSideEncryption}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_encryption()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_encryption()}
+              </td>
               <td class="font-mono text-sm">{meta.markerServerSideEncryption}</td>
             </tr>
           {/if}
           {#if meta.markerObjectLockMode}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_object_lock_mode()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_object_lock_mode()}
+              </td>
               <td class="font-mono text-sm">{meta.markerObjectLockMode}</td>
             </tr>
           {/if}
           {#if meta.markerObjectLockRetainUntilDate}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_object_lock_until()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_object_lock_until()}
+              </td>
               <td><TimestampDisplay date={meta.markerObjectLockRetainUntilDate} /></td>
             </tr>
           {/if}
@@ -205,9 +205,9 @@
           </tr>
           {#if meta.bucketGrants && meta.bucketGrants.length > 0}
             <tr>
-              <td class="text-muted font-medium whitespace-nowrap"
-                >{m.storage_details_permissions()}</td
-              >
+              <td class="text-muted font-medium whitespace-nowrap">
+                {m.storage_details_permissions()}
+              </td>
               <td>
                 <div class="flex flex-wrap gap-1">
                   {#each meta.bucketGrants as grant (grant.grantee + '-' + grant.permission)}
@@ -346,8 +346,8 @@
       </div>
       <div class={tab === 'contents' ? 'block' : 'hidden'}>
         <div class="border-base-300 flex items-center gap-2 border-b px-3 py-2">
-          <label for="depth-select" class="text-muted text-xs font-medium"
-            >{m.storage_details_depth()}:
+          <label for="depth-select" class="text-muted text-xs font-medium">
+            {m.storage_details_depth()}:
           </label>
           <select id="depth-select" class="select select-xs w-20" bind:value={depth}>
             {#each Array.from({ length: result.maxDepth }, (_, i) => i + 1) as d (d)}

@@ -193,8 +193,10 @@
               <a
                 href={locationHref(storage.connectionHostname, loc)}
                 data-sveltekit-preload-data="off"
-                class="hover:text-primary font-medium">{locationLabel(loc)}</a
+                class="hover:text-primary font-medium"
               >
+                {locationLabel(loc)}
+              </a>
             </div>
           </td>
           <td>

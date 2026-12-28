@@ -26,20 +26,21 @@
       </tr>
       <tr>
         <td class="text-muted font-medium whitespace-nowrap">{m.storage_details_size()}</td>
-        <td class="font-mono text-sm"
-          >{formatFileSize(details.size)} ({details.size.toLocaleString(getLocale())} bytes)</td
-        >
+        <td class="font-mono text-sm">
+          {formatFileSize(details.size)} ({details.size.toLocaleString(getLocale())} bytes)
+        </td>
       </tr>
       <tr>
-        <td class="text-muted font-medium whitespace-nowrap">{m.storage_details_last_modified()}</td
-        >
+        <td class="text-muted font-medium whitespace-nowrap">
+          {m.storage_details_last_modified()}
+        </td>
         <td><TimestampDisplay date={details.lastModified} showFullTimestamp={true} /></td>
       </tr>
       {#if details.contentType}
         <tr>
-          <td class="text-muted font-medium whitespace-nowrap"
-            >{m.storage_details_content_type()}</td
-          >
+          <td class="text-muted font-medium whitespace-nowrap">
+            {m.storage_details_content_type()}
+          </td>
           <td class="font-mono text-sm">{details.contentType}</td>
         </tr>
       {/if}
@@ -56,14 +57,15 @@
         </td>
       </tr>
       <tr>
-        <td class="text-muted font-medium whitespace-nowrap">{m.storage_details_storage_class()}</td
-        >
+        <td class="text-muted font-medium whitespace-nowrap">
+          {m.storage_details_storage_class()}
+        </td>
         <td class="font-mono text-sm">{details.storageClass ?? '—'}</td>
       </tr>
       <tr>
-        <td class="text-muted font-medium whitespace-nowrap"
-          >{m.storage_details_is_delete_marker()}</td
-        >
+        <td class="text-muted font-medium whitespace-nowrap">
+          {m.storage_details_is_delete_marker()}
+        </td>
         <td>{details.isDeleteMarker ? m.storage_details_yes() : m.storage_details_no()}</td>
       </tr>
     </tbody>

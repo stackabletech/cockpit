@@ -93,8 +93,9 @@
   aria-label={m.storage_search_open()}
   title={m.storage_search_open()}
   onclick={openSearch}
-  ><IconSearch class="size-3.5" aria-hidden="true" />{m.storage_search_open()}</button
 >
+  <IconSearch class="size-3.5" aria-hidden="true" />{m.storage_search_open()}
+</button>
 
 <Modal bind:open class="modal-top-search" aria-labelledby="{uid}-title">
   <div
@@ -105,14 +106,14 @@
     >
       <div class="flex items-center gap-3">
         <h2 id="{uid}-title" class="text-sm font-semibold">{m.storage_search_title()}</h2>
-        {#if search.runningCount > 0}<span class="badge badge-warning badge-sm gap-1"
-            ><span class="loading loading-spinner loading-xs" aria-hidden="true"
-            ></span>{m.storage_search_running({ count: search.runningCount })}</span
-          >{:else if search.partialCount > 0}<span class="badge badge-warning badge-sm"
-            >{m.storage_search_partial_count({ count: search.partialCount })}</span
-          >{:else if search.completedCount > 0}<span class="badge badge-success badge-sm"
-            >{m.storage_search_completed({ count: search.completedCount })}</span
-          >{/if}
+        {#if search.runningCount > 0}<span class="badge badge-warning badge-sm gap-1">
+            <span class="loading loading-spinner loading-xs" aria-hidden="true"
+            ></span>{m.storage_search_running({ count: search.runningCount })}
+          </span>{:else if search.partialCount > 0}<span class="badge badge-warning badge-sm">
+            {m.storage_search_partial_count({ count: search.partialCount })}
+          </span>{:else if search.completedCount > 0}<span class="badge badge-success badge-sm">
+            {m.storage_search_completed({ count: search.completedCount })}
+          </span>{/if}
       </div>
       <div class="flex items-center gap-1">
         {#if view === 'search'}
@@ -121,15 +122,18 @@
             class="btn btn-ghost btn-xs gap-1"
             title={m.storage_search_add_session()}
             onclick={() => search.addSession()}
-            ><IconAdd class="size-4" aria-hidden="true" />{m.storage_search_add_session()}</button
           >
+            <IconAdd class="size-4" aria-hidden="true" />{m.storage_search_add_session()}
+          </button>
         {/if}<button
           type="button"
           class="btn btn-ghost btn-xs btn-square"
           aria-label={m.storage_search_close()}
           title={m.storage_search_close()}
-          onclick={closeSearch}><IconClose class="size-4" aria-hidden="true" /></button
+          onclick={closeSearch}
         >
+          <IconClose class="size-4" aria-hidden="true" />
+        </button>
       </div>
     </header>
     <div
@@ -160,8 +164,9 @@
         class="tab gap-1 {view === 'search' ? 'tab-active' : ''}"
         aria-selected={view === 'search'}
         onclick={() => (view = 'search')}
-        ><IconSearch class="size-3.5" aria-hidden="true" />{m.storage_search_tab_search()}</button
-      ><button
+      >
+        <IconSearch class="size-3.5" aria-hidden="true" />{m.storage_search_tab_search()}
+      </button><button
         type="button"
         role="tab"
         id="{uid}-recent-tab"
@@ -170,8 +175,9 @@
         class="tab gap-1 {view === 'recent' ? 'tab-active' : ''}"
         aria-selected={view === 'recent'}
         onclick={() => (view = 'recent')}
-        ><IconHistory class="size-3.5" aria-hidden="true" />{m.storage_search_tab_recent()}</button
       >
+        <IconHistory class="size-3.5" aria-hidden="true" />{m.storage_search_tab_recent()}
+      </button>
     </div>
     {#if view === 'search'}
       <StorageSearchSessions
@@ -209,13 +215,15 @@
       aria-label={m.storage_search_keyboard_hint()}
     >
       <span class="flex items-center gap-1">
-        <kbd class="kbd kbd-xs">{m.storage_search_key_enter()}</kbd
-        >{m.storage_search_shortcut_search()}
+        <kbd class="kbd kbd-xs">
+          {m.storage_search_key_enter()}
+        </kbd>{m.storage_search_shortcut_search()}
       </span>
-      <span class="flex items-center gap-1"
-        ><kbd class="kbd kbd-xs">{m.storage_search_key_escape()}</kbd
-        >{m.storage_search_shortcut_close()}</span
-      >
+      <span class="flex items-center gap-1">
+        <kbd class="kbd kbd-xs">
+          {m.storage_search_key_escape()}
+        </kbd>{m.storage_search_shortcut_close()}
+      </span>
     </footer>
   </div>
 </Modal>

@@ -73,9 +73,9 @@
       </div>
 
       <div>
-        <label for="{uid}-host" class="label mb-1 text-sm font-medium"
-          >{m.storage_connect_host()}</label
-        >
+        <label for="{uid}-host" class="label mb-1 text-sm font-medium">
+          {m.storage_connect_host()}
+        </label>
         <input
           id="{uid}-host"
           name="host"
@@ -91,9 +91,9 @@
       </div>
 
       <div>
-        <label for="{uid}-port" class="label mb-1 text-sm font-medium"
-          >{m.storage_connect_port()}</label
-        >
+        <label for="{uid}-port" class="label mb-1 text-sm font-medium">
+          {m.storage_connect_port()}
+        </label>
         <input
           id="{uid}-port"
           name="port"
@@ -164,9 +164,9 @@
       </div>
 
       <div>
-        <label for="{uid}-region" class="label mb-1 text-sm font-medium"
-          >{m.storage_connect_region()}</label
-        >
+        <label for="{uid}-region" class="label mb-1 text-sm font-medium">
+          {m.storage_connect_region()}
+        </label>
         <input
           id="{uid}-region"
           name="region.name"
@@ -180,9 +180,9 @@
       </div>
 
       <div>
-        <label for="{uid}-access-key" class="label mb-1 text-sm font-medium"
-          >{m.storage_connect_access_key()}</label
-        >
+        <label for="{uid}-access-key" class="label mb-1 text-sm font-medium">
+          {m.storage_connect_access_key()}
+        </label>
         <input
           id="{uid}-access-key"
           name="credentials.accessKey"
@@ -197,9 +197,9 @@
       </div>
 
       <div>
-        <label for="{uid}-secret-key" class="label mb-1 text-sm font-medium"
-          >{m.storage_connect_secret_key()}</label
-        >
+        <label for="{uid}-secret-key" class="label mb-1 text-sm font-medium">
+          {m.storage_connect_secret_key()}
+        </label>
         <input
           id="{uid}-secret-key"
           name="credentials.secretKey"

@@ -111,9 +111,9 @@
     <div class="p-1.5 pb-0">
       <div class="input bg-base-100/50 focus-within:border-primary flex items-center gap-2">
         <IconSearch class="text-base-content/40 size-4 shrink-0" aria-hidden="true" />
-        <label class="sr-only" for="{uid}-bucket-filter"
-          >{m.storage_search_scope_filter_label()}</label
-        >
+        <label class="sr-only" for="{uid}-bucket-filter">
+          {m.storage_search_scope_filter_label()}
+        </label>
         <input
           id="{uid}-bucket-filter"
           bind:this={filterInput}
@@ -147,9 +147,9 @@
       </li>
       {#if filteredBuckets.length === 0}
         <li>
-          <span class="text-muted pointer-events-none block px-3 py-2 text-sm italic"
-            >{m.storage_search_scope_no_results()}</span
-          >
+          <span class="text-muted pointer-events-none block px-3 py-2 text-sm italic">
+            {m.storage_search_scope_no_results()}
+          </span>
         </li>
       {:else}
         {#each filteredBuckets as bucket (bucket)}

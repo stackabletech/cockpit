@@ -105,8 +105,10 @@
       class="btn btn-ghost btn-square btn-xs shrink-0"
       aria-label={m.storage_search_filter_remove()}
       title={m.storage_search_filter_remove()}
-      onclick={onremove}><IconClose class="size-3.5" aria-hidden="true" /></button
+      onclick={onremove}
     >
+      <IconClose class="size-3.5" aria-hidden="true" />
+    </button>
   </div>
   {#if hasError}
     <p id={errorId} class="text-error mt-1 text-xs">

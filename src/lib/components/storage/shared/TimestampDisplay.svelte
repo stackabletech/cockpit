@@ -60,7 +60,7 @@
 <!-- Not focusable: tables show dozens of timestamps, and one tab stop each would bury the row
      actions. Screen readers get the full timestamp as text, sighted keyboard users in Details. -->
 <Tooltip text={labelIsFull ? undefined : fullTimestamp} orientation={tooltip}>
-  <time datetime={Number.isNaN(d.getTime()) ? undefined : d.toISOString()}
-    >{label}{#if !labelIsFull}<span class="sr-only">, {fullTimestamp}</span>{/if}</time
-  >
+  <time datetime={Number.isNaN(d.getTime()) ? undefined : d.toISOString()}>
+    {label}{#if !labelIsFull}<span class="sr-only">, {fullTimestamp}</span>{/if}
+  </time>
 </Tooltip>

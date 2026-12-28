@@ -716,9 +716,9 @@
         </h2>
         {#if preview.kind === 'text' || preview.kind === 'csv'}
           <div class="mt-1 flex flex-wrap items-center gap-1">
-            <span class="badge badge-neutral badge-sm font-mono"
-              >{formatFileSize(preview.totalSize)}</span
-            >
+            <span class="badge badge-neutral badge-sm font-mono">
+              {formatFileSize(preview.totalSize)}
+            </span>
             {#if preview.truncated}
               <span class="badge badge-soft badge-warning badge-sm">
                 {m.storage_preview_truncated({ size: formatFileSize(preview.previewBytes) })}
@@ -727,9 +727,9 @@
           </div>
         {:else if preview.kind === 'csv_scroll'}
           <div class="mt-1 flex flex-wrap items-center gap-1">
-            <span class="badge badge-neutral badge-sm font-mono"
-              >{formatFileSize(preview.totalSize)}</span
-            >
+            <span class="badge badge-neutral badge-sm font-mono">
+              {formatFileSize(preview.totalSize)}
+            </span>
             {#if csvShowingRowsCount > 0}
               <span class="badge badge-soft badge-warning badge-sm">
                 {csvTotalRows === csvShowingRowsCount
@@ -744,9 +744,9 @@
           </div>
         {:else if preview.kind === 'parquet'}
           <div class="mt-1 flex flex-wrap items-center gap-1">
-            <span class="badge badge-neutral badge-sm font-mono"
-              >{formatFileSize(preview.totalSize)}</span
-            >
+            <span class="badge badge-neutral badge-sm font-mono">
+              {formatFileSize(preview.totalSize)}
+            </span>
             {#if preview.dataBlocked}
               <span class="badge badge-soft badge-warning badge-sm">
                 {m.storage_preview_parquet_blocked_title()}
@@ -762,9 +762,9 @@
           </div>
         {:else if preview.kind === 'image' || preview.kind === 'pdf'}
           <div class="mt-1 flex flex-wrap items-center gap-1">
-            <span class="badge badge-neutral badge-sm font-mono"
-              >{formatFileSize(preview.totalSize)}</span
-            >
+            <span class="badge badge-neutral badge-sm font-mono">
+              {formatFileSize(preview.totalSize)}
+            </span>
             {#if preview.kind === 'image' && imageNaturalWidth > 0}
               <span class="badge badge-neutral badge-sm font-mono">
                 {imageNaturalWidth} &times; {imageNaturalHeight} px

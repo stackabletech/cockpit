@@ -651,11 +651,11 @@
           </Tooltip>
           <span class="text-muted text-sm font-medium">{m.trino_editor_label()}</span>
           {#if charLimitReached}
-            <span class="text-warning text-xs" role="status"
-              >{m.trino_editor_char_limit_reached({
+            <span class="text-warning text-xs" role="status">
+              {m.trino_editor_char_limit_reached({
                 limit: MAX_SQL_LENGTH.toLocaleString(getLocale())
-              })}</span
-            >
+              })}
+            </span>
           {/if}
         </div>
         <div class="flex gap-2">
@@ -720,16 +720,18 @@
             <span
               class="
                 badge
-                {stateBadgeClass}">{stateLabel}</span
+                {stateBadgeClass}"
             >
+              {stateLabel}
+            </span>
           {/if}
           {#if runner.state === 'FAILED' && runner.error}
             <span class="text-error text-xs" role="alert">{runner.error}</span>
           {/if}
           {#if runner.state === 'RUNNING'}
-            <span class="text-muted text-xs tabular-nums"
-              >{Math.round(runner.progress.progressPercentage)}%</span
-            >
+            <span class="text-muted text-xs tabular-nums">
+              {Math.round(runner.progress.progressPercentage)}%
+            </span>
             <progress
               class="progress progress-primary shrink-0"
               style="width: 8rem"
