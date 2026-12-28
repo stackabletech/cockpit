@@ -43,7 +43,7 @@
 
   const variantClass = {
     default: 'modal',
-    fullscreen: 'bg-base-100 fixed inset-0 z-40 size-full max-h-full max-w-full p-0'
+    fullscreen: 'bg-base-100 fixed inset-0 size-full max-h-full max-w-full p-0'
   } as const;
 
   const dialogClass = $derived(`${variantClass[variant]} ${className}`.trim());

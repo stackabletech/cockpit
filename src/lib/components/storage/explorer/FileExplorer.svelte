@@ -396,7 +396,7 @@
   </div>
 
   <!-- Fixed pagination bar at bottom -->
-  <div class="border-base-200/40 bg-base-100 sticky bottom-0 z-10 border-t px-4 py-3">
+  <div class="border-base-200/40 bg-base-100 border-t px-4 py-3">
     <Pagination
       bind:pageSize={storage.pageSize}
       storageKey="storage_page_size"

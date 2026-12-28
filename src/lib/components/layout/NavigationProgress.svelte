@@ -26,7 +26,7 @@
 
 {#if active}
   <div
-    class="bg-primary/25 pointer-events-none fixed inset-x-0 top-0 z-100 h-[3px] overflow-hidden"
+    class="bg-primary/25 pointer-events-none fixed inset-x-0 top-0 z-30 h-[3px] overflow-hidden"
     role="status"
     aria-live="polite"
     data-navigation-progress

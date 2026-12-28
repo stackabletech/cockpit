@@ -85,6 +85,20 @@ The app shell (`routes/(app)/+layout.svelte`) renders the header and a `<main>` 
 - Heights of page regions (e.g. a sticky sidebar) are calculated from `--header-height` and `--page-gutter` (`src/app.css`), never with magic numbers for the shell.
 - Every route sets its title for the header `<h1>` and the document `<title>` in its universal load: `return { title: m.page_title_trino }` (the message function, not its result).
 
+### Layering
+
+Anything that floats above the page (dialogs, menus, tooltips, toasts) belongs in the browser's top layer, which needs no `z-index`: use the shared `Modal`, `Dropdown`, `ContextMenu`, `Tooltip` and toasts.
+
+For the rest, only `z-10`, `z-20`, `z-30` and `z-auto` are allowed. ESLint checks this in `class` attributes, but not in inline styles or class strings in constants. `<main>` is its own stacking context (`isolate`), so the values inside a page never compete with those of the app shell:
+
+| Class  | In a page                                                  | In the app shell               |
+| ------ | ---------------------------------------------------------- | ------------------------------ |
+| `z-10` | Sticky table headers, resize handles, loading overlays     | Backdrop of the mobile sidebar |
+| `z-20` | Loading overlays that also cover a sticky header           | Mobile sidebar                 |
+| `z-30` | Overlays above the whole file browser, its breadcrumb menu | Skip link, navigation progress |
+
+Set a `z-index` only when the DOM order gives the wrong result. It has no effect on elements that are neither positioned nor flex or grid items.
+
 ### Accessibility (WCAG 2.2 AA)
 
 The application must comply with **WCAG 2.2 AA**, which covers **BITV 2.0** (based on WCAG 2.1 AA). The axe tests in `e2e/accessibility.spec.ts` check the WCAG 2.0, 2.1 and 2.2 A/AA rules.
@@ -242,7 +256,7 @@ pre-commit run --all-files   # All of the above plus markdownlint, yamllint, she
 
 Most conventions in this file are checked automatically; fix violations instead of disabling rules.
 
-- **ESLint** (`eslint.config.js`): no server imports from client code (`src/lib/client`, `stores`, `storage`, `editor`, `types`) and vice versa, file naming (PascalCase components, stores as `*.svelte.ts`), file size limits (`max-lines`), no `<dialog>` outside `ui/Modal.svelte`, `ui/` components importing app code, a subset of hard-coded colour classes (`bg-white`, `text-gray-*`, ...), no `console` in server code.
+- **ESLint** (`eslint.config.js`): no server imports from client code (`src/lib/client`, `stores`, `storage`, `editor`, `types`) and vice versa, file naming (PascalCase components, stores as `*.svelte.ts`), file size limits (`max-lines`), no `<dialog>` outside `ui/Modal.svelte`, `ui/` components importing app code, a subset of hard-coded colour classes (`bg-white`, `text-gray-*`, ...), `z-*` classes outside the layering scale, no `console` in server code.
 - **Architecture tests** (`npm run test:arch`, `src/architecture-tests/`): no circular dependencies in `src/lib` and `src/routes`, i18n key parity and no unused message keys, no static English `aria-label`, no native date inputs, `<img>` with `alt`, no clickable `<div>`/`<span>`, no low-opacity `text-base-content` for text (use `text-muted`). `npm run test:arch:report` additionally writes dependency/metrics reports to `reports/`.
 
 When you add a new architectural rule, prefer an ESLint rule; otherwise add a `.spec.ts` in `src/architecture-tests/` following the existing patterns.

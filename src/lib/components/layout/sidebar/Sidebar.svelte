@@ -173,7 +173,7 @@
 <!-- Mobile backdrop -->
 {#if mobileOpen}
   <button
-    class="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm lg:hidden"
+    class="fixed inset-0 z-10 bg-black/30 backdrop-blur-sm lg:hidden"
     onclick={() => (mobileOpen = false)}
     aria-label={m.sidebar_close_nav()}
     tabindex="-1"
@@ -188,7 +188,7 @@
   aria-label={m.sidebar_label()}
   tabindex="-1"
   inert={hiddenFromUser}
-  class="border-base-300 bg-base-200 fixed inset-y-0 left-0 z-50 flex flex-col border-r
+  class="border-base-300 bg-base-200 fixed inset-y-0 left-0 z-20 flex flex-col border-r
     transition-[transform,width] duration-200 ease-out
     lg:relative lg:inset-auto lg:z-auto lg:translate-x-0
     {mobileOpen ? 'translate-x-0' : '-translate-x-full'}

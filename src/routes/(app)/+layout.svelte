@@ -50,7 +50,7 @@
     onclick={skipToMain}
     class="
       btn btn-primary btn-sm sr-only
-      focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100
+      focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30
     "
   >
     {m.skip_to_content()}
@@ -71,10 +71,11 @@
       onToggleMobile={() => (mobileOpen = !mobileOpen)}
     />
 
+    <!-- `isolate` keeps every z-index inside a page below the shell (see "Layering" in AGENTS.md). -->
     <main
       bind:this={mainEl}
       id="main-content"
-      class="bg-base-200 flex-1 overflow-auto p-(--page-gutter) focus:outline-none"
+      class="bg-base-200 isolate flex-1 overflow-auto p-(--page-gutter) focus:outline-none"
     >
       {@render children()}
     </main>
