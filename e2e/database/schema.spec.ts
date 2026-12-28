@@ -1,39 +1,12 @@
-import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { promisify } from 'node:util';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate as drizzleMigrate } from 'drizzle-orm/node-postgres/migrator';
-import { Client } from 'pg';
+import type { Client } from 'pg';
 import { test, expect } from '../support/fixtures.js';
+import { adminClient, migrateCli as migrate } from './migration-cli.js';
 
 // Runs the migration CLI against the test PostgreSQL as a role that, like in environments
 // without access to "public", may only create objects in its own schema (DATABASE_SCHEMA).
-
-const run = promisify(execFile);
-
-function adminClient(options?: string) {
-  return new Client({
-    options,
-    host: process.env.DATABASE_HOST,
-    port: parseInt(process.env.DATABASE_PORT ?? '5432', 10),
-    database: process.env.DATABASE_NAME,
-    user: process.env.DATABASE_USER,
-    password: process.env.DATABASE_PASSWORD,
-    ssl: false
-  });
-}
-
-async function migrate(env: Record<string, string>) {
-  try {
-    const { stdout } = await run('npx', ['tsx', 'src/lib/server/migrate.ts'], {
-      env: { ...process.env, LOG_PRETTY: 'false', LOG_LEVEL: 'info', ...env }
-    });
-    return { code: 0, output: stdout };
-  } catch (error) {
-    const { code, stdout, stderr } = error as { code: number; stdout: string; stderr: string };
-    return { code, output: stdout + stderr };
-  }
-}
 
 async function tablesIn(admin: Client, schema: string): Promise<string[]> {
   const { rows } = await admin.query<{ table_name: string }>(
@@ -44,8 +17,9 @@ async function tablesIn(admin: Client, schema: string): Promise<string[]> {
 }
 
 test.describe('Database schema', () => {
-  // No browser involved: once is enough.
+  // No browser involved: once is enough, and the fixtures' login isn't needed.
   test.skip(({ browserName }) => browserName !== 'chromium', 'runs without a browser');
+  test.use({ storageState: { cookies: [], origins: [] } });
   // One worker, so the hooks run once around all tests (fullyParallel would spread them and
   // repeat the hooks).
   test.describe.configure({ mode: 'default', timeout: 60_000 });

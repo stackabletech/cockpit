@@ -77,6 +77,10 @@ Never edit a migration that has already been released; migrations run automatica
 
 Migrations must not name a schema. `drizzle-kit` writes `"public".` into foreign keys and enum types; `npm run db:generate` strips it, and `npm run test:arch` fails if one is left.
 
+`e2e/database/upgrade.spec.ts` runs the migrations on the rows in `e2e/database/upgrade-data/<NNNN>.sql`, which are loaded after migration `NNNN`.
+Add rows for every new table to the file of the migration that creates it; the test fails if a table has none.
+If a migration converts existing rows, add rows that need the conversion to the file of an earlier migration, because its own file is loaded too late.
+
 ## NPM Scripts
 
 All Drizzle commands load `.env.development` by default through Node.js `process.loadEnvFile` in `drizzle.config.ts`. The database connection variables are required; commands fail rather than falling back to another database.
