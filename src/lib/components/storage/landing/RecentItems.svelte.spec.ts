@@ -59,7 +59,7 @@ describe('RecentItems', () => {
   describe('tab interface', () => {
     it('should render tablist with two tabs', async () => {
       const state = createState();
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await expect.element(page.getByRole('tablist')).toBeInTheDocument();
       const tabs = page.getByRole('tab');
@@ -69,7 +69,7 @@ describe('RecentItems', () => {
 
     it('should have files tab selected by default', async () => {
       const state = createState();
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       const filesTab = page.getByRole('tab').first();
       await expect.element(filesTab).toHaveAttribute('aria-selected', 'true');
@@ -77,7 +77,7 @@ describe('RecentItems', () => {
 
     it('should switch to locations tab on click', async () => {
       const state = createState({ recentLocations: [makeRecentLocation()] });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       const locationsTab = page.getByRole('tab').nth(1);
       await locationsTab.click();
@@ -88,21 +88,21 @@ describe('RecentItems', () => {
   describe('files tab', () => {
     it('should show empty state when no recent files', async () => {
       const state = createState();
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await expect.element(page.getByText(/no recent/i)).toBeInTheDocument();
     });
 
     it('should show file name in table', async () => {
       const state = createState({ recentFiles: [makeRecentFile({ key: 'docs/report.pdf' })] });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await expect.element(page.getByText('report.pdf')).toBeInTheDocument();
     });
 
     it('should show file size', async () => {
       const state = createState({ recentFiles: [makeRecentFile({ key: 'a.txt', size: 2048 })] });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await expect.element(page.getByText(/2.*kB/)).toBeInTheDocument();
     });
@@ -114,7 +114,7 @@ describe('RecentItems', () => {
         makeRecentFile({ key: 'three.json', bucket: 'b3' })
       ];
       const state = createState({ recentFiles: files });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await expect.element(page.getByText('one.txt')).toBeInTheDocument();
       await expect.element(page.getByText('two.csv')).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe('RecentItems', () => {
 
     it('should have preview button with aria-label', async () => {
       const state = createState({ recentFiles: [makeRecentFile({ key: 'data/file.txt' })] });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       const previewBtn = page.getByRole('button', { name: /preview.*file\.txt/i });
       await expect.element(previewBtn).toBeInTheDocument();
@@ -131,7 +131,7 @@ describe('RecentItems', () => {
 
     it('should have open folder link with aria-label', async () => {
       const state = createState({ recentFiles: [makeRecentFile({ key: 'data/file.txt' })] });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       const folderLink = page.getByRole('link', { name: /open folder.*file\.txt/i });
       await expect.element(folderLink).toBeInTheDocument();
@@ -141,7 +141,7 @@ describe('RecentItems', () => {
   describe('locations tab', () => {
     it('should show empty state when no recent locations', async () => {
       const state = createState();
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
       await expect.element(page.getByText(/no recent/i)).toBeInTheDocument();
@@ -151,22 +151,20 @@ describe('RecentItems', () => {
       const state = createState({
         recentLocations: [makeRecentLocation({ bucket: 'data-lake', prefix: 'reports/' })]
       });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
-      await expect
-        .element(page.getByRole('link', { name: 'reports', exact: true }))
-        .toBeInTheDocument();
+      await expect.element(page.getByRole('link', { name: 'reports' })).toBeInTheDocument();
     });
 
     it('should show bucket name for root locations', async () => {
       const state = createState({
         recentLocations: [makeRecentLocation({ bucket: 'my-bucket', prefix: '' })]
       });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
-      const link = page.getByRole('link', { name: 'my-bucket', exact: true });
+      const link = page.getByRole('link', { name: 'my-bucket' });
       await expect.element(link.first()).toBeInTheDocument();
     });
 
@@ -174,7 +172,7 @@ describe('RecentItems', () => {
       const state = createState({
         recentLocations: [makeRecentLocation({ bucket: 'b', prefix: 'pathdir/' })]
       });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
       const navLink = page.getByRole('link', { name: /go to.*pathdir/i });
@@ -187,15 +185,11 @@ describe('RecentItems', () => {
         makeRecentLocation({ bucket: 'b2', prefix: 'beta/' })
       ];
       const state = createState({ recentLocations: locs });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
-      await expect
-        .element(page.getByRole('link', { name: 'alpha', exact: true }))
-        .toBeInTheDocument();
-      await expect
-        .element(page.getByRole('link', { name: 'beta', exact: true }))
-        .toBeInTheDocument();
+      await expect.element(page.getByRole('link', { name: 'alpha' })).toBeInTheDocument();
+      await expect.element(page.getByRole('link', { name: 'beta' })).toBeInTheDocument();
     });
   });
 
@@ -204,7 +198,7 @@ describe('RecentItems', () => {
       const state = createState({
         recentFiles: [makeRecentFile({ key: 'docs/report.pdf', bucket: 'my-bucket' })]
       });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       const previewBtn = page.getByRole('button', { name: /preview.*report\.pdf/i });
       await previewBtn.click();
@@ -220,7 +214,7 @@ describe('RecentItems', () => {
         recentFiles: [makeRecentFile({ key: 'file.txt' })],
         recentLocations: [makeRecentLocation({ prefix: 'data/' })]
       });
-      render(RecentItemsWrapper, { state });
+      await render(RecentItemsWrapper, { state });
 
       // Switch to locations
       const locationsTab = page.getByRole('tab').nth(1);

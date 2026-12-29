@@ -5,9 +5,9 @@ import ResizablePanelWrapper from './__tests__/ResizablePanelWrapper.svelte';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function renderPanel(id: string) {
+async function renderPanel(id: string) {
   const label = `Resize ${id}`;
-  render(ResizablePanelWrapper, { id, label });
+  await render(ResizablePanelWrapper, { id, label });
   return page.getByRole('separator', { name: label });
 }
 
@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe('ResizeHandle with createResizablePanel', () => {
   it('resizes with the keyboard and saves the width under its own key', async () => {
-    const handle = renderPanel('a');
+    const handle = await renderPanel('a');
     await expect.element(handle).toHaveAttribute('aria-valuenow', '200');
     expect(renderedWidth('a')).toBe(200);
 
@@ -39,7 +39,7 @@ describe('ResizeHandle with createResizablePanel', () => {
   });
 
   it('follows the pointer while dragging and saves on release', async () => {
-    const handle = renderPanel('a');
+    const handle = await renderPanel('a');
     const el = handle.element() as HTMLElement;
     // Pointer capture needs an active pointer, which synthetic events don't have.
     el.setPointerCapture = () => {};
@@ -60,7 +60,7 @@ describe('ResizeHandle with createResizablePanel', () => {
   });
 
   it('resets the page cursor when unmounted mid-drag', async () => {
-    const { unmount } = render(ResizablePanelWrapper, { id: 'a', label: 'Resize a' });
+    const { unmount } = await render(ResizablePanelWrapper, { id: 'a', label: 'Resize a' });
     const el = page.getByRole('separator', { name: 'Resize a' }).element() as HTMLElement;
     el.setPointerCapture = () => {};
     el.dispatchEvent(
@@ -68,14 +68,14 @@ describe('ResizeHandle with createResizablePanel', () => {
     );
     await expect.poll(() => document.body.style.cursor).toBe('col-resize');
 
-    unmount();
+    await unmount();
     await expect.poll(() => document.body.style.cursor).toBe('');
     expect(document.body.style.userSelect).toBe('');
   });
 
   it('does not change other panels', async () => {
-    const a = renderPanel('a');
-    renderPanel('b');
+    const a = await renderPanel('a');
+    await renderPanel('b');
 
     (a.element() as HTMLElement).focus();
     await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
@@ -93,21 +93,21 @@ describe('ResizeHandle with createResizablePanel', () => {
     ['an invalid saved width, ignored', 'wide', 200]
   ])('starts from %s', async (_, stored, expected) => {
     localStorage.setItem('panel_width:a', stored);
-    const handle = renderPanel('a');
+    const handle = await renderPanel('a');
     await expect.element(handle).toHaveAttribute('aria-valuenow', String(expected));
     expect(renderedWidth('a')).toBe(expected);
   });
 
   it('clamps the CSS variable to the panel limits', async () => {
     // Before hydration the variable comes unclamped from the inline script in app.html.
-    const handle = renderPanel('a');
+    const handle = await renderPanel('a');
     await expect.element(handle).toBeVisible();
     document.documentElement.style.setProperty('--panel-width-a', '900px');
     await expect.poll(() => renderedWidth('a')).toBe(300);
   });
 
   it('fills the gap-4 next to the panel without covering it', async () => {
-    const handle = renderPanel('a');
+    const handle = await renderPanel('a');
     await expect.element(handle).toBeVisible();
     const panelRect = document.querySelector('[data-testid="panel-a"]')!.getBoundingClientRect();
     const handleRect = (handle.element() as HTMLElement).getBoundingClientRect();

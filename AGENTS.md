@@ -279,6 +279,8 @@ Vitest has two projects (`vite.config.ts`):
 client.ts` loads `src/app.css`, so Tailwind/DaisyUI apply and hidden elements are really hidden. The viewport is 1280×800; test narrow layouts with `page.viewport()` and restore it afterwards
 - `server` — all other `*.test.ts` / `*.spec.ts`, run in Node
 
+In component tests, `await render(...)`. Locators match text and names exactly by default, unlike in Playwright E2E tests; use a regex for partial matches, and `toMatchTextContent` instead of `toHaveTextContent` for partial text.
+
 Place unit tests next to the code they test. Add them for new server logic, stores and non-trivial components. Every test must assert (`requireAssertions`); use `src/lib/test-utils/mock-logger.ts` when testing server code that logs. The client project needs the Playwright Chromium and Firefox browsers.
 
 Coverage is measured in Chromium only (v8 coverage doesn't support Firefox). CI fails below the thresholds in `vite.config.ts`; raise them when coverage goes up, never lower them.

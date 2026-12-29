@@ -74,57 +74,55 @@ describe('StorageBreadcrumb', () => {
   describe('root level (no prefix)', () => {
     it('should render breadcrumb nav', async () => {
       const state = createState();
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await expect
-        .element(page.getByRole('navigation', { name: 'breadcrumb' }))
+        .element(page.getByRole('navigation', { name: 'Breadcrumb' }))
         .toBeInTheDocument();
     });
 
     it('should show bucket name with aria-current at root', async () => {
       const state = createState({ bucket: 'my-bucket' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       const current = page.getByText('my-bucket');
       await expect.element(current).toBeInTheDocument();
       await expect
-        .element(page.getByRole('navigation', { name: 'breadcrumb' }).getByText('my-bucket'))
+        .element(page.getByRole('navigation', { name: 'Breadcrumb' }).getByText('my-bucket'))
         .toHaveAttribute('aria-current', 'page');
     });
 
     it('should show folder and file count badges', async () => {
       const state = createState({ folders: makeFolders(3), files: makeFiles(5) });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      await expect.element(page.getByText('3', { exact: true })).toBeInTheDocument();
-      await expect.element(page.getByText('5', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('3')).toBeInTheDocument();
+      await expect.element(page.getByText('5')).toBeInTheDocument();
     });
 
     it('should give the count badges a text alternative', async () => {
       const state = createState({ folders: makeFolders(3), files: makeFiles(1) });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      await expect.element(page.getByText('3 folders', { exact: true })).toBeInTheDocument();
-      await expect.element(page.getByText('1 file', { exact: true })).toBeInTheDocument();
-      await expect
-        .element(page.getByText('3', { exact: true }))
-        .toHaveAttribute('aria-hidden', 'true');
+      await expect.element(page.getByText('3 folders')).toBeInTheDocument();
+      await expect.element(page.getByText('1 file')).toBeInTheDocument();
+      await expect.element(page.getByText('3')).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('should explain a count badge in a tooltip on hover', async () => {
       const state = createState({ folders: makeFolders(3), files: makeFiles(1) });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      await page.getByText('3', { exact: true }).hover();
-      await expect.element(page.getByRole('tooltip')).toHaveTextContent('3 folders');
+      await page.getByText('3').hover();
+      await expect.element(page.getByRole('tooltip')).toMatchTextContent('3 folders');
     });
 
     it('should make the count badges focusable for their tooltips', async () => {
       const state = createState({ folders: makeFolders(3), files: makeFiles(1) });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       for (const text of ['3 folders', '1 file']) {
-        expect(page.getByText(text, { exact: true }).element().parentElement!.tabIndex).toBe(0);
+        expect(page.getByText(text).element().parentElement!.tabIndex).toBe(0);
       }
     });
   });
@@ -132,10 +130,10 @@ describe('StorageBreadcrumb', () => {
   describe('single level prefix', () => {
     it('should show clickable bucket and current folder', async () => {
       const state = createState({ bucket: 'data', prefix: 'reports/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       // Bucket should be a button (clickable)
-      const bucketBtn = page.getByRole('navigation', { name: 'breadcrumb' }).getByRole('button');
+      const bucketBtn = page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('button');
       await expect.element(bucketBtn.first()).toBeInTheDocument();
       // Current folder should have aria-current
       await expect.element(page.getByText('reports')).toHaveAttribute('aria-current', 'page');
@@ -146,13 +144,13 @@ describe('StorageBreadcrumb', () => {
     it('should collapse parts when more than 2 levels deep', async () => {
       // prefix = "alpha/bravo/charlie/delta/" -> 4 parts, should collapse first 2, show last 2
       const state = createState({ prefix: 'alpha/bravo/charlie/delta/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       // The "..." (more) button should appear
       await expect
         .element(
           page
-            .getByRole('navigation', { name: 'breadcrumb' })
+            .getByRole('navigation', { name: 'Breadcrumb' })
             .getByRole('button', { name: /more/i })
         )
         .toBeInTheDocument();
@@ -163,7 +161,7 @@ describe('StorageBreadcrumb', () => {
 
     it('should show 5+ levels with collapse', async () => {
       const state = createState({ prefix: 'one/two/three/four/five/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       // Only last 2 visible directly
       await expect.element(page.getByText('four')).toBeInTheDocument();
@@ -174,7 +172,7 @@ describe('StorageBreadcrumb', () => {
   describe('selection mode toggle', () => {
     it('should render toggle button with aria-pressed=false by default', async () => {
       const state = createState();
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       const toggle = page.getByRole('button', { name: /selection/i });
       await expect.element(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -183,7 +181,7 @@ describe('StorageBreadcrumb', () => {
     it('should call toggleSelectionMode on click', async () => {
       const state = createState();
       const spy = vi.spyOn(state, 'toggleSelectionMode');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await page.getByRole('button', { name: /selection/i }).click();
       expect(spy).toHaveBeenCalled();
@@ -191,7 +189,7 @@ describe('StorageBreadcrumb', () => {
 
     it('should reflect active selection mode', async () => {
       const state = createState({ selectionMode: true });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       const toggle = page.getByRole('button', { name: /selection/i });
       await expect.element(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -201,7 +199,7 @@ describe('StorageBreadcrumb', () => {
   describe('upload button', () => {
     it('should render upload button', async () => {
       const state = createState();
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await expect.element(page.getByRole('button', { name: /upload/i })).toBeInTheDocument();
     });
@@ -209,7 +207,7 @@ describe('StorageBreadcrumb', () => {
     it('should call openModal on upload click', async () => {
       const state = createState({ bucket: 'mybucket', prefix: 'data/' });
       const spy = vi.spyOn(state, 'openModal');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await page.getByRole('button', { name: /upload/i }).click();
       expect(spy).toHaveBeenCalledWith('upload', { bucket: 'mybucket', prefix: 'data/' });
@@ -218,8 +216,8 @@ describe('StorageBreadcrumb', () => {
 
   describe('create menu', () => {
     it('starts over at the type choice when opened again', async () => {
-      render(StorageBreadcrumbWrapper, { state: createState() });
-      const create = page.getByRole('button', { name: 'Create', exact: true });
+      await render(StorageBreadcrumbWrapper, { state: createState() });
+      const create = page.getByRole('button', { name: 'Create' });
 
       await create.click();
       await expect.element(page.getByRole('menuitem', { name: /text file/i })).toHaveFocus();
@@ -239,7 +237,7 @@ describe('StorageBreadcrumb', () => {
       const spy = vi
         .spyOn(state, 'confirmCreate')
         .mockImplementation(() => new Promise((resolve) => (resolveCreate = resolve)));
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await page.getByRole('button', { name: /create/i }).click();
       await page.getByRole('menuitem', { name: /text file/i }).click();
@@ -257,7 +255,7 @@ describe('StorageBreadcrumb', () => {
   describe('special characters in paths', () => {
     it('should handle paths with spaces', async () => {
       const state = createState({ prefix: 'my folder/sub dir/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await expect.element(page.getByText('my folder')).toBeInTheDocument();
       await expect.element(page.getByText('sub dir')).toBeInTheDocument();
@@ -265,7 +263,7 @@ describe('StorageBreadcrumb', () => {
 
     it('should handle paths with unicode', async () => {
       const state = createState({ prefix: 'données/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await expect.element(page.getByText('données')).toBeInTheDocument();
     });
@@ -274,9 +272,11 @@ describe('StorageBreadcrumb', () => {
   describe('pin/unpin', () => {
     it('should show a pin control for the current location', async () => {
       const state = createState();
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      await expect.element(page.getByRole('button', { name: 'Pin' })).toBeInTheDocument();
+      await expect
+        .element(page.getByRole('button', { name: 'Pin this location' }))
+        .toBeInTheDocument();
     });
 
     it('should show unpin control when current location is pinned', async () => {
@@ -285,7 +285,7 @@ describe('StorageBreadcrumb', () => {
         prefix: 'data/',
         pinned: [{ bucket: 'test-bucket', prefix: 'data/' }]
       });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await expect.element(page.getByRole('button', { name: 'Unpin' })).toBeInTheDocument();
     });
@@ -293,9 +293,9 @@ describe('StorageBreadcrumb', () => {
     it('should pin the current location', async () => {
       const state = createState({ bucket: 'test-bucket', prefix: 'data/' });
       const spy = vi.spyOn(state.bookmarks, 'pin');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const pinButton = page.getByRole('button', { name: 'Pin' }).last();
+      const pinButton = page.getByRole('button', { name: 'Pin this location' }).last();
       (pinButton.element() as HTMLElement).click();
       expect(spy).toHaveBeenCalledWith('test-bucket', 'data/');
     });
@@ -307,7 +307,7 @@ describe('StorageBreadcrumb', () => {
         pinned: [{ bucket: 'test-bucket', prefix: 'data/' }]
       });
       const spy = vi.spyOn(state.bookmarks, 'unpin');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       const unpinButton = page.getByRole('button', { name: 'Unpin' });
       (unpinButton.element() as HTMLElement).click();
@@ -316,9 +316,9 @@ describe('StorageBreadcrumb', () => {
 
     it('should expand the pin control when it receives keyboard focus', async () => {
       const state = createState({ bucket: 'test-bucket', prefix: 'data/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const pinButton = page.getByRole('button', { name: 'Pin' }).last();
+      const pinButton = page.getByRole('button', { name: 'Pin this location' }).last();
       await expect.element(pinButton).toBeInTheDocument();
       (pinButton.element() as HTMLElement).focus();
 
@@ -331,9 +331,9 @@ describe('StorageBreadcrumb', () => {
     it('should navigate to root when clicking bucket button with prefix', async () => {
       const state = createState({ bucket: 'data', prefix: 'reports/' });
       const spy = vi.spyOn(state, 'navigate');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       const bucketBtn = nav.getByRole('button').first();
       await bucketBtn.click();
       expect(spy).toHaveBeenCalledWith('');
@@ -342,11 +342,11 @@ describe('StorageBreadcrumb', () => {
     it('should navigate when clicking a collapsed part', async () => {
       const state = createState({ prefix: 'alpha/bravo/charlie/delta/' });
       const spy = vi.spyOn(state, 'navigate');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       // Open the collapsed dropdown, then click 'alpha' in it
       await page.getByRole('button', { name: 'More folders' }).click();
-      await page.getByRole('button', { name: 'alpha', exact: true }).click();
+      await page.getByRole('button', { name: 'alpha' }).click();
       expect(spy).toHaveBeenCalledWith('alpha/');
     });
 
@@ -356,7 +356,7 @@ describe('StorageBreadcrumb', () => {
       // b is non-current, c is current
       const state = createState({ prefix: 'aaa/bbb/ccc/' });
       const spy = vi.spyOn(state, 'navigate');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await page.getByText('bbb').click();
       expect(spy).toHaveBeenCalledWith('aaa/bbb/');
@@ -365,7 +365,7 @@ describe('StorageBreadcrumb', () => {
     it('should not navigate when clicking the current (last) part', async () => {
       const state = createState({ prefix: 'reports/' });
       const spy = vi.spyOn(state, 'navigate');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       // Current part is a span, not a button - clicking should not navigate
       const current = page.getByText('reports');
@@ -378,7 +378,7 @@ describe('StorageBreadcrumb', () => {
     it('should pin bucket at root level via inline pin button', async () => {
       const state = createState({ bucket: 'test-bucket' });
       const spy = vi.spyOn(state.bookmarks, 'pin');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       // The pin button's wrapper only expands (after a delay) while its segment is hovered.
       await page.getByText('test-bucket').hover();
@@ -394,7 +394,7 @@ describe('StorageBreadcrumb', () => {
         pinned: [{ bucket: 'test-bucket', prefix: '' }]
       });
       const spy = vi.spyOn(state.bookmarks, 'unpin');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await page.getByText('test-bucket').hover();
       const pinBtn = page.getByRole('button', { name: 'Unpin' });
@@ -407,9 +407,9 @@ describe('StorageBreadcrumb', () => {
   describe('breadcrumb context menu', () => {
     it('should open context menu on right-click of bucket at root', async () => {
       const state = createState({ bucket: 'test-bucket' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       const bucketEl = nav.getByText('test-bucket');
       await bucketEl.click({ button: 'right' });
 
@@ -421,9 +421,9 @@ describe('StorageBreadcrumb', () => {
     it('should pin via context menu when not pinned', async () => {
       const state = createState({ bucket: 'test-bucket' });
       const spy = vi.spyOn(state.bookmarks, 'pin');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       const bucketEl = nav.getByText('test-bucket');
       await bucketEl.click({ button: 'right' });
 
@@ -438,9 +438,9 @@ describe('StorageBreadcrumb', () => {
         pinned: [{ bucket: 'test-bucket', prefix: '' }]
       });
       const spy = vi.spyOn(state.bookmarks, 'unpin');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       const bucketEl = nav.getByText('test-bucket');
       await bucketEl.click({ button: 'right' });
 
@@ -451,9 +451,9 @@ describe('StorageBreadcrumb', () => {
 
     it('should open context menu on right-click of bucket with prefix', async () => {
       const state = createState({ bucket: 'data', prefix: 'reports/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       const bucketBtn = nav.getByText('data');
       await bucketBtn.click({ button: 'right' });
 
@@ -463,7 +463,7 @@ describe('StorageBreadcrumb', () => {
 
     it('should open context menu on right-click of current folder', async () => {
       const state = createState({ bucket: 'data', prefix: 'reports/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       const currentEl = page.getByText('reports');
       await currentEl.click({ button: 'right' });
@@ -474,7 +474,7 @@ describe('StorageBreadcrumb', () => {
 
     it('should open context menu on right-click of non-current visible part', async () => {
       const state = createState({ prefix: 'aaa/bbb/ccc/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       const partEl = page.getByText('bbb');
       await partEl.click({ button: 'right' });
@@ -485,10 +485,10 @@ describe('StorageBreadcrumb', () => {
 
     it('should open context menu on right-click of collapsed part', async () => {
       const state = createState({ prefix: 'alpha/bravo/charlie/delta/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await page.getByRole('button', { name: 'More folders' }).click();
-      await page.getByRole('button', { name: 'alpha', exact: true }).click({ button: 'right' });
+      await page.getByRole('button', { name: 'alpha' }).click({ button: 'right' });
 
       const menuItem = page.getByRole('menuitem');
       await expect.element(menuItem.first()).toBeInTheDocument();
@@ -498,12 +498,12 @@ describe('StorageBreadcrumb', () => {
   describe('exactly MAX_TAIL levels', () => {
     it('should show all parts without collapse for exactly 2 levels', async () => {
       const state = createState({ prefix: 'aaa/bbb/' });
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await expect.element(page.getByText('aaa')).toBeInTheDocument();
       await expect.element(page.getByText('bbb')).toHaveAttribute('aria-current', 'page');
       // No collapse button
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       const moreBtn = nav.getByRole('button', { name: /more/i });
       await expect.element(moreBtn).not.toBeInTheDocument();
     });
@@ -513,9 +513,9 @@ describe('StorageBreadcrumb', () => {
     it('should show archive name when inside an archive', async () => {
       const state = createState();
       state.archive.archiveKey = 'data.zip';
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       await expect.element(nav.getByText('data.zip')).toBeInTheDocument();
     });
 
@@ -523,12 +523,10 @@ describe('StorageBreadcrumb', () => {
       const state = createState();
       state.archive.archiveKey = 'data.zip';
       state.archive.archivePrefix = 'music/videos/';
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
-      await expect
-        .element(nav.getByRole('button', { name: 'music', exact: true }))
-        .toBeInTheDocument();
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
+      await expect.element(nav.getByRole('button', { name: 'music' })).toBeInTheDocument();
       await expect.element(nav.getByText('videos')).toHaveAttribute('aria-current', 'page');
     });
 
@@ -544,9 +542,9 @@ describe('StorageBreadcrumb', () => {
         archiveTooLarge: false
       });
       state.archive.archivePrefix = 'subdir/';
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
       await expect.element(nav.getByText('outer.zip')).toBeInTheDocument();
       await expect.element(nav.getByText('inner.tar')).toBeInTheDocument();
       await expect.element(nav.getByText('subdir')).toBeInTheDocument();
@@ -557,17 +555,17 @@ describe('StorageBreadcrumb', () => {
       state.archive.archiveKey = 'data.zip';
       state.archive.archivePrefix = 'music/videos/';
       const spy = vi.spyOn(state.archive, 'navigateInArchive');
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
-      const nav = page.getByRole('navigation', { name: 'breadcrumb' });
-      await nav.getByRole('button', { name: 'music', exact: true }).click();
+      const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
+      await nav.getByRole('button', { name: 'music' }).click();
       expect(spy).toHaveBeenCalledWith('music/');
     });
 
     it('should hide upload button when in archive mode', async () => {
       const state = createState();
       state.archive.archiveKey = 'data.zip';
-      render(StorageBreadcrumbWrapper, { state });
+      await render(StorageBreadcrumbWrapper, { state });
 
       await expect.element(page.getByRole('button', { name: /upload/i })).not.toBeInTheDocument();
     });

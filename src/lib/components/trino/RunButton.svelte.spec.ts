@@ -5,34 +5,40 @@ import RunButton from './RunButton.svelte';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function renderRunButton(props: Record<string, unknown> = {}) {
+async function renderRunButton(props: Record<string, unknown> = {}) {
   const onRun = vi.fn();
-  render(RunButton, { hasSelection: false, isActive: false, disabled: false, onRun, ...props });
+  await render(RunButton, {
+    hasSelection: false,
+    isActive: false,
+    disabled: false,
+    onRun,
+    ...props
+  });
   return { onRun };
 }
 
 const toggle = () => page.getByRole('button', { name: 'Select run mode' });
 const menu = () => page.getByRole('menu', { name: 'Select run mode' });
-const item = (name: string) => page.getByRole('menuitemradio', { name, exact: true });
+const item = (name: string) => page.getByRole('menuitemradio', { name });
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe('RunButton', () => {
   it('runs with the main button', async () => {
-    const { onRun } = renderRunButton();
+    const { onRun } = await renderRunButton();
 
-    await page.getByRole('button', { name: 'Run', exact: true }).click();
+    await page.getByRole('button', { name: 'Run' }).click();
 
     expect(onRun).toHaveBeenCalled();
   });
 
   it('opens the menu as wide as the whole button group', async () => {
-    renderRunButton();
+    await renderRunButton();
 
     await toggle().click();
 
     await expect.element(menu()).toBeVisible();
-    const group = page.getByRole('button', { name: 'Run', exact: true }).element().parentElement!;
+    const group = page.getByRole('button', { name: 'Run' }).element().parentElement!;
     const panel = menu().element().closest('[popover]')!;
     // The menu follows the group's width through a resize observer, so it can lag a frame behind
     // a change of the group's size, e.g. when a font loads.
@@ -48,7 +54,7 @@ describe('RunButton', () => {
   });
 
   it('keeps the toggle the same size while the menu is open', async () => {
-    renderRunButton();
+    await renderRunButton();
     const width = () => toggle().element().getBoundingClientRect().width;
     const closedWidth = width();
 
@@ -59,22 +65,22 @@ describe('RunButton', () => {
   });
 
   it('disables running while the editor is not ready', async () => {
-    renderRunButton({ disabled: true });
+    await renderRunButton({ disabled: true });
 
-    await expect.element(page.getByRole('button', { name: 'Run', exact: true })).toBeDisabled();
+    await expect.element(page.getByRole('button', { name: 'Run' })).toBeDisabled();
   });
 
   it('does not open the menu when the Run button gets focus', async () => {
-    renderRunButton();
+    await renderRunButton();
 
-    await page.getByRole('button', { name: 'Run', exact: true }).click();
+    await page.getByRole('button', { name: 'Run' }).click();
 
     await expect.element(menu()).not.toBeInTheDocument();
     await expect.element(toggle()).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('opens the menu from the toggle and marks the selected mode', async () => {
-    renderRunButton();
+    await renderRunButton();
 
     await toggle().click();
 
@@ -85,7 +91,7 @@ describe('RunButton', () => {
   });
 
   it('supports the keyboard: ArrowDown opens, arrows move, Escape returns focus', async () => {
-    renderRunButton();
+    await renderRunButton();
 
     await toggle().click();
     await userEvent.keyboard('{Escape}');
@@ -103,7 +109,7 @@ describe('RunButton', () => {
   });
 
   it('opens the menu with Space and closes it again with a second click', async () => {
-    renderRunButton();
+    await renderRunButton();
 
     (toggle().element() as HTMLElement).focus();
     await userEvent.keyboard(' ');
@@ -114,28 +120,24 @@ describe('RunButton', () => {
   });
 
   it('selects a mode with Enter, closes and relabels the Run button', async () => {
-    renderRunButton();
+    await renderRunButton();
 
     await toggle().click();
     await userEvent.keyboard('{ArrowDown}{Enter}');
 
     await expect.element(menu()).not.toBeInTheDocument();
     await expect.element(toggle()).toHaveFocus();
-    await expect
-      .element(page.getByRole('button', { name: 'Run all', exact: true }))
-      .toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Run all' })).toBeInTheDocument();
   });
 
   it('labels the second mode "Run selected" when text is selected', async () => {
-    renderRunButton({ hasSelection: true, runMode: 'all' });
+    await renderRunButton({ hasSelection: true, runMode: 'all' });
 
-    await expect
-      .element(page.getByRole('button', { name: 'Run selected', exact: true }))
-      .toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Run selected' })).toBeInTheDocument();
   });
 
   it('opens the menu with ArrowUp on the last mode', async () => {
-    renderRunButton();
+    await renderRunButton();
 
     (toggle().element() as HTMLElement).focus();
     await userEvent.keyboard('{ArrowUp}');
@@ -144,7 +146,7 @@ describe('RunButton', () => {
   });
 
   it('cannot change the mode while a query runs', async () => {
-    renderRunButton({ isActive: true });
+    await renderRunButton({ isActive: true });
 
     await expect.element(toggle()).toBeDisabled();
   });

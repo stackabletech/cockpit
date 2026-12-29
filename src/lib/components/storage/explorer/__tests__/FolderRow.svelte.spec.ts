@@ -39,7 +39,7 @@ describe('FolderRow', () => {
   it('should render the folder name', async () => {
     const folder = makeFolder('documents/');
     const state = createState([folder]);
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     await expect.element(page.getByText('documents')).toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe('FolderRow', () => {
   it('should show dash for size and last modified', async () => {
     const folder = makeFolder('data/');
     const state = createState([folder]);
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const dashes = page.getByText('—');
     expect(dashes.elements().length).toBe(2);
@@ -57,7 +57,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('photos/');
     const state = createState([folder]);
     const spy = vi.spyOn(state, 'navigate');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     await page.getByRole('row').click();
     expect(spy).toHaveBeenCalledWith('photos/');
@@ -67,7 +67,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('photos/');
     const state = createState([folder], { selectionMode: true });
     const spy = vi.spyOn(state, 'toggleSelect');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     await page.getByRole('row').click();
     expect(spy).toHaveBeenCalledWith('photos/', true, false);
@@ -77,7 +77,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('logs/');
     const state = createState([folder]);
     const spy = vi.spyOn(state, 'openContextMenu');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     await page.getByText('logs').click({ button: 'right' });
     expect(spy).toHaveBeenCalled();
@@ -86,7 +86,7 @@ describe('FolderRow', () => {
   it('should show checkbox when showCheckboxes is true', async () => {
     const folder = makeFolder('backup/');
     const state = createState([folder], { selectionMode: true });
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const checkbox = page.getByRole('checkbox', { name: 'Select backup' });
     await expect.element(checkbox).toBeInTheDocument();
@@ -96,7 +96,7 @@ describe('FolderRow', () => {
   it('should hide and disable the checkbox when showCheckboxes is false', async () => {
     const folder = makeFolder('backup/');
     const state = createState([folder]);
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     // Hidden with `invisible` outside selection mode, so it drops out of the accessibility tree.
     const checkbox = page.getByRole('checkbox', { name: 'Select backup', includeHidden: true });
@@ -107,7 +107,7 @@ describe('FolderRow', () => {
   it('should highlight row when selected', async () => {
     const folder = makeFolder('selected/');
     const state = createState([folder], { selectedKeys: ['selected/'], selectionMode: true });
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const row = page.getByRole('row');
     await expect.element(row).toHaveClass(/bg-primary/);
@@ -116,7 +116,7 @@ describe('FolderRow', () => {
   it('should have aria-label on actions button', async () => {
     const folder = makeFolder('my-folder/');
     const state = createState([folder]);
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const btn = page.getByRole('button', { name: 'Actions for my-folder' });
     await expect.element(btn).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe('FolderRow', () => {
   it('should show the actions button without hover or focus', async () => {
     const folder = makeFolder('my-folder/');
     const state = createState([folder]);
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const btn = page.getByRole('button', { name: 'Actions for my-folder' });
     await expect.element(btn).toBeInTheDocument();
@@ -136,7 +136,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('photos/');
     const state = createState([folder]);
     const spy = vi.spyOn(state, 'toggleSelect');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     await page.getByRole('row').click({ modifiers: ['ControlOrMeta'] });
     expect(spy).toHaveBeenCalledWith('photos/', true, false);
@@ -146,7 +146,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('photos/');
     const state = createState([folder], { selectionMode: true });
     const spy = vi.spyOn(state, 'navigate');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const row = page.getByRole('row').element();
     row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
@@ -157,7 +157,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('photos/');
     const state = createState([folder]);
     const spy = vi.spyOn(state, 'navigate');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const row = page.getByRole('row').element();
     row.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
@@ -171,7 +171,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('ctx-folder/');
     const state = createState([folder]);
     state.contextMenu = { key: 'ctx-folder/', x: 0, y: 0 };
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     const row = page.getByRole('row');
     await expect.element(row).toHaveClass(/bg-base-300/);
@@ -181,7 +181,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('my-folder/');
     const state = createState([folder]);
     const spy = vi.spyOn(state, 'openActionsMenu');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     await page.getByRole('button', { name: 'Actions for my-folder' }).click();
     expect(spy).toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe('FolderRow', () => {
     const folder = makeFolder('check-folder/');
     const state = createState([folder], { selectionMode: true });
     const spy = vi.spyOn(state, 'toggleSelect');
-    render(FolderRowWrapper, { state, folder });
+    await render(FolderRowWrapper, { state, folder });
 
     await page.getByRole('checkbox', { name: 'Select check-folder' }).click();
     expect(spy).toHaveBeenCalledWith('check-folder/', true);
@@ -201,21 +201,21 @@ describe('FolderRow', () => {
     it('should handle folder names with special characters', async () => {
       const folder = makeFolder('path/my folder (2)/');
       const state = createState([folder]);
-      render(FolderRowWrapper, { state, folder });
+      await render(FolderRowWrapper, { state, folder });
       await expect.element(page.getByText('my folder (2)')).toBeInTheDocument();
     });
 
     it('should handle deeply nested folders', async () => {
       const folder = makeFolder('a/b/c/d/e/deep-folder/');
       const state = createState([folder]);
-      render(FolderRowWrapper, { state, folder });
+      await render(FolderRowWrapper, { state, folder });
       await expect.element(page.getByText('deep-folder')).toBeInTheDocument();
     });
 
     it('should handle unicode folder names', async () => {
       const folder = makeFolder('données/résumés/');
       const state = createState([folder]);
-      render(FolderRowWrapper, { state, folder });
+      await render(FolderRowWrapper, { state, folder });
       await expect.element(page.getByText('résumés')).toBeInTheDocument();
     });
   });

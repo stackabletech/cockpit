@@ -5,7 +5,7 @@ import CreateModal from './CreateModal.svelte';
 
 async function renderModal(props: Partial<Parameters<typeof render<typeof CreateModal>>[1]> = {}) {
   const onConfirm = vi.fn();
-  render(CreateModal, { open: true, type: 'file', onConfirm, onCancel: vi.fn(), ...props });
+  await render(CreateModal, { open: true, type: 'file', onConfirm, onCancel: vi.fn(), ...props });
   const message = document.querySelector<HTMLElement>('.modal-box [aria-live="polite"]')!;
   const input = page.getByLabelText('Name');
   // The modal selects the default name a frame after opening; a fill() that
@@ -23,7 +23,7 @@ describe('CreateModal', () => {
 
     await input.fill('x?y.txt');
 
-    await expect.element(message).toHaveTextContent(/without the characters/);
+    await expect.element(message).toMatchTextContent(/without the characters/);
     await expect.element(input).toHaveAttribute('aria-invalid', 'true');
     expect(message.id).not.toBe('');
     await expect.element(input).toHaveAttribute('aria-describedby', message.id);
@@ -37,10 +37,10 @@ describe('CreateModal', () => {
     const { input, message } = await renderModal({ type: 'folder' });
 
     await input.fill('a/../b');
-    await expect.element(message).toHaveTextContent(/"\.\." as a path part/);
+    await expect.element(message).toMatchTextContent(/"\.\." as a path part/);
 
     await input.fill('   ');
-    await expect.element(message).toHaveTextContent('Enter a name.');
+    await expect.element(message).toMatchTextContent('Enter a name.');
   });
 
   it('explains an empty path segment and does not submit it', async () => {
@@ -48,7 +48,7 @@ describe('CreateModal', () => {
 
     for (const name of ['/a', 'a//b', 'a/']) {
       await input.fill(name);
-      await expect.element(message).toHaveTextContent(/extra "\/"/);
+      await expect.element(message).toMatchTextContent(/extra "\/"/);
       await expect.element(input).toHaveAttribute('aria-invalid', 'true');
     }
     await expect.element(page.getByRole('button', { name: 'Create' })).toBeDisabled();
@@ -64,7 +64,7 @@ describe('CreateModal', () => {
 
     await input.fill('b'.repeat(30));
 
-    await expect.element(message).toHaveTextContent(/too long/);
+    await expect.element(message).toMatchTextContent(/too long/);
   });
 
   it('accepts a valid name inside a folder with characters S3 allows', async () => {

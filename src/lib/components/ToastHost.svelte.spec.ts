@@ -9,48 +9,48 @@ beforeEach(() => {
 });
 
 describe('ToastHost', () => {
-  it('renders nothing when there are no toasts', () => {
-    render(ToastHost);
+  it('renders nothing when there are no toasts', async () => {
+    await render(ToastHost);
     expect(page.getByRole('alert').query()).toBeNull();
   });
 
-  it('renders a toast added before render', () => {
+  it('renders a toast added before render', async () => {
     addToast('info', 'Pre-existing toast');
-    render(ToastHost);
+    await render(ToastHost);
     expect(page.getByText('Pre-existing toast').query()).not.toBeNull();
   });
 
-  it('labels the dismiss button', () => {
+  it('labels the dismiss button', async () => {
     addToast('info', 'Hello');
-    render(ToastHost);
+    await render(ToastHost);
     const dismissBtn = page.getByRole('button', { name: 'Dismiss' });
     expect(dismissBtn.query()).not.toBeNull();
   });
 
-  it('renders multiple pre-existing toasts', () => {
+  it('renders multiple pre-existing toasts', async () => {
     addToast('info', 'First');
     addToast('success', 'Second');
-    render(ToastHost);
+    await render(ToastHost);
     const alerts = document.querySelectorAll('[role="alert"]');
     expect(alerts.length).toBe(2);
   });
 
-  it('renders action buttons when toast has actions', () => {
+  it('renders action buttons when toast has actions', async () => {
     addToast('warning', 'With action', 5000, [{ label: 'Undo', onClick: () => {} }]);
-    render(ToastHost);
+    await render(ToastHost);
     const undoBtn = page.getByText('Undo');
     expect(undoBtn.query()).not.toBeNull();
   });
 
-  it('has aria-live="polite" for screen reader announcements', () => {
-    render(ToastHost);
+  it('has aria-live="polite" for screen reader announcements', async () => {
+    await render(ToastHost);
     const container = document.querySelector('[aria-live="polite"]');
     expect(container).not.toBeNull();
   });
 
   it('stays in the top layer and clickable while a modal is open', async () => {
     addToast('info', 'Over the modal');
-    render(ToastHost);
+    await render(ToastHost);
     const host = document.querySelector<HTMLElement>('[aria-live="polite"]')!;
     expect(host.matches(':popover-open')).toBe(true);
 

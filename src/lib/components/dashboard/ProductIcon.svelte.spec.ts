@@ -6,7 +6,7 @@ import { getProduct } from '$lib/dashboard/products';
 
 describe('ProductIcon', () => {
   it('renders the logo when the product has one', async () => {
-    const { container } = render(ProductIcon, { product: getProduct('trino'), alt: 'Trino' });
+    const { container } = await render(ProductIcon, { product: getProduct('trino'), alt: 'Trino' });
 
     await expect.element(page.getByRole('img', { name: 'Trino' })).toBeInTheDocument();
     expect(container.querySelector('picture')).not.toBeNull();
@@ -14,7 +14,7 @@ describe('ProductIcon', () => {
 
   it('renders the initials badge with the product colours when there is no logo', async () => {
     const product = getProduct('custom');
-    const { container } = render(ProductIcon, { product });
+    const { container } = await render(ProductIcon, { product });
 
     const badge = container.querySelector('span')!;
     expect(badge.textContent?.trim()).toBe('CL');
@@ -24,12 +24,12 @@ describe('ProductIcon', () => {
 
   it('switches to the initials badge when the logo fails to load', async () => {
     const product = getProduct('druid');
-    const { container } = render(ProductIcon, { product, alt: 'Druid' });
+    const { container } = await render(ProductIcon, { product, alt: 'Druid' });
 
     container.querySelector('img')!.dispatchEvent(new Event('error'));
 
     const badge = page.getByRole('img', { name: 'Druid' });
-    await expect.element(badge).toHaveTextContent('DR');
+    await expect.element(badge).toMatchTextContent('DR');
     // Druid's light brand colour needs dark initials for AA contrast.
     await expect.element(badge).toHaveStyle({ color: 'rgb(0, 0, 0)' });
     expect(container.querySelector('picture')).toBeNull();

@@ -25,34 +25,34 @@ function makeEntry(overrides: Partial<FileEntry> = {}): FileEntry {
 describe('UploadEntryStatus', () => {
   describe('status labels', () => {
     it('should show "done" for done status', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'done' }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'done' }) });
       await expect.element(page.getByText('done')).toBeInTheDocument();
     });
 
     it('should show "failed" for error status', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'error' }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'error' }) });
       await expect.element(page.getByText('failed')).toBeInTheDocument();
     });
 
     it('should show "skipped" for skipped status', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'skipped' }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'skipped' }) });
       await expect.element(page.getByText('skipped')).toBeInTheDocument();
     });
 
     it('should show "queued" for pending status', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'pending' }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'pending' }) });
       await expect.element(page.getByText('queued')).toBeInTheDocument();
     });
 
     it('should show progress percentage when uploading', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 50 }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 50 }) });
       await expect.element(page.getByText('50%')).toBeInTheDocument();
     });
   });
 
   describe('progress bar', () => {
     it('should show progress bar when uploading', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 75 }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 75 }) });
 
       const progressBar = page.getByRole('progressbar');
       await expect.element(progressBar).toBeInTheDocument();
@@ -62,21 +62,21 @@ describe('UploadEntryStatus', () => {
     });
 
     it('should handle 0% progress', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 0 }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 0 }) });
 
       await expect.element(page.getByText('0%')).toBeInTheDocument();
       await expect.element(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     });
 
     it('should handle 100% progress', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 100 }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'uploading', progress: 100 }) });
 
       await expect.element(page.getByText('100%')).toBeInTheDocument();
       await expect.element(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     });
 
     it('should not show progress bar for non-uploading statuses', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'done' }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'done' }) });
 
       await expect.element(page.getByRole('progressbar')).not.toBeInTheDocument();
     });
@@ -85,13 +85,13 @@ describe('UploadEntryStatus', () => {
   describe('error display', () => {
     it('should show error message when status is error', async () => {
       const errorMessage = faker.lorem.sentence();
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'error', errorMessage }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'error', errorMessage }) });
 
       await expect.element(page.getByText(errorMessage)).toBeInTheDocument();
     });
 
     it('should not show error paragraph when status is error but errorMessage is absent', async () => {
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'error' }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'error' }) });
 
       await expect.element(page.getByText('failed')).toBeInTheDocument();
       // Only the "failed" label should exist, no error paragraph
@@ -101,7 +101,7 @@ describe('UploadEntryStatus', () => {
 
     it('should handle long error messages', async () => {
       const errorMessage = faker.lorem.paragraphs(3);
-      render(UploadEntryStatus, { entry: makeEntry({ status: 'error', errorMessage }) });
+      await render(UploadEntryStatus, { entry: makeEntry({ status: 'error', errorMessage }) });
 
       await expect.element(page.getByText(errorMessage)).toBeInTheDocument();
     });
@@ -110,7 +110,7 @@ describe('UploadEntryStatus', () => {
   describe('file name display', () => {
     it('should show filename from targetKey', async () => {
       const entry = makeEntry({ targetKey: 'deep/nested/path/report.csv' });
-      render(UploadEntryStatus, { entry });
+      await render(UploadEntryStatus, { entry });
 
       await expect.element(page.getByText('report.csv')).toBeInTheDocument();
     });
@@ -121,7 +121,7 @@ describe('UploadEntryStatus', () => {
         customName: 'renamed-file.txt',
         targetKey: 'folder/original.txt'
       });
-      render(UploadEntryStatus, { entry });
+      await render(UploadEntryStatus, { entry });
 
       await expect.element(page.getByText('renamed-file.txt')).toBeInTheDocument();
     });
@@ -132,7 +132,7 @@ describe('UploadEntryStatus', () => {
         customName: '   ',
         targetKey: 'folder/fallback.txt'
       });
-      render(UploadEntryStatus, { entry });
+      await render(UploadEntryStatus, { entry });
 
       await expect.element(page.getByText('fallback.txt')).toBeInTheDocument();
     });
@@ -140,7 +140,7 @@ describe('UploadEntryStatus', () => {
     it('should handle special characters in names', async () => {
       const specialName = 'file (1) [copy] & data.txt';
       const entry = makeEntry({ targetKey: `folder/${specialName}` });
-      render(UploadEntryStatus, { entry });
+      await render(UploadEntryStatus, { entry });
 
       await expect.element(page.getByText(specialName)).toBeInTheDocument();
     });

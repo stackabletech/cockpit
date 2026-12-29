@@ -44,7 +44,7 @@ describe('StorageModals', () => {
   describe('no active modal', () => {
     it('should not render any modal when activeModal is null', async () => {
       vi.mocked(getStorageState).mockReturnValue(createMockStorageState(null));
-      render(StorageModals);
+      await render(StorageModals);
 
       const dialog = page.getByRole('dialog');
       await expect.element(dialog).not.toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('StorageModals', () => {
           payload: { keys: ['file.txt'] }
         })
       );
-      render(StorageModals);
+      await render(StorageModals);
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
       await expect.element(page.getByRole('heading', { name: /delete/i })).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('StorageModals', () => {
         payload: { keys: ['file.txt'] }
       });
       vi.mocked(getStorageState).mockReturnValue(mockState);
-      render(StorageModals);
+      await render(StorageModals);
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
@@ -88,7 +88,7 @@ describe('StorageModals', () => {
           payload: { key: 'path/to/file.txt' }
         })
       );
-      render(StorageModals);
+      await render(StorageModals);
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
       await expect.element(page.getByText('file.txt')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('StorageModals', () => {
         payload: { key: 'path/to/file.txt' }
       });
       vi.mocked(getStorageState).mockReturnValue(mockState);
-      render(StorageModals);
+      await render(StorageModals);
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
@@ -117,7 +117,7 @@ describe('StorageModals', () => {
           payload: { bucket: 'my-bucket', prefix: 'data/' }
         })
       );
-      render(StorageModals);
+      await render(StorageModals);
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
     });
@@ -128,7 +128,7 @@ describe('StorageModals', () => {
         payload: { bucket: 'my-bucket', prefix: 'data/' }
       });
       vi.mocked(getStorageState).mockReturnValue(mockState);
-      render(StorageModals);
+      await render(StorageModals);
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');

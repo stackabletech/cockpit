@@ -5,14 +5,19 @@ import DateTimePicker from './DateTimePicker.svelte';
 
 describe('DateTimePicker', () => {
   it('passes aria-describedby to the text input', async () => {
-    render(DateTimePicker, { id: 'date', value: 'nope', invalid: true, describedby: 'date-error' });
+    await render(DateTimePicker, {
+      id: 'date',
+      value: 'nope',
+      invalid: true,
+      describedby: 'date-error'
+    });
     const input = page.getByRole('textbox');
     await expect.element(input).toHaveAttribute('aria-describedby', 'date-error');
     await expect.element(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('keeps a day in the tab order after changing month', async () => {
-    render(DateTimePicker, { value: '2027-03-31' });
+    await render(DateTimePicker, { value: '2027-03-31' });
     await page.getByRole('button', { name: 'Open date picker' }).click();
     const picker = page.getByRole('dialog', { name: 'Date picker' });
     await expect.element(picker).toBeVisible();
@@ -31,7 +36,7 @@ describe('DateTimePicker', () => {
   });
 
   it('returns focus to the trigger on Escape', async () => {
-    render(DateTimePicker, { value: '2027-03-15' });
+    await render(DateTimePicker, { value: '2027-03-15' });
     const trigger = page.getByRole('button', { name: 'Open date picker' });
     await trigger.click();
     const picker = page.getByRole('dialog', { name: 'Date picker' });
@@ -43,7 +48,7 @@ describe('DateTimePicker', () => {
   });
 
   it('writes the picked day and returns focus to the trigger', async () => {
-    render(DateTimePicker, { value: '2027-03-15' });
+    await render(DateTimePicker, { value: '2027-03-15' });
     const trigger = page.getByRole('button', { name: 'Open date picker' });
     await trigger.click();
     const picker = page.getByRole('dialog', { name: 'Date picker' });
@@ -60,7 +65,7 @@ describe('DateTimePicker', () => {
     empty.style.height = '100px';
     document.body.append(empty);
     try {
-      render(DateTimePicker, { value: '2027-03-15' });
+      await render(DateTimePicker, { value: '2027-03-15' });
       const trigger = page.getByRole('button', { name: 'Open date picker' });
       await trigger.click();
       const picker = page.getByRole('dialog', { name: 'Date picker' });
@@ -79,7 +84,7 @@ describe('DateTimePicker', () => {
     outside.setAttribute('aria-label', 'Outside');
     document.body.append(outside);
     try {
-      render(DateTimePicker, { value: '2027-03-15' });
+      await render(DateTimePicker, { value: '2027-03-15' });
       await page.getByRole('button', { name: 'Open date picker' }).click();
       const picker = page.getByRole('dialog', { name: 'Date picker' });
       await expect.element(picker).toBeVisible();

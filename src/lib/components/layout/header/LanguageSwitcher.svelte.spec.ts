@@ -5,7 +5,7 @@ import LanguageSwitcher from './LanguageSwitcher.svelte';
 
 describe('LanguageSwitcher', () => {
   it('opens with the focus on the current language, which is checked', async () => {
-    render(LanguageSwitcher);
+    await render(LanguageSwitcher);
 
     await page.getByRole('button', { name: 'Language' }).click();
 

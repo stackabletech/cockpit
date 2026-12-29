@@ -13,21 +13,21 @@ describe('ErrorPanel', () => {
     [500, 'Something went wrong'],
     [502, 'Something went wrong']
   ])('shows a readable title for %i', async (status, title) => {
-    render(ErrorPanel, { status });
+    await render(ErrorPanel, { status });
 
     const heading = page.getByRole('heading');
-    await expect.element(heading).toHaveTextContent(`Error ${status}`);
-    await expect.element(heading).toHaveTextContent(title);
+    await expect.element(heading).toMatchTextContent(`Error ${status}`);
+    await expect.element(heading).toMatchTextContent(title);
   });
 
   it('shows the request ID of an unexpected error', async () => {
-    render(ErrorPanel, { status: 500, requestId: 'req-123' });
+    await render(ErrorPanel, { status: 500, requestId: 'req-123' });
 
     await expect.element(page.getByText('req-123')).toBeInTheDocument();
   });
 
   it('offers a retry for server errors but not for missing pages', async () => {
-    const { rerender } = render(ErrorPanel, { status: 500 });
+    const { rerender } = await render(ErrorPanel, { status: 500 });
     await expect.element(page.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
     await rerender({ status: 404 });

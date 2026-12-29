@@ -11,14 +11,14 @@ const ITEMS = [
   { id: 'c', label: 'Gamma' }
 ];
 
-function renderTabBar(props: Record<string, unknown> = {}) {
+async function renderTabBar(props: Record<string, unknown> = {}) {
   const handlers = {
     onSelect: vi.fn(),
     onClose: vi.fn(),
     onAdd: vi.fn(),
     onRename: vi.fn()
   };
-  render(TabBar, {
+  await render(TabBar, {
     items: ITEMS,
     activeId: 'a',
     ariaLabel: 'Test tabs',
@@ -35,7 +35,7 @@ function renderTabBar(props: Record<string, unknown> = {}) {
 
 describe('TabBar', () => {
   it('renders a labelled tablist that only contains tabs', async () => {
-    renderTabBar();
+    await renderTabBar();
 
     const tablist = page.getByRole('tablist', { name: 'Test tabs' });
     await expect.element(tablist).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('TabBar', () => {
   });
 
   it('marks only the active tab as selected and tabbable', async () => {
-    renderTabBar({ activeId: 'b' });
+    await renderTabBar({ activeId: 'b' });
 
     await expect.element(page.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '0');
     await expect.element(page.getByRole('tab', { selected: true })).toHaveAccessibleName('Beta');
@@ -54,7 +54,7 @@ describe('TabBar', () => {
   });
 
   it('selects tabs with the arrow, Home and End keys', async () => {
-    const { onSelect } = renderTabBar();
+    const { onSelect } = await renderTabBar();
 
     await page.getByRole('tab', { name: 'Alpha' }).click();
     await userEvent.keyboard('{ArrowLeft}');
@@ -66,7 +66,7 @@ describe('TabBar', () => {
   });
 
   it('moves focus with each of several fast arrow key presses', async () => {
-    const { onSelect } = renderTabBar();
+    const { onSelect } = await renderTabBar();
 
     await page.getByRole('tab', { name: 'Alpha' }).click();
     await userEvent.keyboard('{ArrowRight}{ArrowRight}');
@@ -76,7 +76,7 @@ describe('TabBar', () => {
   });
 
   it('closes the focused tab with Delete and announces the shortcut', async () => {
-    const { onClose } = renderTabBar();
+    const { onClose } = await renderTabBar();
     const tab = page.getByRole('tab', { name: 'Alpha' });
 
     await expect.element(tab).toHaveAttribute('aria-keyshortcuts', 'Delete F2');
@@ -87,7 +87,7 @@ describe('TabBar', () => {
   });
 
   it('does not offer closing when only one tab exists', async () => {
-    const { onClose } = renderTabBar({ items: [ITEMS[0]] });
+    const { onClose } = await renderTabBar({ items: [ITEMS[0]] });
     const tab = page.getByRole('tab', { name: 'Alpha' });
 
     await expect.element(tab).toHaveAttribute('aria-keyshortcuts', 'F2');
@@ -101,7 +101,7 @@ describe('TabBar', () => {
   });
 
   it('respects closable: false', async () => {
-    const { onClose } = renderTabBar({
+    const { onClose } = await renderTabBar({
       items: [{ ...ITEMS[0], closable: false }, ITEMS[1]]
     });
 
@@ -112,7 +112,7 @@ describe('TabBar', () => {
   });
 
   it('closes a tab on middle-click', async () => {
-    const { onClose } = renderTabBar();
+    const { onClose } = await renderTabBar();
 
     await page.getByRole('tab', { name: 'Beta' }).click({ button: 'middle' });
 
@@ -120,7 +120,7 @@ describe('TabBar', () => {
   });
 
   it('hides the close button from assistive technology', async () => {
-    const { onClose } = renderTabBar();
+    const { onClose } = await renderTabBar();
     const close = page.getByRole('button', { name: 'Close Beta', includeHidden: true });
 
     await expect.element(close).toHaveAttribute('aria-hidden', 'true');
@@ -131,7 +131,7 @@ describe('TabBar', () => {
   });
 
   it('leaves focus alone when a tab is closed with the mouse', async () => {
-    const { onClose } = renderTabBar();
+    const { onClose } = await renderTabBar();
 
     await page.getByRole('tab', { name: 'Alpha' }).click();
     await page.getByRole('button', { name: 'Close Beta', includeHidden: true }).click();
@@ -149,7 +149,7 @@ describe('TabBar', () => {
       drop: vi.fn()
     };
     const onReorder = vi.fn();
-    renderTabBar({ externalDrag, onReorder, dropTargetId: 'b' });
+    await renderTabBar({ externalDrag, onReorder, dropTargetId: 'b' });
     const tab = page.getByRole('tab', { name: 'Beta' }).element();
 
     const dataTransfer = new DataTransfer();
@@ -168,7 +168,7 @@ describe('TabBar', () => {
 
   it('reorders tabs by dragging one onto another', async () => {
     const onReorder = vi.fn();
-    renderTabBar({ onReorder });
+    await renderTabBar({ onReorder });
     const source = page.getByRole('tab', { name: 'Alpha' }).element();
     const target = page.getByRole('tab', { name: 'Gamma' }).element();
 
@@ -182,7 +182,7 @@ describe('TabBar', () => {
   });
 
   it('gives tabs the id that tabElementId returns', async () => {
-    renderTabBar();
+    await renderTabBar();
 
     await expect
       .element(page.getByRole('tab', { name: 'Beta' }))
@@ -190,7 +190,7 @@ describe('TabBar', () => {
   });
 
   it('renames with F2 and Enter, then returns focus to the tab', async () => {
-    const { onRename } = renderTabBar();
+    const { onRename } = await renderTabBar();
 
     await page.getByRole('tab', { name: 'Alpha' }).click();
     await userEvent.keyboard('{F2}');
@@ -204,7 +204,7 @@ describe('TabBar', () => {
   });
 
   it('keeps rename keys away from the tab shortcuts', async () => {
-    const { onClose, onSelect } = renderTabBar();
+    const { onClose, onSelect } = await renderTabBar();
 
     await page.getByRole('tab', { name: 'Alpha' }).dblClick();
     onSelect.mockClear();
@@ -216,7 +216,7 @@ describe('TabBar', () => {
   });
 
   it('cancels renaming with Escape', async () => {
-    const { onRename } = renderTabBar();
+    const { onRename } = await renderTabBar();
 
     await page.getByRole('tab', { name: 'Alpha' }).dblClick();
     await page.getByRole('textbox', { name: 'Rename tab' }).fill('Discarded');
@@ -227,7 +227,7 @@ describe('TabBar', () => {
   });
 
   it('offers no renaming without onRename', async () => {
-    renderTabBar({ onRename: undefined });
+    await renderTabBar({ onRename: undefined });
     const tab = page.getByRole('tab', { name: 'Alpha' });
 
     await expect.element(tab).toHaveAttribute('aria-keyshortcuts', 'Delete');
@@ -237,13 +237,13 @@ describe('TabBar', () => {
   });
 
   it('hides the add button at maxItems', async () => {
-    renderTabBar({ maxItems: 3 });
+    await renderTabBar({ maxItems: 3 });
 
     await expect.element(page.getByRole('button', { name: 'Add tab' })).not.toBeInTheDocument();
   });
 
   it('calls onAdd from the add button outside the tablist', async () => {
-    const { onAdd } = renderTabBar();
+    const { onAdd } = await renderTabBar();
 
     await page.getByRole('button', { name: 'Add tab' }).click();
 

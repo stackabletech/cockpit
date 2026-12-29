@@ -67,7 +67,7 @@ describe('AddBucketModal', () => {
 
   describe('rendering', () => {
     it('should render the dialog when open', async () => {
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
       await expect
@@ -79,33 +79,33 @@ describe('AddBucketModal', () => {
     });
 
     it('should not render the dialog when closed', async () => {
-      render(AddBucketModal, { open: false });
+      await render(AddBucketModal, { open: false });
 
       await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     });
 
     it('should render the bucket name input', async () => {
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await expect.element(page.getByLabelText('Bucket name')).toBeInTheDocument();
       await expect.element(page.getByPlaceholder('my-bucket')).toBeInTheDocument();
     });
 
     it('should render Cancel and Connect buttons', async () => {
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await expect.element(page.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
       await expect.element(page.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
     });
 
     it('should have Connect button disabled when input is empty', async () => {
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await expect.element(page.getByRole('button', { name: 'Connect' })).toBeDisabled();
     });
 
     it('should enable Connect button when input has a value', async () => {
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'my-bucket');
 
@@ -118,7 +118,7 @@ describe('AddBucketModal', () => {
       mockCheckBucket.mockResolvedValue({ ok: true, status: 200 });
       mockUpdateConnections.mockResolvedValue(undefined);
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'my-bucket');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
@@ -131,7 +131,7 @@ describe('AddBucketModal', () => {
       mockCheckBucket.mockResolvedValue({ ok: true, status: 200 });
       mockUpdateConnections.mockResolvedValue(undefined);
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'my bucket');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
@@ -144,59 +144,59 @@ describe('AddBucketModal', () => {
     it('should show access denied error on 403', async () => {
       mockCheckBucket.mockResolvedValue({ ok: false, status: 403 });
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'locked-bucket');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
 
       await expect
         .element(page.getByRole('alert'))
-        .toHaveTextContent('Access denied — you do not have permission to read this bucket.');
+        .toMatchTextContent('Access denied — you do not have permission to read this bucket.');
     });
 
     it('should show not found error on 404', async () => {
       mockCheckBucket.mockResolvedValue({ ok: false, status: 404 });
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'missing-bucket');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
 
       await expect
         .element(page.getByRole('alert'))
-        .toHaveTextContent('Bucket not found — check the name and try again.');
+        .toMatchTextContent('Bucket not found — check the name and try again.');
     });
 
     it('should show generic error on 502', async () => {
       mockCheckBucket.mockResolvedValue({ ok: false, status: 502 });
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'bad-bucket');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
 
       await expect
         .element(page.getByRole('alert'))
-        .toHaveTextContent('Could not connect to this bucket — check the name and try again.');
+        .toMatchTextContent('Could not connect to this bucket — check the name and try again.');
     });
 
     it('should show generic error on network failure', async () => {
       mockCheckBucket.mockRejectedValue(new Error('Network error'));
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'unreachable-bucket');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
 
       await expect
         .element(page.getByRole('alert'))
-        .toHaveTextContent('Could not connect to this bucket — check the name and try again.');
+        .toMatchTextContent('Could not connect to this bucket — check the name and try again.');
     });
 
     it('should not navigate or add bucket on error', async () => {
       mockCheckBucket.mockResolvedValue({ ok: false, status: 403 });
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'locked-bucket');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
@@ -212,7 +212,7 @@ describe('AddBucketModal', () => {
         .mockResolvedValueOnce({ ok: true, status: 200 });
       mockUpdateConnections.mockResolvedValue(undefined);
 
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'missing');
       await userEvent.click(page.getByRole('button', { name: 'Connect' }));
@@ -228,7 +228,7 @@ describe('AddBucketModal', () => {
 
   describe('cancel', () => {
     it('should close the dialog when Cancel is clicked', async () => {
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
 
@@ -238,13 +238,13 @@ describe('AddBucketModal', () => {
     });
 
     it('should reset the input when Cancel is clicked', async () => {
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
 
       await userEvent.type(page.getByLabelText('Bucket name'), 'some-value');
       await userEvent.click(page.getByRole('button', { name: 'Cancel' }));
 
       // Re-open
-      render(AddBucketModal, { open: true });
+      await render(AddBucketModal, { open: true });
       await expect.element(page.getByLabelText('Bucket name')).toHaveValue('');
     });
   });

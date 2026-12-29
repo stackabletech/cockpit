@@ -6,7 +6,7 @@ import RenameModal from './RenameModal.svelte';
 async function renderModal(currentName = 'report.csv') {
   const onConfirm = vi.fn();
   const onCancel = vi.fn();
-  render(RenameModal, { open: true, currentName, onConfirm, onCancel });
+  await render(RenameModal, { open: true, currentName, onConfirm, onCancel });
   const message = document.querySelector<HTMLElement>('.modal-box [aria-live="polite"]')!;
   const input = page.getByLabelText('New name');
   // The modal selects the base name a frame after opening; a fill() that
@@ -24,7 +24,7 @@ describe('RenameModal', () => {
 
     await input.fill('a/b.csv');
 
-    await expect.element(message).toHaveTextContent(/single name without "\/"/);
+    await expect.element(message).toMatchTextContent(/single name without "\/"/);
     await expect.element(input).toHaveAttribute('aria-invalid', 'true');
     await expect.element(input).toHaveAttribute('aria-describedby', message.id);
     await expect.element(page.getByRole('button', { name: 'Rename' })).toBeDisabled();
@@ -38,13 +38,13 @@ describe('RenameModal', () => {
     const { input, message } = await renderModal();
 
     await input.fill('x?y');
-    await expect.element(message).toHaveTextContent(/without the characters/);
+    await expect.element(message).toMatchTextContent(/without the characters/);
 
     await input.fill('..');
-    await expect.element(message).toHaveTextContent(/not "\." or "\.\."/);
+    await expect.element(message).toMatchTextContent(/not "\." or "\.\."/);
 
     await input.fill(' ');
-    await expect.element(message).toHaveTextContent('Enter a name.');
+    await expect.element(message).toMatchTextContent('Enter a name.');
   });
 
   it('does not flag an unchanged existing name that new names may not use', async () => {

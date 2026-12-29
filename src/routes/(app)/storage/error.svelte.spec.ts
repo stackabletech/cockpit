@@ -37,7 +37,7 @@ describe('/(app)/storage/+error.svelte', () => {
       params: { connection: 'conn-1', bucket: 'my-bucket', prefix: 'a/b' },
       status: 404
     });
-    render(ErrorPage);
+    await render(ErrorPage);
 
     await expect
       .element(page.getByText('The bucket “my-bucket” does not exist.'))
@@ -52,14 +52,12 @@ describe('/(app)/storage/+error.svelte', () => {
       status: 404,
       error: { reason: 'not-connected', connection: 'other.example' }
     });
-    render(ErrorPage);
+    await render(ErrorPage);
 
     await expect
-      .element(
-        page.getByText('You are not connected to the storage “other.example”.', { exact: false })
-      )
+      .element(page.getByText(/You are not connected to the storage “other\.example”\./))
       .toBeInTheDocument();
-    expect(page.getByText('does not exist', { exact: false }).elements()).toHaveLength(0);
+    expect(page.getByText(/does not exist/).elements()).toHaveLength(0);
   });
 
   it('falls back to the bucket in the URL when route params are missing', async () => {
@@ -68,7 +66,7 @@ describe('/(app)/storage/+error.svelte', () => {
       params: {},
       status: 403
     });
-    render(ErrorPage);
+    await render(ErrorPage);
 
     await expect
       .element(page.getByText('You do not have permission to access the bucket “my bucket”.'))
@@ -81,7 +79,7 @@ describe('/(app)/storage/+error.svelte', () => {
 
   it('shows the server message and no bucket link when no bucket is known', async () => {
     setPage({ pathname: '/storage', status: 404, message: 'Not found' });
-    render(ErrorPage);
+    await render(ErrorPage);
 
     await expect.element(page.getByText('Not found')).toBeInTheDocument();
     await expect
@@ -91,7 +89,7 @@ describe('/(app)/storage/+error.svelte', () => {
 
   it('offers storage-specific ways out instead of the dashboard link', async () => {
     setPage({ pathname: '/storage', status: 502 });
-    render(ErrorPage);
+    await render(ErrorPage);
 
     await expect.element(page.getByRole('heading', { name: /Storage error/ })).toBeInTheDocument();
     await expect
@@ -105,7 +103,7 @@ describe('/(app)/storage/+error.svelte', () => {
 
   it('does not throw on malformed percent-encoding in the URL', async () => {
     setPage({ pathname: '/storage/browse/conn-1/bad%E0bucket', params: {}, status: 404 });
-    render(ErrorPage);
+    await render(ErrorPage);
 
     await expect
       .element(page.getByText('The bucket “bad%E0bucket” does not exist.'))

@@ -48,14 +48,14 @@ function createState(options?: {
 describe('StorageSearch', () => {
   it('opens with the explorer bucket selected', async () => {
     const explorer = createState();
-    render(StorageSearchWrapper, { state: explorer.state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state: explorer.state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
-    await expect.element(page.getByRole('button', { name: 'alpha', exact: true })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'alpha' })).toBeVisible();
   });
 
   it('loads recent searches when the search modal opens', async () => {
     const { state, api } = createState();
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await expect.poll(() => api.listRecentSearches.mock.calls.length).toBe(1);
   });
@@ -81,7 +81,7 @@ describe('StorageSearch', () => {
         }
       ]
     });
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
     const query = page.getByLabelText('Search query');
     await query.fill('draft');
@@ -97,18 +97,18 @@ describe('StorageSearch', () => {
     await expect.element(query).toHaveValue('draft');
     await userEvent.keyboard('{ArrowDown}');
     await expect.element(query).toHaveValue('draft');
-    await expect.element(page.getByRole('button', { name: 'alpha', exact: true })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'alpha' })).toBeVisible();
     await expect
-      .element(page.getByRole('button', { name: 'Regular expression search', exact: true }))
+      .element(page.getByRole('button', { name: 'Regular expression search' }))
       .toHaveAttribute('aria-pressed', 'false');
   });
 
   it('searches every bucket from the landing page', async () => {
     const { state, api } = createState();
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByLabelText('Search query').fill('report');
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('button', { name: 'Search' }).click();
     await expect.poll(() => api.search.mock.calls.length).toBe(2);
     expect(api.search).toHaveBeenCalledWith(
       expect.objectContaining({ bucket: 'alpha', query: 'report' })
@@ -127,31 +127,31 @@ describe('StorageSearch', () => {
         results: [{ key: 'report.csv', size: 1, lastModified: new Date(), isDirectory: false }]
       });
     });
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByLabelText('Search query').fill('report');
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('button', { name: 'Search' }).click();
 
     await expect
       .element(page.getByRole('alert'))
-      .toHaveTextContent('Access to one or more selected buckets was denied.');
-    await expect.element(page.getByRole('alert')).not.toHaveTextContent('beta');
-    await expect.element(page.getByRole('button', { name: 'report.csv' })).toBeVisible();
-    await expect.element(page.getByText('Partial', { exact: true })).toBeVisible();
+      .toMatchTextContent('Access to one or more selected buckets was denied.');
+    await expect.element(page.getByRole('alert')).not.toMatchTextContent('beta');
+    await expect.element(page.getByRole('button', { name: /report\.csv/ })).toBeVisible();
+    await expect.element(page.getByText('Partial')).toBeVisible();
   });
 
   it('adds a parallel session', async () => {
     const { state } = createState();
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('button', { name: 'Parallel search' }).click();
     await expect.element(page.getByRole('navigation', { name: 'Search sessions' })).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Search 2', exact: true })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Search 2' })).toBeVisible();
   });
 
   it('rejects a max folder depth of 0 instead of treating it as unlimited', async () => {
     const { state, api } = createState();
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByText('Advanced options').click();
     await page.getByLabelText('Max folder depth').fill('0');
@@ -163,7 +163,7 @@ describe('StorageSearch', () => {
 
   it('rejects non-numeric max folder depth input instead of treating it as unlimited', async () => {
     const { state } = createState();
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByText('Advanced options').click();
     // Wait for the collapse to finish opening; typing earlier leaves focus on the summary.
@@ -175,16 +175,16 @@ describe('StorageSearch', () => {
 
   it('uses the regex button and sends date and size filters', async () => {
     const { state, api } = createState();
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
-    const regex = page.getByRole('button', { name: 'Regular expression search', exact: true });
+    const regex = page.getByRole('button', { name: 'Regular expression search' });
     await regex.click();
     await expect.element(regex).toHaveAttribute('aria-pressed', 'true');
     await page.getByText('Advanced options').click();
     await page.getByLabelText('Size filter value').fill('10');
     await page.getByLabelText('Date filter value').fill('15.03.2027');
     await page.getByLabelText('Search query').fill('report-[0-9]+');
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('button', { name: 'Search' }).click();
     await expect.poll(() => api.search.mock.calls.length).toBe(1);
     expect(api.search).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -199,7 +199,7 @@ describe('StorageSearch', () => {
 
   it('shows an invalid filter value as text tied to the input', async () => {
     const { state } = createState();
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByText('Advanced options').click();
     const size = page.getByLabelText('Size filter value');
@@ -215,7 +215,7 @@ describe('StorageSearch', () => {
 
   it('ties an invalid date filter value to its error text', async () => {
     const { state } = createState();
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByText('Advanced options').click();
     const date = page.getByLabelText('Date filter value');
@@ -228,9 +228,9 @@ describe('StorageSearch', () => {
 
   it('makes the bucket dropdown divider non-interactive', async () => {
     const { state } = createState();
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
-    await page.getByRole('button', { name: 'all buckets', exact: true }).click();
+    await page.getByRole('button', { name: 'all buckets' }).click();
     const divider = page.getByRole('presentation');
     await expect.element(divider).toHaveClass('pointer-events-none');
   });
@@ -247,19 +247,19 @@ describe('StorageSearch', () => {
     state.connectionId = 'conn-123';
     state.connectionHostname = 's3.example.com';
     const preview = vi.spyOn(state, 'openModal');
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByLabelText('Search query').fill('report');
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect.element(page.getByText('2 results ·')).toBeVisible();
-    await page.getByRole('button', { name: 'reports reports/', exact: true }).click();
+    await page.getByRole('button', { name: 'Search' }).click();
+    await expect.element(page.getByText(/^2 results · /)).toBeVisible();
+    await page.getByRole('button', { name: 'reports reports/' }).click();
     expect(goto).toHaveBeenCalledWith('/storage/browse/s3.example.com/alpha/reports');
 
-    render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
+    await render(StorageSearchWrapper, { state, currentBucket: 'alpha' });
     await page.getByRole('button', { name: 'Open search' }).last().click();
     await page.getByLabelText('Search query').last().fill('data');
-    await page.getByRole('button', { name: 'Search', exact: true }).last().click();
-    await page.getByRole('button', { name: 'data.csv' }).click();
+    await page.getByRole('button', { name: 'Search' }).last().click();
+    await page.getByRole('button', { name: /data\.csv/ }).click();
     expect(preview).toHaveBeenCalledWith('preview', { key: 'reports/data.csv', bucket: 'alpha' });
     expect(goto).toHaveBeenLastCalledWith('/storage/browse/s3.example.com/alpha/reports');
     expect(api.search).toHaveBeenCalled();
@@ -267,10 +267,10 @@ describe('StorageSearch', () => {
 
   it('records submitted searches to the history as one grouped entry per search', async () => {
     const { state, api } = createState();
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByLabelText('Search query').fill('report');
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('button', { name: 'Search' }).click();
     await expect.poll(() => api.recordRecentSearch.mock.calls.length).toBe(1);
     expect(api.recordRecentSearch).toHaveBeenCalledWith(
       expect.objectContaining({ buckets: ['alpha', 'beta'], query: 'report' })
@@ -279,7 +279,7 @@ describe('StorageSearch', () => {
 
   it('shows an empty state for recent searches', async () => {
     const { state } = createState();
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('tab', { name: 'Recent' }).click();
     await expect
@@ -300,12 +300,12 @@ describe('StorageSearch', () => {
         }
       ]
     });
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('tab', { name: 'Recent' }).click();
     await page.getByRole('button', { name: /report/ }).click();
     await expect.element(page.getByLabelText('Search query')).toHaveValue('report');
-    await expect.element(page.getByRole('button', { name: 'alpha', exact: true })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'alpha' })).toBeVisible();
   });
 
   it('renders grouped multi-bucket history entries without a keyed-each crash', async () => {
@@ -329,7 +329,7 @@ describe('StorageSearch', () => {
         }
       ]
     });
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('tab', { name: 'Recent' }).click();
     const entries = page.getByRole('button', { name: /md/ }).elements();
@@ -349,14 +349,14 @@ describe('StorageSearch', () => {
         }
       ]
     });
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('tab', { name: 'Recent' }).click();
     await page.getByRole('button', { name: 'Choose buckets' }).click();
     await page.getByLabelText('Include beta in this search').click();
     await page.getByRole('button', { name: 'Search selected buckets' }).click();
     await expect.element(page.getByLabelText('Search query')).toHaveValue('report');
-    await expect.element(page.getByRole('button', { name: 'beta', exact: true })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'beta' })).toBeVisible();
   });
 
   it('opens the bucket collapsible instead of searching when a grouped entry row is clicked', async () => {
@@ -372,7 +372,7 @@ describe('StorageSearch', () => {
         }
       ]
     });
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('tab', { name: 'Recent' }).click();
     await page.getByRole('button', { name: /report/ }).click();
@@ -393,16 +393,16 @@ describe('StorageSearch', () => {
         }
       ]
     });
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('tab', { name: 'Recent' }).click();
 
     await page.getByRole('button', { name: 'Choose buckets' }).hover();
-    await expect.element(page.getByRole('tooltip').last()).toHaveTextContent('Choose buckets');
+    await expect.element(page.getByRole('tooltip').last()).toMatchTextContent('Choose buckets');
 
     await page.getByRole('button', { name: 'Choose buckets' }).click();
     await page.getByLabelText('Include alpha in this search').hover();
-    await expect.element(page.getByRole('tooltip').last()).toHaveTextContent('alpha');
+    await expect.element(page.getByRole('tooltip').last()).toMatchTextContent('alpha');
   });
 
   it('clears recent searches', async () => {
@@ -418,11 +418,11 @@ describe('StorageSearch', () => {
         }
       ]
     });
-    render(StorageSearchWrapper, { state });
+    await render(StorageSearchWrapper, { state });
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('tab', { name: 'Recent' }).click();
     await page.getByRole('button', { name: 'Clear recent searches' }).click();
-    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await page.getByRole('button', { name: 'Clear' }).click();
     expect(api.clearRecentSearches).toHaveBeenCalled();
     await expect
       .element(page.getByText('Your recent searches will appear here.'))

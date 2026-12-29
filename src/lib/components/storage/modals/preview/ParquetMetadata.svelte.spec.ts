@@ -43,7 +43,7 @@ describe('ParquetMetadata', () => {
   };
 
   it('should render file overview', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id', 'name', 'score'],
       columnTypes: defaultColumnTypes,
       totalRows: 1000,
@@ -58,7 +58,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should render schema table with column types, compression, sizes and stats', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id', 'name', 'score'],
       columnTypes: defaultColumnTypes,
       totalRows: 1000,
@@ -92,7 +92,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should put all size details of a column on one focusable element', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id', 'name', 'score'],
       columnTypes: defaultColumnTypes,
       totalRows: 1000,
@@ -110,7 +110,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should render compression and indexes section', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id'],
       columnTypes: [defaultColumnTypes[0]],
       totalRows: 100,
@@ -126,7 +126,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should show uniform label when compression is uniform', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id'],
       columnTypes: [
         {
@@ -139,11 +139,11 @@ describe('ParquetMetadata', () => {
       metadata: { ...defaultMetadata, compressionCodecs: ['SNAPPY'], compressionUniform: true }
     });
 
-    await expect.element(page.getByText('uniform')).toBeInTheDocument();
+    await expect.element(page.getByText('(uniform)')).toBeInTheDocument();
   });
 
   it('should render row groups section when rowGroups > 0', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id'],
       columnTypes: [defaultColumnTypes[0]],
       totalRows: 100,
@@ -155,7 +155,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should render created by when present', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id'],
       columnTypes: [defaultColumnTypes[0]],
       totalRows: 100,
@@ -167,7 +167,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should show Arrow schema section when present', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id'],
       columnTypes: [defaultColumnTypes[0]],
       totalRows: 100,
@@ -186,7 +186,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should handle empty column types', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: [],
       columnTypes: [],
       totalRows: 0,
@@ -199,7 +199,7 @@ describe('ParquetMetadata', () => {
   });
 
   it('should show None for empty compression codecs', async () => {
-    render(ParquetMetadata, {
+    await render(ParquetMetadata, {
       headers: ['id'],
       columnTypes: [
         {

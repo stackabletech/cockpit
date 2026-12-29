@@ -8,7 +8,7 @@ const panel = () => page.getByRole('dialog', { name: 'Panel' });
 
 describe('Dropdown', () => {
   it('stays closed and leaves its content out until the trigger is clicked', async () => {
-    render(DropdownWrapper);
+    await render(DropdownWrapper);
     await expect.element(trigger()).toHaveAttribute('aria-expanded', 'false');
     await expect.element(trigger()).toHaveAttribute('aria-haspopup', 'dialog');
     await expect.element(panel()).not.toBeInTheDocument();
@@ -17,7 +17,7 @@ describe('Dropdown', () => {
 
   it('opens as a popover below the trigger and reports the rendered panel', async () => {
     const onopen = vi.fn((panel: HTMLElement) => panel.querySelector('input')?.focus());
-    render(DropdownWrapper, { onopen });
+    await render(DropdownWrapper, { onopen });
 
     await trigger().click();
 
@@ -37,7 +37,7 @@ describe('Dropdown', () => {
     // Showing a popover again while the browser shows it throws in Firefox.
     const toggle = vi.spyOn(HTMLElement.prototype, 'togglePopover');
     try {
-      render(DropdownWrapper);
+      await render(DropdownWrapper);
       await trigger().click();
       await expect.element(panel()).toBeVisible();
       await expect.element(trigger()).toHaveAttribute('aria-expanded', 'true');
@@ -49,7 +49,7 @@ describe('Dropdown', () => {
   });
 
   it('closes on Escape and gives the focus back to the trigger', async () => {
-    render(DropdownWrapper, { onopen: (p) => p.querySelector('input')?.focus() });
+    await render(DropdownWrapper, { onopen: (p) => p.querySelector('input')?.focus() });
     await trigger().click();
     await expect.element(page.getByLabelText('Field')).toHaveFocus();
 
@@ -64,7 +64,7 @@ describe('Dropdown', () => {
   it.runIf(CSS.supports('overlay', 'auto'))(
     'keeps its content while the panel fades out after closing',
     async () => {
-      render(DropdownWrapper);
+      await render(DropdownWrapper);
       await trigger().click();
       await expect.element(panel()).toBeVisible();
       const popover = panel().element() as HTMLElement;
@@ -81,7 +81,7 @@ describe('Dropdown', () => {
   );
 
   it('closes on an outside click without taking the focus', async () => {
-    render(DropdownWrapper);
+    await render(DropdownWrapper);
     await trigger().click();
     await expect.element(panel()).toBeVisible();
 
@@ -92,7 +92,7 @@ describe('Dropdown', () => {
   });
 
   it('closes when the caller sets open to false', async () => {
-    render(DropdownWrapper);
+    await render(DropdownWrapper);
     await trigger().click();
 
     await page.getByRole('button', { name: 'Done' }).click();

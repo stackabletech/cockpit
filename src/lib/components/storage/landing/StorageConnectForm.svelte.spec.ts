@@ -102,12 +102,12 @@ function makeConnection(overrides: Partial<ConnectionMetadata> = {}): Connection
   };
 }
 
-function renderForm(
+async function renderForm(
   formOverrides: Record<string, unknown> = {},
   connections: ConnectionMetadata[] = [],
   connectError: string | null = null
 ) {
-  return render(StorageConnectForm, {
+  return await render(StorageConnectForm, {
     connectionForm: createMockForm(formOverrides),
     connections,
     connectError
@@ -120,20 +120,20 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render the form title and subtitle', async () => {
-    renderForm();
+    await renderForm();
 
     await expect.element(page.getByText('Connect to Storage')).toBeInTheDocument();
     await expect.element(page.getByText('Enter your connection details')).toBeInTheDocument();
   });
 
   it('should show "No saved connections" when the store is empty', async () => {
-    renderForm();
+    await renderForm();
 
     await expect.element(page.getByText('No saved connections yet')).toBeInTheDocument();
   });
 
   it('should show saved connections from the connection store', async () => {
-    renderForm({}, [
+    await renderForm({}, [
       makeConnection({ id: 'conn-1', name: 'My MinIO', endpoint: 'https://minio.example.com' })
     ]);
 
@@ -141,7 +141,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should offer forgetting a saved connection via its options menu', async () => {
-    renderForm({}, [
+    await renderForm({}, [
       makeConnection({ id: 'conn-1', name: 'Test S3', endpoint: 'https://s3.test.io' })
     ]);
 
@@ -152,7 +152,7 @@ describe('StorageConnectForm', () => {
   it('should show delete buttons for saved connections on mobile', async () => {
     await page.viewport(414, 896);
     try {
-      renderForm({}, [
+      await renderForm({}, [
         makeConnection({ id: 'conn-1', name: 'Test S3', endpoint: 'https://s3.test.io' })
       ]);
 
@@ -165,7 +165,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render multiple saved connections', async () => {
-    renderForm({}, [
+    await renderForm({}, [
       makeConnection({ id: 'conn-1', name: 'First', endpoint: 'https://first.example.com' }),
       makeConnection({ id: 'conn-2', name: 'Second', endpoint: 'https://second.example.com' })
     ]);
@@ -177,13 +177,15 @@ describe('StorageConnectForm', () => {
   });
 
   it('should show connection name for null endpoint', async () => {
-    renderForm({}, [makeConnection({ id: 'conn-1', name: 'AWS Connection', endpoint: null })]);
+    await renderForm({}, [
+      makeConnection({ id: 'conn-1', name: 'AWS Connection', endpoint: null })
+    ]);
 
     await expect.element(page.getByText('AWS Connection').first()).toBeInTheDocument();
   });
 
   it('should render the connection form fields', async () => {
-    renderForm();
+    await renderForm();
 
     await expect.element(page.getByLabelText('Backend type')).toBeInTheDocument();
     await expect.element(page.getByLabelText('Host')).toBeInTheDocument();
@@ -196,7 +198,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render the form with POST method to ?/connect', async () => {
-    renderForm();
+    await renderForm();
 
     const connectBtn = page.getByRole('button', { name: 'Connect' });
     await expect.element(connectBtn).toBeInTheDocument();
@@ -206,7 +208,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render host as text input', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -217,7 +219,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render port as number input', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -228,7 +230,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render TLS as a checkbox toggle', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -239,7 +241,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should show verify certificate toggle when TLS is enabled', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({ data: { tls: { verification: 'Full' } } }),
       connections: [],
       connectError: null
@@ -249,7 +251,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should hide verify certificate toggle when TLS is disabled', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({ data: { tls: undefined } }),
       connections: [],
       connectError: null
@@ -259,7 +261,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render secret key as password input', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -270,7 +272,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render connect button', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -280,7 +282,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should show no saved connections message when none exist', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -290,7 +292,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render connections in a list role', async () => {
-    renderForm({}, [
+    await renderForm({}, [
       makeConnection({ id: 'conn-1', name: 'Listed', endpoint: 'https://listed.example.com' })
     ]);
 
@@ -301,7 +303,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render port hint text', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -311,7 +313,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should render form with POST method', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm(),
       connections: [],
       connectError: null
@@ -322,7 +324,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should display host error when form has host errors', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({
         errors: { host: ['Host is required'] }
       }),
@@ -337,7 +339,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should display region error when form has region errors', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({
         errors: { region: { name: ['Region name is required'] } }
       }),
@@ -351,7 +353,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should display access key error', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({
         errors: {
           credentials: { accessKey: ['Access key is required when secret key is provided'] }
@@ -369,7 +371,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should display secret key error', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({
         errors: {
           credentials: { secretKey: ['Secret key is required when access key is provided'] }
@@ -387,7 +389,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should display server message when present', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({
         message: { type: 'error', message: 'Connection refused: unable to reach endpoint' }
       }),
@@ -401,7 +403,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should show saved connections heading when connections exist', async () => {
-    renderForm({}, [
+    await renderForm({}, [
       makeConnection({ id: 'conn-1', name: 'Heading', endpoint: 'https://heading.example.com' })
     ]);
 
@@ -409,7 +411,7 @@ describe('StorageConnectForm', () => {
   });
 
   it('should display multiple field errors simultaneously', async () => {
-    render(StorageConnectForm, {
+    await render(StorageConnectForm, {
       connectionForm: createMockForm({
         errors: {
           host: ['Host is required'],
@@ -433,8 +435,8 @@ describe('StorageConnectForm', () => {
   });
 
   it('should show the error returned by the use action', async () => {
-    renderForm({}, [], 'Connection not found.');
+    await renderForm({}, [], 'Connection not found.');
 
-    await expect.element(page.getByRole('alert')).toHaveTextContent('Connection not found.');
+    await expect.element(page.getByRole('alert')).toMatchTextContent('Connection not found.');
   });
 });

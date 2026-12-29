@@ -21,8 +21,8 @@ function makeEntry(overrides: Partial<DownloadHistoryEntry> = {}): DownloadHisto
   };
 }
 
-function renderHistory(entries: DownloadHistoryEntry[], onDownload = vi.fn(async () => {})) {
-  const { container, unmount } = render(DownloadHistory, { entries, onDownload });
+async function renderHistory(entries: DownloadHistoryEntry[], onDownload = vi.fn(async () => {})) {
+  const { container, unmount } = await render(DownloadHistory, { entries, onDownload });
   const section = container.querySelector('section') as HTMLElement;
   // Constrain to the operations dropdown panel width.
   section.style.width = '384px';
@@ -31,34 +31,34 @@ function renderHistory(entries: DownloadHistoryEntry[], onDownload = vi.fn(async
 
 describe('DownloadHistory', () => {
   it('shows the empty state when there are no entries', async () => {
-    renderHistory([]);
+    await renderHistory([]);
     await expect.element(page.getByText('No downloads in the last 30 days.')).toBeInTheDocument();
   });
 
   it('renders entry metadata with file count and archive format', async () => {
-    renderHistory([makeEntry()]);
+    await renderHistory([makeEntry()]);
     await expect.element(page.getByText('test-bucket')).toBeInTheDocument();
-    await expect.element(page.getByText('2 files')).toBeInTheDocument();
-    await expect.element(page.getByText('ZIP')).toBeInTheDocument();
+    await expect.element(page.getByText(/ · 2 files · /)).toBeInTheDocument();
+    await expect.element(page.getByText(/ · ZIP$/)).toBeInTheDocument();
   });
 
   it('expands details and reports the number of selected files', async () => {
-    renderHistory([makeEntry()]);
+    await renderHistory([makeEntry()]);
     await page.getByRole('button', { name: /test-bucket/ }).click();
 
     const checkboxes = page.getByRole('checkbox');
     await expect.element(checkboxes).toHaveLength(2);
 
     await page.getByLabelText(/reports\/one\.txt/).click();
-    await expect.element(page.getByText('1 selected')).toBeInTheDocument();
+    await expect.element(page.getByText(/^1 selected · /)).toBeInTheDocument();
 
     await page.getByLabelText(/reports\/one\.txt/).click();
-    await expect.element(page.getByText('0 selected')).toBeInTheDocument();
+    await expect.element(page.getByText(/^0 selected · /)).toBeInTheDocument();
   });
 
   it('downloads the selected keys via the callback', async () => {
     const onDownload = vi.fn(async () => {});
-    renderHistory([makeEntry()], onDownload);
+    await renderHistory([makeEntry()], onDownload);
     await page.getByRole('button', { name: /test-bucket/ }).click();
     await page.getByLabelText(/reports\/two\.txt/).click();
 
@@ -71,7 +71,7 @@ describe('DownloadHistory', () => {
   });
 
   it('only lists files in expanded details', async () => {
-    renderHistory([
+    await renderHistory([
       makeEntry({
         entries: [
           { key: 'reports/', size: 0, isDirectory: true },
@@ -83,12 +83,12 @@ describe('DownloadHistory', () => {
 
     await expect.element(page.getByRole('checkbox')).toHaveLength(1);
     await expect.element(page.getByLabelText(/reports\/one\.txt/)).toBeInTheDocument();
-    await expect.element(page.getByText('reports/', { exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByText('reports/')).not.toBeInTheDocument();
   });
 
   it('does not overflow horizontally with a long unbreakable object key', async () => {
     const longKey = `very-long-object-name-${'x'.repeat(120)}.bin`;
-    const { section } = renderHistory([
+    const { section } = await renderHistory([
       makeEntry({ entries: [{ key: longKey, size: 123_456, isDirectory: false }] })
     ]);
     await page.getByRole('button', { name: /test-bucket/ }).click();
@@ -98,7 +98,7 @@ describe('DownloadHistory', () => {
   });
 
   it('does not overflow horizontally with a very long bucket name', async () => {
-    const { section } = renderHistory([
+    const { section } = await renderHistory([
       makeEntry({ bucket: `extremely-long-bucket-name-${'y'.repeat(120)}` })
     ]);
     expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
