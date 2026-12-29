@@ -26,7 +26,7 @@ function createDropEvent(files: File[]): DragEvent {
 describe('UploadDropzone', () => {
   describe('rendering', () => {
     it('should have a drop zone with role button', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       await expect
         .element(
@@ -36,7 +36,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should have Select files button', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       await expect
         .element(
@@ -46,7 +46,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should have Select folder button', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       await expect
         .element(
@@ -56,7 +56,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should have hidden file inputs', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const fileInput = page.getByLabelText('Select files');
       const dirInput = page.getByLabelText('Select folder');
@@ -67,7 +67,7 @@ describe('UploadDropzone', () => {
 
   describe('keyboard accessibility', () => {
     it('should have tabindex on drop zone', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -76,7 +76,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should trigger file input on Enter key', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -92,7 +92,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should trigger file input on Space key', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -108,7 +108,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should not trigger file input on other keys', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -127,7 +127,7 @@ describe('UploadDropzone', () => {
   describe('file selection', () => {
     it('should call onFilesSelected when files are chosen via file input', async () => {
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const fileName = faker.system.fileName();
       const file = new File(['data'], fileName);
@@ -146,7 +146,7 @@ describe('UploadDropzone', () => {
 
     it('should not call onFilesSelected for empty file list', async () => {
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const fileInput = page.getByLabelText('Select files');
       const inputEl = fileInput.element() as HTMLInputElement;
@@ -157,7 +157,7 @@ describe('UploadDropzone', () => {
 
     it('should handle multiple files', async () => {
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const files = Array.from({ length: 5 }, () => new File(['x'], faker.system.fileName()));
       const fileInput = page.getByLabelText('Select files');
@@ -173,7 +173,7 @@ describe('UploadDropzone', () => {
 
     it('should reset input value after file selection', async () => {
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const file = new File(['data'], 'test.txt');
       const fileInput = page.getByLabelText('Select files');
@@ -188,7 +188,7 @@ describe('UploadDropzone', () => {
 
     it('should call onFilesSelected when files are chosen via directory input', async () => {
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const file = new File(['data'], 'file.txt');
       const dirInput = page.getByLabelText('Select folder');
@@ -204,7 +204,7 @@ describe('UploadDropzone', () => {
 
   describe('drag and drop', () => {
     it('should add visual feedback on dragover', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -218,7 +218,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should remove visual feedback on dragleave', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -245,7 +245,7 @@ describe('UploadDropzone', () => {
       collectMock.mockResolvedValueOnce([{ file, relativePath: fileName }]);
 
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -266,7 +266,7 @@ describe('UploadDropzone', () => {
       collectMock.mockRejectedValueOnce(new Error('unsupported'));
 
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -289,7 +289,7 @@ describe('UploadDropzone', () => {
       collectMock.mockResolvedValueOnce([]);
 
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -306,7 +306,7 @@ describe('UploadDropzone', () => {
 
     it('should handle drop with no dataTransfer', async () => {
       const onFilesSelected = vi.fn();
-      render(UploadDropzone, { onFilesSelected });
+      await render(UploadDropzone, { onFilesSelected });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -325,7 +325,7 @@ describe('UploadDropzone', () => {
       const collectMock = await getCollectDroppedFilesMock();
       collectMock.mockResolvedValueOnce([]);
 
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dropzone = page.getByRole('button', {
         name: 'Drop files or a folder here, or click to browse'
@@ -347,7 +347,7 @@ describe('UploadDropzone', () => {
 
   describe('click interactions', () => {
     it('should open file picker on dropzone click', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const fileInput = page.getByLabelText('Select files').element() as HTMLInputElement;
       const clickSpy = vi.spyOn(fileInput, 'click');
@@ -362,7 +362,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should open file picker on Select files button click', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const fileInput = page.getByLabelText('Select files').element() as HTMLInputElement;
       const clickSpy = vi.spyOn(fileInput, 'click');
@@ -376,7 +376,7 @@ describe('UploadDropzone', () => {
     });
 
     it('should open directory picker on Select folder button click', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dirInput = page.getByLabelText('Select folder').element() as HTMLInputElement;
       const clickSpy = vi.spyOn(dirInput, 'click');
@@ -392,7 +392,7 @@ describe('UploadDropzone', () => {
 
   describe('directory input', () => {
     it('should set webkitdirectory attribute on directory input', async () => {
-      render(UploadDropzone, { onFilesSelected: vi.fn() });
+      await render(UploadDropzone, { onFilesSelected: vi.fn() });
 
       const dirInput = page.getByLabelText('Select folder');
       await expect.element(dirInput).toHaveAttribute('webkitdirectory');

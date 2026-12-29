@@ -19,7 +19,7 @@ const extraButton = createRawSnippet(() => ({
 
 describe('ConfirmDialog', () => {
   it('names the dialog after its title and shows the message', async () => {
-    render(ConfirmDialog, props);
+    await render(ConfirmDialog, props);
 
     await expect.element(page.getByRole('dialog', { name: 'Delete it?' })).toBeVisible();
     await expect.element(page.getByText('This cannot be undone.')).toBeVisible();
@@ -27,7 +27,7 @@ describe('ConfirmDialog', () => {
 
   it('calls onconfirm from the confirm button', async () => {
     const onconfirm = vi.fn();
-    render(ConfirmDialog, { ...props, onconfirm });
+    await render(ConfirmDialog, { ...props, onconfirm });
 
     await page.getByRole('button', { name: 'Delete' }).click();
 
@@ -35,7 +35,7 @@ describe('ConfirmDialog', () => {
   });
 
   it('closes on Cancel when no oncancel is given', async () => {
-    render(ConfirmDialog, props);
+    await render(ConfirmDialog, props);
 
     await page.getByRole('button', { name: 'Cancel' }).click();
 
@@ -44,7 +44,7 @@ describe('ConfirmDialog', () => {
 
   it('leaves closing to oncancel when given', async () => {
     const oncancel = vi.fn();
-    render(ConfirmDialog, { ...props, oncancel });
+    await render(ConfirmDialog, { ...props, oncancel });
 
     await page.getByRole('button', { name: 'Cancel' }).click();
 
@@ -56,7 +56,7 @@ describe('ConfirmDialog', () => {
     ['danger', 'btn-error'],
     ['primary', 'btn-primary']
   ] as const)('styles the %s confirm button with %s', async (variant, cls) => {
-    render(ConfirmDialog, { ...props, variant });
+    await render(ConfirmDialog, { ...props, variant });
 
     await expect.element(page.getByRole('button', { name: 'Delete' })).toHaveClass(cls);
   });
@@ -64,7 +64,7 @@ describe('ConfirmDialog', () => {
   it('wraps long labels at 320px instead of overflowing', async () => {
     await page.viewport(320, 640);
     try {
-      render(ConfirmDialog, {
+      await render(ConfirmDialog, {
         ...props,
         cancelLabel: 'Abbrechen',
         confirmLabel: 'Speichern und schließen',
@@ -87,7 +87,7 @@ describe('ConfirmDialog', () => {
   });
 
   it('focuses Cancel first, even after extra actions', async () => {
-    render(ConfirmDialog, { ...props, extraActions: extraButton });
+    await render(ConfirmDialog, { ...props, extraActions: extraButton });
 
     await expect.element(page.getByRole('button', { name: 'Copy all' })).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Cancel' })).toHaveFocus();

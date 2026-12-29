@@ -17,8 +17,8 @@ const entry: ConflictEntry = {
   destPrefix: 'dest/'
 };
 
-function renderDialog(onCheckRename: (entry: ConflictEntry) => Promise<boolean>) {
-  return render(ConflictResolutionDialog, {
+async function renderDialog(onCheckRename: (entry: ConflictEntry) => Promise<boolean>) {
+  return await render(ConflictResolutionDialog, {
     open: true,
     entries: [entry],
     confirmLabel: 'Paste',
@@ -36,7 +36,7 @@ async function confirmName(name: string) {
 describe('ConflictResolutionDialog', () => {
   it('enables the confirm button once the new name is reported free', async () => {
     const onCheckRename = vi.fn(async () => true);
-    renderDialog(onCheckRename);
+    await renderDialog(onCheckRename);
 
     await page.getByRole('button', { name: 'Rename', exact: true }).click();
     await confirmName('b.txt');
@@ -46,7 +46,7 @@ describe('ConflictResolutionDialog', () => {
   });
 
   it('reports a taken name and keeps the confirm button disabled', async () => {
-    renderDialog(async () => false);
+    await renderDialog(async () => false);
 
     await page.getByRole('button', { name: 'Rename', exact: true }).click();
     await confirmName('b.txt');
@@ -59,7 +59,7 @@ describe('ConflictResolutionDialog', () => {
 
   it('ignores a check result that arrives after the user changed the choice', async () => {
     let answer!: (available: boolean) => void;
-    renderDialog(() => new Promise<boolean>((resolve) => (answer = resolve)));
+    await renderDialog(() => new Promise<boolean>((resolve) => (answer = resolve)));
 
     await page.getByRole('button', { name: 'Rename', exact: true }).click();
     await confirmName('b.txt');

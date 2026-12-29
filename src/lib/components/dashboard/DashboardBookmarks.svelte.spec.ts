@@ -40,7 +40,7 @@ describe('DashboardBookmarks', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('renders the section heading and Add bookmark button', async () => {
-    render(DashboardBookmarks, { bookmarks: [] });
+    await render(DashboardBookmarks, { bookmarks: [] });
 
     await expect
       .element(page.getByRole('heading', { level: 2, name: 'Bookmarks' }))
@@ -49,7 +49,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('shows a message instead of the list, without adding, when loading failed', async () => {
-    render(DashboardBookmarks, { bookmarks: null, loadFailed: true });
+    await render(DashboardBookmarks, { bookmarks: null, loadFailed: true });
 
     await expect
       .element(page.getByRole('heading', { level: 2, name: 'Bookmarks' }))
@@ -64,7 +64,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('still shows the global bookmarks when loading the user’s failed', async () => {
-    render(DashboardBookmarks, {
+    await render(DashboardBookmarks, {
       bookmarks: null,
       globalBookmarks: [globalBookmark],
       loadFailed: true
@@ -77,13 +77,13 @@ describe('DashboardBookmarks', () => {
   });
 
   it('shows an empty state when there are no bookmarks', async () => {
-    render(DashboardBookmarks, { bookmarks: [] });
+    await render(DashboardBookmarks, { bookmarks: [] });
 
     await expect.element(page.getByText(/no bookmarks yet/i)).toBeInTheDocument();
   });
 
   it('renders a card per bookmark with the environment once, as a chip', async () => {
-    render(DashboardBookmarks, { bookmarks: [bookmark] });
+    await render(DashboardBookmarks, { bookmarks: [bookmark] });
 
     await expect
       .element(page.getByRole('link', { name: 'Shared Dashboard', exact: true }))
@@ -94,7 +94,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('opens the bookmark image and title in a new tab', async () => {
-    const { container } = render(DashboardBookmarks, { bookmarks: [bookmark] });
+    const { container } = await render(DashboardBookmarks, { bookmarks: [bookmark] });
 
     // The image link duplicates the title link and is hidden from assistive technology.
     const imageLink = container.querySelector('a[aria-hidden="true"]')!;
@@ -112,7 +112,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('names each card button after its bookmark', async () => {
-    render(DashboardBookmarks, {
+    await render(DashboardBookmarks, {
       bookmarks: [
         { ...bookmark, name: 'Dashboards', pinned: true },
         { ...bookmark, id: 'b2', productId: 'airflow', name: 'Pipelines' }
@@ -130,7 +130,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('shows global bookmarks first, read-only, and counts them', async () => {
-    render(DashboardBookmarks, { bookmarks: [bookmark], globalBookmarks: [globalBookmark] });
+    await render(DashboardBookmarks, { bookmarks: [bookmark], globalBookmarks: [globalBookmark] });
 
     const titles = page
       .getByRole('link')
@@ -150,7 +150,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('shows only the global bookmarks, without adding, when the user’s are unavailable', async () => {
-    render(DashboardBookmarks, { bookmarks: null, globalBookmarks: [globalBookmark] });
+    await render(DashboardBookmarks, { bookmarks: null, globalBookmarks: [globalBookmark] });
 
     await expect.element(page.getByRole('link', { name: 'Team Wiki' })).toBeVisible();
     await expect
@@ -160,7 +160,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('opens the add dialog', async () => {
-    render(DashboardBookmarks, { bookmarks: [] });
+    await render(DashboardBookmarks, { bookmarks: [] });
 
     await page.getByRole('button', { name: /add bookmark/i }).click();
 
@@ -168,7 +168,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('opens the edit dialog for a bookmark', async () => {
-    render(DashboardBookmarks, { bookmarks: [bookmark] });
+    await render(DashboardBookmarks, { bookmarks: [bookmark] });
 
     await page.getByRole('button', { name: 'Edit bookmark Shared Dashboard' }).click();
 
@@ -177,7 +177,7 @@ describe('DashboardBookmarks', () => {
   });
 
   it('discards cancelled edits and prefills the saved values again on reopen', async () => {
-    render(DashboardBookmarks, { bookmarks: [bookmark] });
+    await render(DashboardBookmarks, { bookmarks: [bookmark] });
     const editButton = page.getByRole('button', { name: 'Edit bookmark Shared Dashboard' });
 
     await editButton.click();
@@ -193,7 +193,7 @@ describe('DashboardBookmarks', () => {
 
   it('toggles the pin through the API', async () => {
     updateBookmark.mockResolvedValue(undefined);
-    render(DashboardBookmarks, { bookmarks: [bookmark] });
+    await render(DashboardBookmarks, { bookmarks: [bookmark] });
 
     await page.getByRole('button', { name: 'Pin bookmark Shared Dashboard' }).click();
 
@@ -203,7 +203,7 @@ describe('DashboardBookmarks', () => {
 
   it('shows an error toast when toggling the pin fails', async () => {
     updateBookmark.mockRejectedValue(new Error('500'));
-    render(DashboardBookmarks, { bookmarks: [bookmark] });
+    await render(DashboardBookmarks, { bookmarks: [bookmark] });
 
     await page.getByRole('button', { name: 'Pin bookmark Shared Dashboard' }).click();
 

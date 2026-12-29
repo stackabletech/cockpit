@@ -54,7 +54,9 @@ export default defineConfig({
               // focus (inline rename, focus-driven menus) fail at random.
               { browser: 'firefox', headless: true, fileParallelism: false }
             ],
-            viewport: { width: 1280, height: 800 }
+            viewport: { width: 1280, height: 800 },
+            // Vitest matches locators exactly by default
+            locators: { exact: false }
           },
           include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
           exclude: ['src/lib/server/**', 'src/architecture-tests/**'],

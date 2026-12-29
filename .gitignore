@@ -35,6 +35,8 @@ dist/
 .claude/CLAUDE.local.md
 .claude/worktrees/
 
+# Vitest reports and failure screenshots
+.vitest/
 # Vitest coverage reports
 coverage/
 coverage/*

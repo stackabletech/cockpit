@@ -7,15 +7,15 @@ const trigger = () => page.getByRole('button', { name: 'Trigger' });
 const menu = () => page.getByRole('menu', { name: 'Options' });
 const item = (name: string) => page.getByRole('menuitem', { name });
 
-function renderMenu() {
+async function renderMenu() {
   const onaction = vi.fn();
-  render(DropdownMenuWrapper, { onaction });
+  await render(DropdownMenuWrapper, { onaction });
   return { onaction };
 }
 
 describe('DropdownMenu', () => {
   it('opens from the keyboard with the focus on the first item', async () => {
-    renderMenu();
+    await renderMenu();
     await expect.element(trigger()).toHaveAttribute('aria-haspopup', 'menu');
     trigger().element().focus();
 
@@ -27,7 +27,7 @@ describe('DropdownMenu', () => {
   });
 
   it('moves the focus with the arrow keys, Home and End, skipping disabled items', async () => {
-    renderMenu();
+    await renderMenu();
     await trigger().click();
     await expect.element(item('Edit')).toHaveFocus();
 
@@ -44,7 +44,7 @@ describe('DropdownMenu', () => {
   });
 
   it('runs the chosen action, closes and returns the focus to the trigger', async () => {
-    const { onaction } = renderMenu();
+    const { onaction } = await renderMenu();
     await trigger().click();
 
     await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -55,7 +55,7 @@ describe('DropdownMenu', () => {
   });
 
   it('closes when Tab moves the focus on, and leaves the focus there', async () => {
-    renderMenu();
+    await renderMenu();
     await trigger().click();
     await expect.element(item('Edit')).toHaveFocus();
 

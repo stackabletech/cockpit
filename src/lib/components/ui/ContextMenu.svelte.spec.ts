@@ -15,10 +15,12 @@ const actions: MenuAction[] = [
   { key: 'locked', icon: IconDelete, label: 'Locked', disabled: true }
 ];
 
-function renderMenu(props: Partial<{ open: boolean; x: number; y: number; title: string }> = {}) {
+async function renderMenu(
+  props: Partial<{ open: boolean; x: number; y: number; title: string }> = {}
+) {
   const onaction = vi.fn();
   const onclose = vi.fn();
-  const { rerender } = render(ContextMenu, {
+  const { rerender } = await render(ContextMenu, {
     open: true,
     x: 100,
     y: 80,
@@ -35,12 +37,12 @@ describe('ContextMenu', () => {
   afterEach(() => document.querySelectorAll('[data-outside]').forEach((el) => el.remove()));
 
   it('stays hidden while closed', async () => {
-    renderMenu({ open: false });
+    await renderMenu({ open: false });
     await expect.element(page.getByRole('menu', { includeHidden: true })).not.toBeVisible();
   });
 
   it('opens as a popover at the given point and takes focus', async () => {
-    const { menu } = renderMenu();
+    const { menu } = await renderMenu();
     await expect.element(page.getByRole('menu')).toBeVisible();
     expect(menu().matches(':popover-open')).toBe(true);
     expect(menu().style.left).toBe('100px');
@@ -53,7 +55,7 @@ describe('ContextMenu', () => {
     target.textContent = 'Target';
     target.dataset.outside = '';
     document.body.append(target);
-    const { onclose, rerender } = renderMenu({ open: false });
+    const { onclose, rerender } = await renderMenu({ open: false });
     target.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       void rerender({ open: true });
@@ -73,7 +75,7 @@ describe('ContextMenu', () => {
     target.dataset.outside = '';
     target.style.cssText = 'position: fixed; left: 200px; top: 200px; padding: 8px;';
     document.body.append(target);
-    const { onclose, rerender, menu } = renderMenu();
+    const { onclose, rerender, menu } = await renderMenu();
     await expect.element(page.getByRole('menu')).toBeVisible();
     target.addEventListener('contextmenu', (e) => {
       e.preventDefault();
@@ -88,7 +90,7 @@ describe('ContextMenu', () => {
   });
 
   it('hides without reporting a close when the parent closes it', async () => {
-    const { onclose, rerender, menu } = renderMenu();
+    const { onclose, rerender, menu } = await renderMenu();
     await expect.element(page.getByRole('menu')).toBeVisible();
     await rerender({ open: false });
     expect(menu().matches(':popover-open')).toBe(false);
@@ -98,7 +100,7 @@ describe('ContextMenu', () => {
   it('flips to the other side of the point near the viewport edges', async () => {
     const x = window.innerWidth - 5;
     const y = window.innerHeight - 5;
-    const { menu } = renderMenu({ x, y });
+    const { menu } = await renderMenu({ x, y });
     await expect.element(page.getByRole('menu')).toBeVisible();
     const rect = menu().getBoundingClientRect();
     expect(rect.right).toBeLessThanOrEqual(x + 1);
@@ -106,7 +108,7 @@ describe('ContextMenu', () => {
   });
 
   it('renders visible actions as buttons or links', async () => {
-    renderMenu();
+    await renderMenu();
     await expect
       .element(page.getByRole('menuitem', { name: 'Edit' }))
       .toHaveAttribute('href', '/edit');
@@ -115,14 +117,14 @@ describe('ContextMenu', () => {
   });
 
   it('runs an action and closes', async () => {
-    const { onaction, onclose } = renderMenu();
+    const { onaction, onclose } = await renderMenu();
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     expect(onaction).toHaveBeenCalledExactlyOnceWith('delete');
     expect(onclose).toHaveBeenCalled();
   });
 
   it('closes on Escape', async () => {
-    const { onclose, menu } = renderMenu();
+    const { onclose, menu } = await renderMenu();
     await expect.element(page.getByRole('menu')).toBeVisible();
     await userEvent.keyboard('{Escape}');
     expect(onclose).toHaveBeenCalled();
@@ -134,21 +136,21 @@ describe('ContextMenu', () => {
     outside.textContent = 'Outside';
     outside.dataset.outside = '';
     document.body.append(outside);
-    const { onclose } = renderMenu({ x: 300, y: 300 });
+    const { onclose } = await renderMenu({ x: 300, y: 300 });
     await expect.element(page.getByRole('menu')).toBeVisible();
     await page.getByRole('button', { name: 'Outside' }).click();
     expect(onclose).toHaveBeenCalled();
   });
 
   it('closes from the title close button', async () => {
-    const { onclose, onaction } = renderMenu({ title: 'Actions' });
+    const { onclose, onaction } = await renderMenu({ title: 'Actions' });
     await page.getByRole('button', { name: 'Close' }).click();
     expect(onclose).toHaveBeenCalled();
     expect(onaction).not.toHaveBeenCalled();
   });
 
   it('starts at the first action, not at the close button', async () => {
-    renderMenu({ title: 'Actions' });
+    await renderMenu({ title: 'Actions' });
     await expect.element(page.getByRole('menuitem', { name: 'Edit' })).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
     await expect.element(page.getByRole('menuitem', { name: 'Delete' })).toHaveFocus();

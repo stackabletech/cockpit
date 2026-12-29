@@ -22,8 +22,8 @@ vi.mock('$lib/dashboard/bookmarks-api.js', () => ({
   }
 }));
 
-const renderModal = (props: Record<string, unknown> = {}) =>
-  render(AddBookmarkModal, {
+const renderModal = async (props: Record<string, unknown> = {}) =>
+  await render(AddBookmarkModal, {
     open: true,
     bookmark: null,
     ...props
@@ -50,7 +50,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('stores pinned: true when the pin checkbox is checked', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('Pinned Dashboard');
     await page.getByLabelText('URL').fill('https://superset.example.com');
@@ -63,7 +63,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('stores pinned: false by default', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('Private Dashboard');
     await page.getByLabelText('URL').fill('https://superset.example.com');
@@ -73,7 +73,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('saves when Enter is pressed in a field', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('Keyboard Dashboard');
     await page.getByLabelText('URL').fill('https://superset.example.com');
@@ -85,7 +85,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('shows the URL error instead of saving when Enter is pressed with a malformed URL', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('URL').fill('not a URL');
     await userEvent.keyboard('{Enter}');
@@ -97,7 +97,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('shows an error instead of saving a malformed URL', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('Private Dashboard');
     await page.getByLabelText('URL').fill('not a URL');
@@ -111,7 +111,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('rejects non-HTTP URLs', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('Unsafe link');
     await page.getByLabelText('URL').fill('javascript:alert(1)');
@@ -125,7 +125,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('shows an error and focuses the name field when the name is cleared', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('');
     await page.getByLabelText('URL').fill('https://trino.example.com');
@@ -137,7 +137,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('shows the product choices, the form fields and the preview', async () => {
-    renderModal();
+    await renderModal();
 
     await expect.element(page.getByRole('button', { name: 'Trino' })).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Superset' })).toBeVisible();
@@ -149,7 +149,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('shows the entered name, environment and hostname in the preview', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('My Dashboard');
     await page.getByLabelText(/Environment/).fill('staging');
@@ -161,7 +161,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('shows the URL error when leaving the field with a malformed URL', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('URL').fill('superset.corp');
     await page.getByLabelText('Name').click();
@@ -172,13 +172,13 @@ describe('AddBookmarkModal', () => {
   });
 
   it('prefills the default name of the preselected product', async () => {
-    renderModal();
+    await renderModal();
 
     await expect.element(page.getByLabelText('Name')).toHaveValue('SQL Editor');
   });
 
   it('replaces the default name when another product is selected', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByRole('button', { name: 'Superset' }).click();
 
@@ -189,7 +189,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('refills the default name on product switch after the name was cleared', async () => {
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('');
     await page.getByRole('button', { name: 'Superset' }).click();
@@ -203,7 +203,7 @@ describe('AddBookmarkModal', () => {
     afterEach(() => setLocale(initialLocale, { reload: false }));
 
     it('prefills the localised default name and labels the custom link in German', async () => {
-      renderModal();
+      await renderModal();
 
       await expect.element(page.getByLabelText('Name')).toHaveValue('SQL-Editor');
       await expect.element(page.getByRole('button', { name: 'Eigener Link' })).toBeVisible();
@@ -211,13 +211,13 @@ describe('AddBookmarkModal', () => {
   });
 
   it('names the add dialog after its heading', async () => {
-    renderModal();
+    await renderModal();
 
     await expect.element(page.getByRole('dialog', { name: 'Add bookmark' })).toBeVisible();
   });
 
   it('closes without saving when the close button is clicked', async () => {
-    renderModal({ bookmark: savedBookmark });
+    await renderModal({ bookmark: savedBookmark });
 
     await page.getByLabelText('Name').fill('Renamed but not saved');
     await page.getByRole('button', { name: 'Close' }).click();
@@ -227,7 +227,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('names the edit and delete-confirmation dialogs after their headings', async () => {
-    renderModal({ bookmark: savedBookmark });
+    await renderModal({ bookmark: savedBookmark });
 
     await expect.element(page.getByRole('dialog', { name: 'Edit bookmark' })).toBeVisible();
 
@@ -237,7 +237,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('keeps unsaved edits when the delete confirmation is cancelled', async () => {
-    renderModal({ bookmark: savedBookmark });
+    await renderModal({ bookmark: savedBookmark });
     const editDialog = page.getByRole('dialog', { name: 'Edit bookmark' });
 
     await editDialog.getByLabelText('Name').fill('Renamed but not saved');
@@ -251,7 +251,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('keeps unsaved edits when the delete confirmation is dismissed with Escape', async () => {
-    renderModal({ bookmark: savedBookmark });
+    await renderModal({ bookmark: savedBookmark });
     const editDialog = page.getByRole('dialog', { name: 'Edit bookmark' });
 
     await editDialog.getByLabelText('Name').fill('Renamed but not saved');
@@ -266,7 +266,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('removes the bookmark and closes both dialogs when deletion is confirmed', async () => {
-    renderModal({ bookmark: savedBookmark });
+    await renderModal({ bookmark: savedBookmark });
 
     await page.getByRole('button', { name: 'Delete' }).click();
     await page
@@ -279,7 +279,7 @@ describe('AddBookmarkModal', () => {
   });
 
   it('preserves the pinned state when editing a bookmark', async () => {
-    renderModal({ bookmark: savedBookmark });
+    await renderModal({ bookmark: savedBookmark });
 
     await expect.element(pinCheckbox()).toBeChecked();
     await page.getByLabelText('Name').fill('Renamed Dashboard');
@@ -293,7 +293,7 @@ describe('AddBookmarkModal', () => {
 
   it('stays open with the entered values and an error when saving fails', async () => {
     addBookmark.mockRejectedValue(new Error('500'));
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('Name').fill('Unsaved Dashboard');
     await page.getByLabelText('URL').fill('https://superset.example.com');
@@ -301,26 +301,26 @@ describe('AddBookmarkModal', () => {
 
     await expect
       .element(page.getByRole('alert'))
-      .toHaveTextContent('The bookmark could not be saved. Please try again.');
+      .toMatchTextContent('The bookmark could not be saved. Please try again.');
     await expect.element(page.getByLabelText('Name')).toHaveValue('Unsaved Dashboard');
   });
 
   it('names the limit when the server rejects another bookmark', async () => {
     const { BookmarkRequestError } = await import('$lib/dashboard/bookmarks-api.js');
     addBookmark.mockRejectedValue(new BookmarkRequestError(409));
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('URL').fill('https://superset.example.com');
     await page.getByRole('button', { name: 'Add bookmark' }).click();
 
     await expect
       .element(page.getByRole('alert'))
-      .toHaveTextContent('You can have up to 25 bookmarks. Delete one to add another.');
+      .toMatchTextContent('You can have up to 25 bookmarks. Delete one to add another.');
   });
 
   it('returns to the edit dialog with an error when deleting fails', async () => {
     removeBookmark.mockRejectedValue(new Error('500'));
-    renderModal({ bookmark: savedBookmark });
+    await renderModal({ bookmark: savedBookmark });
 
     await page.getByRole('button', { name: 'Delete' }).click();
     await page
@@ -331,12 +331,12 @@ describe('AddBookmarkModal', () => {
     await expect.element(page.getByRole('dialog', { name: 'Edit bookmark' })).toBeVisible();
     await expect
       .element(page.getByRole('alert'))
-      .toHaveTextContent('The bookmark could not be deleted. Please try again.');
+      .toMatchTextContent('The bookmark could not be deleted. Please try again.');
   });
 
   it('ignores further submits and stays open while a save is in progress', async () => {
     addBookmark.mockReturnValue(new Promise(() => {}));
-    renderModal();
+    await renderModal();
 
     await page.getByLabelText('URL').fill('https://superset.example.com');
     await userEvent.keyboard('{Enter}');
@@ -348,6 +348,6 @@ describe('AddBookmarkModal', () => {
 
     expect(addBookmark).toHaveBeenCalledTimes(1);
     await expect.element(page.getByRole('dialog', { name: 'Add bookmark' })).toBeVisible();
-    await expect.element(page.getByRole('status')).toHaveTextContent('Saving…');
+    await expect.element(page.getByRole('status')).toMatchTextContent('Saving…');
   });
 });

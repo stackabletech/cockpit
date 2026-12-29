@@ -14,14 +14,14 @@ const globalBookmark: BookmarkLink = {
   pinned: false
 };
 
-const renderPage = (
+const renderPage = async (
   bookmarks: Bookmark[] | null = [],
   {
     globalBookmarks = [],
     bookmarksFailed = false
   }: { globalBookmarks?: BookmarkLink[]; bookmarksFailed?: boolean } = {}
 ) =>
-  render(Page, {
+  await render(Page, {
     data: {
       user: null,
       storageBrowserEnabled: false,
@@ -34,14 +34,14 @@ const renderPage = (
 
 describe('/(app)/+page.svelte', () => {
   it('should render the bookmarks section', async () => {
-    renderPage();
+    await renderPage();
     await expect
       .element(page.getByRole('heading', { level: 2, name: 'Bookmarks' }))
       .toBeInTheDocument();
   });
 
   it('says so when loading the bookmarks failed', async () => {
-    renderPage(null, { bookmarksFailed: true });
+    await renderPage(null, { bookmarksFailed: true });
 
     await expect
       .element(page.getByText('Bookmarks could not be loaded. Please reload the page later.'))
@@ -52,7 +52,7 @@ describe('/(app)/+page.svelte', () => {
   });
 
   it('shows the global bookmarks when the user’s are unavailable', async () => {
-    renderPage(null, { globalBookmarks: [globalBookmark] });
+    await renderPage(null, { globalBookmarks: [globalBookmark] });
 
     await expect.element(page.getByRole('link', { name: 'Team Wiki' })).toBeVisible();
     await expect
@@ -61,7 +61,7 @@ describe('/(app)/+page.svelte', () => {
   });
 
   it('hides everything bookmark-related without a user or global bookmarks', async () => {
-    renderPage(null);
+    await renderPage(null);
 
     await expect.element(page.getByRole('heading', { name: 'Bookmarks' })).not.toBeInTheDocument();
     await expect

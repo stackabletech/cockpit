@@ -8,14 +8,14 @@ describe('ThemeToggle', () => {
     localStorage.removeItem('theme');
   });
   it('should render a toggle button', async () => {
-    render(ThemeToggle);
+    await render(ThemeToggle);
 
     const control = page.getByRole('button');
     await expect.element(control).toBeInTheDocument();
   });
 
   it('should toggle the aria-label on click', async () => {
-    render(ThemeToggle);
+    await render(ThemeToggle);
     const control = page.getByRole('button');
 
     // Starts in light mode — label offers to switch to dark
@@ -28,7 +28,7 @@ describe('ThemeToggle', () => {
   });
 
   it('should toggle the data-theme attribute on the document', async () => {
-    render(ThemeToggle);
+    await render(ThemeToggle);
     const control = page.getByRole('button');
     const themeBefore = document.documentElement.getAttribute('data-theme');
 
@@ -43,7 +43,7 @@ describe('ThemeToggle', () => {
 
   it('should initialise in dark mode when localStorage has theme=dark', async () => {
     localStorage.setItem('theme', 'dark');
-    render(ThemeToggle);
+    await render(ThemeToggle);
 
     const control = page.getByRole('button');
     await expect.element(control).toHaveAttribute('aria-label', 'Switch to light mode');
@@ -52,7 +52,7 @@ describe('ThemeToggle', () => {
 
   it('should initialise in light mode when localStorage has theme=light', async () => {
     localStorage.setItem('theme', 'light');
-    render(ThemeToggle);
+    await render(ThemeToggle);
 
     const control = page.getByRole('button');
     await expect.element(control).toHaveAttribute('aria-label', 'Switch to dark mode');

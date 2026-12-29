@@ -8,7 +8,7 @@ const user = { id: 'u1', name: 'Ada Lovelace', email: 'ada@example.com', image: 
 
 describe('UserMenu', () => {
   it('opens above the page with the focus on the sign out link', async () => {
-    render(UserMenu, { user });
+    await render(UserMenu, { user });
 
     await page.getByRole('button', { name: 'User menu' }).click();
 

@@ -9,12 +9,12 @@ const tooltipEl = () => document.querySelector<HTMLElement>('[role="tooltip"]');
 
 describe('Tooltip', () => {
   it('shows the tooltip in the top layer while the trigger is hovered', async () => {
-    render(TooltipWrapper, { text: 'Delete' });
+    await render(TooltipWrapper, { text: 'Delete' });
     await expect.element(trigger()).toBeVisible();
     await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument();
 
     await trigger().hover();
-    await expect.element(page.getByRole('tooltip')).toHaveTextContent('Delete');
+    await expect.element(page.getByRole('tooltip')).toMatchTextContent('Delete');
     expect(tooltipEl()!.matches(':popover-open')).toBe(true);
 
     await userEvent.unhover(trigger().element());
@@ -22,7 +22,7 @@ describe('Tooltip', () => {
   });
 
   it('shows the tooltip while the trigger has keyboard focus', async () => {
-    render(TooltipWrapper, { text: 'Delete' });
+    await render(TooltipWrapper, { text: 'Delete' });
     // A key press first, so that the focus counts as keyboard focus (`:focus-visible`).
     await userEvent.keyboard('{Shift}');
     (trigger().element() as HTMLElement).focus();
@@ -38,13 +38,13 @@ describe('Tooltip', () => {
     document.body.prepend(opener);
     await userEvent.click(opener);
     opener.remove();
-    render(TooltipDialogWrapper, { text: 'Delete' });
+    await render(TooltipDialogWrapper, { text: 'Delete' });
     await expect.element(trigger()).toHaveFocus();
     await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it('hides the tooltip on click, e.g. when the trigger opens a menu below it', async () => {
-    render(TooltipWrapper, { text: 'Delete' });
+    await render(TooltipWrapper, { text: 'Delete' });
     await trigger().hover();
     await expect.element(page.getByRole('tooltip')).toBeVisible();
     await trigger().click();
@@ -52,20 +52,20 @@ describe('Tooltip', () => {
   });
 
   it('shows the tooltip of a disabled trigger', async () => {
-    render(TooltipWrapper, { text: 'Delete', disabled: true });
+    await render(TooltipWrapper, { text: 'Delete', disabled: true });
     await trigger().hover();
     await expect.element(page.getByRole('tooltip')).toBeVisible();
   });
 
   it('wraps long text', async () => {
-    render(TooltipWrapper, { text: 'Compressed size of this column '.repeat(5) });
+    await render(TooltipWrapper, { text: 'Compressed size of this column '.repeat(5) });
     await trigger().hover();
     await expect.element(page.getByRole('tooltip')).toBeVisible();
     expect(tooltipEl()!.getBoundingClientRect().width).toBeLessThanOrEqual(320);
   });
 
   it('hides the tooltip on Escape', async () => {
-    render(TooltipWrapper, { text: 'Delete' });
+    await render(TooltipWrapper, { text: 'Delete' });
     await trigger().hover();
     await expect.element(page.getByRole('tooltip')).toBeVisible();
     await userEvent.keyboard('{Escape}');
@@ -73,13 +73,13 @@ describe('Tooltip', () => {
   });
 
   it('renders no tooltip without text', async () => {
-    render(TooltipWrapper, {});
+    await render(TooltipWrapper, {});
     await trigger().hover();
     expect(tooltipEl()).toBeNull();
   });
 
   it('places the tooltip on the requested side and flips it at the viewport edge', async () => {
-    render(TooltipWrapper, { text: 'Delete', orientation: 'up' });
+    await render(TooltipWrapper, { text: 'Delete', orientation: 'up' });
     const button = trigger().element() as HTMLElement;
 
     button.style.cssText = 'position:fixed;left:200px;top:300px';
@@ -101,7 +101,7 @@ describe('Tooltip', () => {
   });
 
   it('keeps an anchor name the trigger already has', async () => {
-    render(TooltipWrapper, { text: 'Delete' });
+    await render(TooltipWrapper, { text: 'Delete' });
     const button = trigger().element() as HTMLElement;
     button.style.setProperty('anchor-name', '--menu');
     await trigger().hover();
@@ -109,7 +109,7 @@ describe('Tooltip', () => {
   });
 
   it('shows the tooltip above an open modal', async () => {
-    render(TooltipDialogWrapper, { text: 'Delete' });
+    await render(TooltipDialogWrapper, { text: 'Delete' });
     await trigger().hover();
     await expect.element(page.getByRole('tooltip')).toBeVisible();
     // Shown after the dialog, so it is stacked above it in the top layer, and as part of the

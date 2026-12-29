@@ -48,7 +48,7 @@ describe('FileRow', () => {
   it('should render the file name', async () => {
     const file = makeFile({ key: 'docs/report.pdf', contentType: 'application/pdf' });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await expect.element(page.getByText('report.pdf')).toBeInTheDocument();
   });
@@ -56,7 +56,7 @@ describe('FileRow', () => {
   it('should render the file size', async () => {
     const file = makeFile({ key: 'test.txt', size: 1024, contentType: 'text/plain' });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await expect.element(page.getByText(/1.*kB/)).toBeInTheDocument();
   });
@@ -64,7 +64,7 @@ describe('FileRow', () => {
   it('should render content type badge', async () => {
     const file = makeFile({ key: 'data.json', contentType: 'application/json' });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await expect.element(page.getByText('json', { exact: true })).toBeInTheDocument();
   });
@@ -72,7 +72,7 @@ describe('FileRow', () => {
   it('should not render badge when contentType is undefined', async () => {
     const file = makeFile({ key: 'unknown-file', contentType: undefined });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await expect.element(page.getByText('unknown-file').first()).toBeInTheDocument();
   });
@@ -80,7 +80,7 @@ describe('FileRow', () => {
   it('should show checkbox when showCheckboxes is true', async () => {
     const file = makeFile({ key: 'file.txt', contentType: 'text/plain' });
     const state = createState([file], { selectionMode: true });
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const checkbox = page.getByRole('checkbox', { name: 'Select file.txt' });
     await expect.element(checkbox).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe('FileRow', () => {
   it('should hide and disable the checkbox when showCheckboxes is false', async () => {
     const file = makeFile({ key: 'file.txt', contentType: 'text/plain' });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     // Hidden with `invisible` outside selection mode, so it drops out of the accessibility tree.
     const checkbox = page.getByRole('checkbox', { name: 'Select file.txt', includeHidden: true });
@@ -101,7 +101,7 @@ describe('FileRow', () => {
   it('should highlight row when selected', async () => {
     const file = makeFile({ key: 'selected.txt', contentType: 'text/plain' });
     const state = createState([file], { selectedKeys: ['selected.txt'] });
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const row = page.getByRole('row');
     await expect.element(row).toHaveClass(/bg-primary/);
@@ -110,7 +110,7 @@ describe('FileRow', () => {
   it('should have aria-label on actions button', async () => {
     const file = makeFile({ key: 'path/my-file.txt', contentType: 'text/plain' });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const btn = page.getByRole('button', { name: 'Actions for my-file.txt' });
     await expect.element(btn).toBeInTheDocument();
@@ -119,7 +119,7 @@ describe('FileRow', () => {
   it('should show the actions button without hover or focus', async () => {
     const file = makeFile({ key: 'path/my-file.txt', contentType: 'text/plain' });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const btn = page.getByRole('button', { name: 'Actions for my-file.txt' });
     await expect.element(btn).toBeInTheDocument();
@@ -130,7 +130,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'click.txt', contentType: 'text/plain' });
     const state = createState([file]);
     const spy = vi.spyOn(state, 'toggleSelect');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await page.getByRole('row').click();
     expect(spy).toHaveBeenCalledWith('click.txt', false, false);
@@ -145,7 +145,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'dbl.txt', contentType: 'text/plain' });
     const state = createState([file]);
     const spy = vi.spyOn(state, 'executeAction');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await dblClickRow();
     expect(spy).toHaveBeenCalledWith('preview');
@@ -155,7 +155,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'archive.zip', contentType: 'application/zip' });
     const state = createState([file]);
     const spy = vi.spyOn(state.archive, 'enterArchive');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await dblClickRow();
     expect(spy).toHaveBeenCalledWith('archive.zip');
@@ -165,7 +165,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'bundle.tar.gz', contentType: 'application/gzip' });
     const state = createState([file]);
     const spy = vi.spyOn(state.archive, 'enterArchive');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await dblClickRow();
     expect(spy).toHaveBeenCalledWith('bundle.tar.gz');
@@ -177,7 +177,7 @@ describe('FileRow', () => {
     state.archive.archiveKey = 'outer.zip';
     state.archive.archivePrefix = '';
     const spy = vi.spyOn(state.archive, 'enterArchive');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await dblClickRow();
     expect(spy).toHaveBeenCalledWith('nested.zip');
@@ -189,7 +189,7 @@ describe('FileRow', () => {
     state.archive.archiveKey = 'outer.zip';
     state.archive.archivePrefix = '';
     const spy = vi.spyOn(state, 'executeAction');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await dblClickRow();
     expect(spy).toHaveBeenCalledWith('preview');
@@ -199,7 +199,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'ctx.txt', contentType: 'text/plain' });
     const state = createState([file]);
     const spy = vi.spyOn(state, 'openContextMenu');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await page.getByText('ctx.txt').click({ button: 'right' });
     expect(spy).toHaveBeenCalled();
@@ -209,7 +209,7 @@ describe('FileRow', () => {
     it('should render file with image content type', async () => {
       const file = makeFile({ key: 'holiday-photo.png', contentType: 'image/png' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('holiday-photo.png')).toBeInTheDocument();
       await expect.element(page.getByText('png', { exact: true })).toBeInTheDocument();
     });
@@ -217,21 +217,21 @@ describe('FileRow', () => {
     it('should render file with pdf content type', async () => {
       const file = makeFile({ key: 'document.pdf', contentType: 'application/pdf' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('pdf', { exact: true })).toBeInTheDocument();
     });
 
     it('should render file with code content type', async () => {
       const file = makeFile({ key: 'config.json', contentType: 'application/json' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('json', { exact: true })).toBeInTheDocument();
     });
 
     it('should render file with archive content type', async () => {
       const file = makeFile({ key: 'backup.zip', contentType: 'application/zip' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('zip', { exact: true })).toBeInTheDocument();
     });
   });
@@ -240,7 +240,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'ctx-active.txt', contentType: 'text/plain' });
     const state = createState([file]);
     state.contextMenu = { x: 100, y: 100, key: 'ctx-active.txt' };
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const row = page.getByRole('row');
     await expect.element(row).toHaveClass(/bg-base-300/);
@@ -250,7 +250,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'ctrl.txt', contentType: 'text/plain' });
     const state = createState([file]);
     const spy = vi.spyOn(state, 'toggleSelect');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     await page.getByRole('row').click({ modifiers: ['ControlOrMeta'] });
     expect(spy).toHaveBeenCalledWith('ctrl.txt', true, false);
@@ -260,7 +260,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'check.txt', contentType: 'text/plain' });
     const state = createState([file], { selectionMode: true });
     const spy = vi.spyOn(state, 'toggleSelect');
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const checkbox = page.getByRole('checkbox', { name: 'Select check.txt' });
     await checkbox.click();
@@ -271,7 +271,7 @@ describe('FileRow', () => {
     const file = makeFile({ key: 'both.txt', contentType: 'text/plain' });
     const state = createState([file], { selectedKeys: ['both.txt'] });
     state.contextMenu = { x: 0, y: 0, key: 'both.txt' };
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const row = page.getByRole('row');
     await expect.element(row).toHaveClass(/bg-base-300/);
@@ -280,7 +280,7 @@ describe('FileRow', () => {
   it('should apply default hover style when neither selected nor context menu', async () => {
     const file = makeFile({ key: 'plain.txt', contentType: 'text/plain' });
     const state = createState([file]);
-    render(FileRowWrapper, { state, file });
+    await render(FileRowWrapper, { state, file });
 
     const row = page.getByRole('row');
     await expect.element(row).not.toHaveClass(/bg-primary/);
@@ -291,14 +291,14 @@ describe('FileRow', () => {
     it('should handle zero-byte files', async () => {
       const file = makeFile({ key: 'empty.txt', size: 0, contentType: 'text/plain' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('0 B')).toBeInTheDocument();
     });
 
     it('should handle very large files', async () => {
       const file = makeFile({ key: 'huge.bin', size: 5_000_000_000_000, contentType: undefined });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText(/[0-9].*TB/)).toBeInTheDocument();
     });
 
@@ -306,28 +306,28 @@ describe('FileRow', () => {
       const name = 'file with spaces & (special).txt';
       const file = makeFile({ key: `path/${name}`, contentType: 'text/plain' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText(name)).toBeInTheDocument();
     });
 
     it('should handle deeply nested paths', async () => {
       const file = makeFile({ key: 'a/b/c/d/e/f/deep.csv', contentType: 'text/csv' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('deep.csv')).toBeInTheDocument();
     });
 
     it('should handle contentType with trailing slash gracefully', async () => {
       const file = makeFile({ key: 'weird.bin', contentType: 'application/' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('weird.bin')).toBeInTheDocument();
     });
 
     it('should handle unicode file names', async () => {
       const file = makeFile({ key: 'données/résumé.txt', contentType: 'text/plain' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('résumé.txt')).toBeInTheDocument();
     });
   });
@@ -338,7 +338,7 @@ describe('FileRow', () => {
     it('opens the menu below the button when pressed from the keyboard', async () => {
       const file = makeFile({ key: 'menu.txt', contentType: 'text/plain' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
 
       (actionsButton().element() as HTMLElement).focus();
       await userEvent.keyboard('{Enter}');
@@ -350,7 +350,7 @@ describe('FileRow', () => {
     it('opens the menu below the button when clicked, wherever the pointer is', async () => {
       const file = makeFile({ key: 'menu.txt', contentType: 'text/plain' });
       const state = createState([file]);
-      render(FileRowWrapper, { state, file });
+      await render(FileRowWrapper, { state, file });
 
       await actionsButton().click({ position: { x: 2, y: 2 } });
 

@@ -10,8 +10,8 @@ function textSnippet(text: string): Snippet {
 
 describe('Modal', () => {
   it('closes only the topmost dialog on Escape', async () => {
-    render(Modal, { open: true, children: textSnippet('Outer') });
-    render(Modal, { open: true, children: textSnippet('Inner') });
+    await render(Modal, { open: true, children: textSnippet('Outer') });
+    await render(Modal, { open: true, children: textSnippet('Inner') });
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
     await tick();
     const dialogs = [...document.querySelectorAll('dialog')];
@@ -20,8 +20,8 @@ describe('Modal', () => {
   });
 
   it('closes the most recently opened dialog on Escape, not the last one in the DOM', async () => {
-    const earlier = render(Modal, { open: false, children: textSnippet('Opened second') });
-    render(Modal, { open: true, children: textSnippet('Opened first') });
+    const earlier = await render(Modal, { open: false, children: textSnippet('Opened second') });
+    await render(Modal, { open: true, children: textSnippet('Opened first') });
     await earlier.rerender({ open: true });
     await tick();
     const [openedSecond, openedFirst] = [...document.querySelectorAll('dialog')];
@@ -35,7 +35,7 @@ describe('Modal', () => {
   });
 
   it('leaves Escape to a widget inside the dialog that handles it', async () => {
-    render(Modal, { open: true, children: textSnippet('Content') });
+    await render(Modal, { open: true, children: textSnippet('Content') });
     const dialog = document.querySelector('dialog')!;
     const widget = document.createElement('input');
     dialog.appendChild(widget);
@@ -53,7 +53,7 @@ describe('Modal', () => {
   });
 
   it('closes on Escape from a Monaco text area that only prevents the default', async () => {
-    render(Modal, { open: true, children: textSnippet('Content') });
+    await render(Modal, { open: true, children: textSnippet('Content') });
     const dialog = document.querySelector('dialog')!;
     const editor = document.createElement('div');
     editor.className = 'monaco-editor';
@@ -71,7 +71,7 @@ describe('Modal', () => {
   });
 
   it('leaves Escape to a Monaco widget that stops propagation', async () => {
-    render(Modal, { open: true, children: textSnippet('Content') });
+    await render(Modal, { open: true, children: textSnippet('Content') });
     const dialog = document.querySelector('dialog')!;
     const editor = document.createElement('div');
     editor.className = 'monaco-editor';
@@ -92,7 +92,7 @@ describe('Modal', () => {
   });
 
   it('leaves Escape to an open popover inside the dialog', async () => {
-    render(Modal, { open: true, children: textSnippet('Content') });
+    await render(Modal, { open: true, children: textSnippet('Content') });
     const dialog = document.querySelector('dialog')!;
     const popover = document.createElement('div');
     popover.popover = 'auto';
@@ -106,7 +106,7 @@ describe('Modal', () => {
   });
 
   it('respects the close guard on Escape from a Monaco text area', async () => {
-    render(Modal, {
+    await render(Modal, {
       open: true,
       closeguard: () => false,
       children: textSnippet('Content')
@@ -134,7 +134,7 @@ describe('Modal', () => {
   it('ignores a close event that arrives after the modal was destroyed', async () => {
     let open = true;
     const writes: boolean[] = [];
-    const { unmount } = render(Modal, {
+    const { unmount } = await render(Modal, {
       get open() {
         return open;
       },
@@ -145,7 +145,7 @@ describe('Modal', () => {
       children: textSnippet('Content')
     });
     const dialog = document.querySelector('dialog')!;
-    unmount();
+    await unmount();
 
     // The browser fires `close` in a later task, possibly after a new dialog
     // reusing the same binding has opened.
@@ -157,7 +157,7 @@ describe('Modal', () => {
 
   it('sets open to false when the dialog closes itself', async () => {
     let open = true;
-    render(Modal, {
+    await render(Modal, {
       get open() {
         return open;
       },
@@ -172,28 +172,28 @@ describe('Modal', () => {
     expect(open).toBe(false);
   });
 
-  it('does not open the dialog when open is false', () => {
-    render(Modal, { open: false, children: textSnippet('Content') });
+  it('does not open the dialog when open is false', async () => {
+    await render(Modal, { open: false, children: textSnippet('Content') });
     const dialog = document.querySelector('dialog');
     expect(dialog?.open).toBe(false);
   });
 
-  it('opens the dialog when open is true', () => {
-    render(Modal, { open: true, children: textSnippet('Content') });
+  it('opens the dialog when open is true', async () => {
+    await render(Modal, { open: true, children: textSnippet('Content') });
     const dialog = document.querySelector('dialog');
     // showModal() does not set the open attribute in the spec, but
     // the native <dialog> open property reflects the open state.
     expect(dialog?.open).toBe(true);
   });
 
-  it('renders the dialog element', () => {
-    render(Modal, { open: true, children: textSnippet('Content') });
+  it('renders the dialog element', async () => {
+    await render(Modal, { open: true, children: textSnippet('Content') });
     const dialog = document.querySelector('dialog');
     expect(dialog).not.toBeNull();
   });
 
-  it('applies custom class', () => {
-    render(Modal, { open: true, class: 'my-custom-class', children: textSnippet('Content') });
+  it('applies custom class', async () => {
+    await render(Modal, { open: true, class: 'my-custom-class', children: textSnippet('Content') });
     const dialog = document.querySelector('dialog');
     expect(dialog?.className).toContain('my-custom-class');
   });

@@ -49,7 +49,7 @@ describe('FileExplorer', () => {
       prefix: 'reports/'
     });
     const move = vi.spyOn(state, 'performMove');
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
     await expect.element(page.getByText('child', { exact: true })).toBeInTheDocument();
 
     const row = page.getByText('child', { exact: true }).element().closest('tr')!;
@@ -81,7 +81,7 @@ describe('FileExplorer', () => {
       if (blocked === 'loading') state.loading = true;
       if (blocked === 'modal') state.openModal('upload', { bucket: state.bucket, prefix: '' });
       const openModal = vi.spyOn(state, 'openModal');
-      render(FileExplorerWrapper, { state });
+      await render(FileExplorerWrapper, { state });
       await expect.element(page.getByTestId('storage-file-browser')).toBeInTheDocument();
 
       const dt = new DataTransfer();
@@ -95,7 +95,7 @@ describe('FileExplorer', () => {
 
   it('ignores text drags and clears the file overlay when leaving the browser', async () => {
     const state = createState();
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
     await expect.element(page.getByTestId('storage-file-browser')).toBeInTheDocument();
     const browser = page.getByTestId('storage-file-browser').element();
     const text = new DataTransfer();
@@ -119,21 +119,21 @@ describe('FileExplorer', () => {
 
   it('should render the object table', async () => {
     const state = createState([makeFile('hello.txt')]);
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     await expect.element(page.getByText('hello.txt')).toBeInTheDocument();
   });
 
   it('should show loading overlay when loading', async () => {
     const state = createState([], { loading: true });
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     await expect.element(page.getByLabelText('Loading')).toBeInTheDocument();
   });
 
   it('should show loading overlay when deleting', async () => {
     const state = createState([], { deleting: true });
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     await expect.element(page.getByLabelText('Loading')).toBeInTheDocument();
   });
@@ -144,7 +144,7 @@ describe('FileExplorer', () => {
       contextMenu: { x: 100, y: 100, key: 'test.txt' },
       selectedKeys: ['test.txt']
     });
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     // The context menu has a specific class w-48
     await expect.element(page.getByText('Actions')).toBeInTheDocument();
@@ -152,7 +152,7 @@ describe('FileExplorer', () => {
 
   it('should not render context menu actions when contextMenu state is null', async () => {
     const state = createState([makeFile('test.txt')]);
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     await expect.element(page.getByText('Page 1')).toBeInTheDocument();
     expect(document.querySelector('[popover]:popover-open')).toBeNull();
@@ -160,7 +160,7 @@ describe('FileExplorer', () => {
 
   it('should render pagination', async () => {
     const state = createState([makeFile('test.txt')]);
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     await expect.element(page.getByText('Page 1')).toBeInTheDocument();
   });
@@ -169,7 +169,7 @@ describe('FileExplorer', () => {
     const file = makeFile('test.txt');
     const state = createState([file], { selectedKeys: ['test.txt'] });
     const spy = vi.spyOn(state, 'openModal');
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
     expect(spy).toHaveBeenCalledWith('delete', { keys: ['test.txt'] });
@@ -179,7 +179,7 @@ describe('FileExplorer', () => {
     const file = makeFile('test.txt');
     const state = createState([file], { selectedKeys: ['test.txt'] });
     const spy = vi.spyOn(state, 'clearSelection');
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(spy).toHaveBeenCalled();
@@ -187,7 +187,7 @@ describe('FileExplorer', () => {
 
   it('should render breadcrumb', async () => {
     const state = createState([], { prefix: 'docs/reports/' });
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     await expect.element(page.getByText('docs')).toBeInTheDocument();
   });
@@ -196,7 +196,7 @@ describe('FileExplorer', () => {
     const file = makeFile('test.txt');
     const state = createState([file], { selectedKeys: ['test.txt'] });
     const spy = vi.spyOn(state, 'clearSelection');
-    const { container } = render(FileExplorerWrapper, { state });
+    const { container } = await render(FileExplorerWrapper, { state });
 
     // Find the relative container div and click it
     const wrapper = container.querySelector('.relative.min-h-0') as HTMLElement;
@@ -208,7 +208,7 @@ describe('FileExplorer', () => {
     const file = makeFile('test.txt');
     const state = createState([file], { selectedKeys: ['test.txt'] });
     const spy = vi.spyOn(state, 'clearSelection');
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     // Click on an element inside a <tr>
     const row = document.querySelector('tr td') as HTMLElement;
@@ -226,7 +226,7 @@ describe('FileExplorer', () => {
     const spyFirst = vi.spyOn(state, 'navigateFirst');
     const spyPrev = vi.spyOn(state, 'navigatePrev');
     const spyNext = vi.spyOn(state, 'navigateNext');
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     // Click the "next" pagination button
     const nextBtn = page.getByRole('button', { name: 'Next page' });
@@ -247,7 +247,7 @@ describe('FileExplorer', () => {
   it('should call onPageSizeChange when page size changes', async () => {
     const state = createState([makeFile('test.txt')]);
     const spy = vi.spyOn(state, 'onPageSizeChange');
-    render(FileExplorerWrapper, { state });
+    await render(FileExplorerWrapper, { state });
 
     // Find and interact with the page size select
     const select = page.getByRole('combobox');

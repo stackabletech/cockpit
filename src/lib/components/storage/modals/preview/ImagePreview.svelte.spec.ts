@@ -7,7 +7,7 @@ import ImagePreview from './ImagePreview.svelte';
 describe('ImagePreview', () => {
   it('should render an img element with correct alt text', async () => {
     const name = 'photo.png';
-    render(ImagePreview, { src: 'blob:http://localhost/fake-id', name });
+    await render(ImagePreview, { src: 'blob:http://localhost/fake-id', name });
 
     const img = page.getByRole('img');
     await expect.element(img).toBeInTheDocument();
@@ -15,7 +15,7 @@ describe('ImagePreview', () => {
   });
 
   it('should have the expected CSS classes', async () => {
-    render(ImagePreview, { src: 'blob:http://localhost/fake-id', name: 'test.jpg' });
+    await render(ImagePreview, { src: 'blob:http://localhost/fake-id', name: 'test.jpg' });
 
     const img = page.getByRole('img');
     await expect.element(img).toHaveClass('max-h-full max-w-full rounded object-contain shadow');
@@ -23,7 +23,7 @@ describe('ImagePreview', () => {
 
   it('should set the src attribute', async () => {
     const src = 'blob:http://localhost/abc-123';
-    render(ImagePreview, { src, name: 'image.png' });
+    await render(ImagePreview, { src, name: 'image.png' });
 
     const img = page.getByRole('img');
     await expect.element(img).toHaveAttribute('src', src);
@@ -33,7 +33,7 @@ describe('ImagePreview', () => {
     // 1x1 red pixel PNG as a data URL so the image actually loads
     const src =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
-    render(ImagePreview, { src, name: 'pixel.png' });
+    await render(ImagePreview, { src, name: 'pixel.png' });
 
     const img = page.getByRole('img');
     // Wait for the image to load and the onload handler to fire
@@ -50,7 +50,7 @@ describe('ImagePreview', () => {
 
   it('should handle various file names', async () => {
     const name = `${faker.string.alphanumeric(20)}.${faker.helpers.arrayElement(['png', 'jpg', 'gif', 'webp'])}`;
-    render(ImagePreview, { src: 'blob:http://localhost/id', name });
+    await render(ImagePreview, { src: 'blob:http://localhost/id', name });
 
     const img = page.getByRole('img');
     await expect.element(img).toBeInTheDocument();

@@ -6,20 +6,20 @@ import CsvPreview from './CsvPreview.svelte';
 
 describe('CsvPreview', () => {
   it('should show empty state when input is empty', async () => {
-    render(CsvPreview, { text: '' });
+    await render(CsvPreview, { text: '' });
 
     await expect.element(page.getByText('This bucket is empty')).toBeInTheDocument();
   });
 
   it('should show empty state when input is just a newline', async () => {
-    render(CsvPreview, { text: '\n' });
+    await render(CsvPreview, { text: '\n' });
 
     await expect.element(page.getByText('This bucket is empty')).toBeInTheDocument();
   });
 
   it('should render a table with headers and rows for basic CSV', async () => {
     const csv = 'name,city,score\nAlice,Berlin,95\nBob,Munich,88';
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('CsvPreview', () => {
 
   it('should render TSV data correctly using tab separator', async () => {
     const tsv = 'name\tcity\tscore\nAlice\tBerlin\t95\nBob\tMunich\t88';
-    render(CsvPreview, { text: tsv });
+    await render(CsvPreview, { text: tsv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe('CsvPreview', () => {
 
   it('keeps TSV columns wide enough for their content', async () => {
     const tsv = 'name\tdescription\nAlice\tA description that needs horizontal space';
-    const { container } = render(CsvPreview, { text: tsv });
+    const { container } = await render(CsvPreview, { text: tsv });
 
     const table = container.querySelector('table');
     expect(table?.className).toContain('min-w-max');
@@ -61,7 +61,7 @@ describe('CsvPreview', () => {
   it('should handle CSV with quoted fields containing commas', async () => {
     const csv =
       'name,address,country\n"Smith, John","123 Main St, Apt 4",Germany\n"Doe, Jane","456 Oak Ave",Austria';
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe('CsvPreview', () => {
 
   it('should handle TSV with quoted fields containing tabs', async () => {
     const tsv = 'name\tnote\nAlice\t"likes\ttabs"\nBob\tplain';
-    render(CsvPreview, { text: tsv });
+    await render(CsvPreview, { text: tsv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe('CsvPreview', () => {
 
   it('should handle quoted fields with commas', async () => {
     const text = 'Name,Address\n"Smith, John","123 Main St, Apt 4"';
-    render(CsvPreview, { text });
+    await render(CsvPreview, { text });
 
     await expect.element(page.getByText('Smith, John')).toBeInTheDocument();
     await expect.element(page.getByText('123 Main St, Apt 4')).toBeInTheDocument();
@@ -97,14 +97,14 @@ describe('CsvPreview', () => {
 
   it('should handle escaped quotes', async () => {
     const text = 'Name,Quote\nAlice,"She said ""hello"""';
-    render(CsvPreview, { text });
+    await render(CsvPreview, { text });
 
     await expect.element(page.getByText('She said "hello"')).toBeInTheDocument();
   });
 
   it('should handle empty cells', async () => {
     const text = 'A,B,C\n1,,3\n,,';
-    render(CsvPreview, { text });
+    await render(CsvPreview, { text });
 
     // nth(1) to skip the line-number cell, get the data cell
     await expect
@@ -120,7 +120,7 @@ describe('CsvPreview', () => {
       () => `${faker.person.firstName()},${faker.internet.email()}`
     );
     const text = [header, ...rows].join('\n');
-    render(CsvPreview, { text });
+    await render(CsvPreview, { text });
 
     // Should show truncation notice
     const notice = page.getByText('Showing first 250 rows');
@@ -134,7 +134,7 @@ describe('CsvPreview', () => {
       () => `${faker.person.firstName()},${faker.internet.email()}`
     );
     const text = [header, ...rows].join('\n');
-    render(CsvPreview, { text });
+    await render(CsvPreview, { text });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -142,7 +142,7 @@ describe('CsvPreview', () => {
 
   it('should render empty string for missing columns (row shorter than headers)', async () => {
     const text = 'A,B,C\n1';
-    render(CsvPreview, { text });
+    await render(CsvPreview, { text });
 
     // Row has only 1 field but 3 headers, so columns B and C should render as empty via ?? ''
     await expect
@@ -153,18 +153,18 @@ describe('CsvPreview', () => {
     // row 0 is header, row 1 is data
     const dataCells = rows.nth(1).getByRole('cell');
     // Line number cell
-    await expect.element(dataCells.nth(0)).toHaveTextContent('1');
+    await expect.element(dataCells.nth(0)).toMatchTextContent('1');
     // Column A: value '1'
-    await expect.element(dataCells.nth(1)).toHaveTextContent('1');
+    await expect.element(dataCells.nth(1)).toMatchTextContent('1');
     // Column B: missing, renders as empty
-    await expect.element(dataCells.nth(2)).toHaveTextContent(/^$/);
+    await expect.element(dataCells.nth(2)).toMatchTextContent(/^$/);
     // Column C: missing, renders as empty
-    await expect.element(dataCells.nth(3)).toHaveTextContent(/^$/);
+    await expect.element(dataCells.nth(3)).toMatchTextContent(/^$/);
   });
 
   it('should handle header-only CSV', async () => {
     const text = 'Name,Email,City';
-    render(CsvPreview, { text });
+    await render(CsvPreview, { text });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -173,7 +173,7 @@ describe('CsvPreview', () => {
 
   it('should handle headers with special characters', async () => {
     const csv = 'first name,last.name,email-address\nJohn,Doe,john@example.com';
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -185,34 +185,34 @@ describe('CsvPreview', () => {
 
   it('should handle rows with missing trailing columns', async () => {
     const csv = 'a,b,c\n1,2\n3,4,5,6';
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
 
     const row1 = table.getByRole('row').nth(1);
-    await expect.element(row1.getByRole('cell').nth(2)).toHaveTextContent('2');
-    await expect.element(row1.getByRole('cell').nth(3)).toHaveTextContent(/^\s*$/);
+    await expect.element(row1.getByRole('cell').nth(2)).toMatchTextContent('2');
+    await expect.element(row1.getByRole('cell').nth(3)).toMatchTextContent(/^\s*$/);
 
     const row2 = table.getByRole('row').nth(2);
-    await expect.element(row2.getByRole('cell').nth(3)).toHaveTextContent('5');
+    await expect.element(row2.getByRole('cell').nth(3)).toMatchTextContent('5');
   });
 
   it('should handle rows with empty quoted fields', async () => {
     const csv = 'a,b,c\n1,"",3\nx,y,z';
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
 
     const row1 = page.getByRole('row').nth(1);
-    await expect.element(row1.getByRole('cell').nth(1)).toHaveTextContent('1');
-    await expect.element(row1.getByRole('cell').nth(3)).toHaveTextContent('3');
+    await expect.element(row1.getByRole('cell').nth(1)).toMatchTextContent('1');
+    await expect.element(row1.getByRole('cell').nth(3)).toMatchTextContent('3');
   });
 
   it('should handle CRLF line endings', async () => {
     const csv = 'name,city\r\nAlice,Berlin\r\nBob,Munich\r\n';
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -223,7 +223,7 @@ describe('CsvPreview', () => {
 
   it('should render single row CSV correctly', async () => {
     const csv = 'header\nvalue';
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();
@@ -238,7 +238,7 @@ describe('CsvPreview', () => {
       rows.push(`val${i}a,val${i}b`);
     }
     const csv = rows.join('\n');
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     const truncationMsg = page.getByText(/Showing/i);
     expect(truncationMsg.all()).toHaveLength(0);
@@ -250,7 +250,7 @@ describe('CsvPreview', () => {
       rows.push(`val${i}a,val${i}b`);
     }
     const csv = rows.join('\n');
-    render(CsvPreview, { text: csv });
+    await render(CsvPreview, { text: csv });
 
     await expect.element(page.getByText(/Showing/i)).toBeInTheDocument();
   });
@@ -261,7 +261,7 @@ describe('CsvPreview', () => {
       rows.push(`val${i}a\tval${i}b`);
     }
     const tsv = rows.join('\n');
-    render(CsvPreview, { text: tsv });
+    await render(CsvPreview, { text: tsv });
 
     await expect.element(page.getByText(/Showing/i)).toBeInTheDocument();
   });
@@ -272,7 +272,7 @@ describe('CsvPreview', () => {
       rows.push(`val${i}`);
     }
     const csv = rows.join('\n');
-    const { container } = render(CsvPreview, { text: csv });
+    const { container } = await render(CsvPreview, { text: csv });
 
     const table = page.getByRole('table', { name: 'CSV preview' });
     await expect.element(table).toBeInTheDocument();

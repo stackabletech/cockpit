@@ -48,7 +48,7 @@ describe('TextEditor', () => {
   });
 
   it('labels the save action with the translated message', async () => {
-    render(TextEditor, { value: 'hello', filename: 'a.txt', onSave: () => {} });
+    await render(TextEditor, { value: 'hello', filename: 'a.txt', onSave: () => {} });
 
     await vi.waitFor(() => expect(addAction).toHaveBeenCalled());
     expect(addAction).toHaveBeenCalledWith(
@@ -58,7 +58,7 @@ describe('TextEditor', () => {
 
   it('uses the active locale for the save action label', async () => {
     await setLocale('de', { reload: false });
-    render(TextEditor, { value: 'hallo', filename: 'a.txt', onSave: () => {} });
+    await render(TextEditor, { value: 'hallo', filename: 'a.txt', onSave: () => {} });
 
     await vi.waitFor(() => expect(addAction).toHaveBeenCalled());
     expect(addAction).toHaveBeenCalledWith(

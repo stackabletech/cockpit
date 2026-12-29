@@ -34,7 +34,7 @@ describe('SelectionToolbar', () => {
   it('should show selected count', async () => {
     const files = [makeFile('a.txt'), makeFile('b.txt')];
     const state = createState(files, ['a.txt', 'b.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     await expect.element(page.getByText('2 selected')).toBeInTheDocument();
   });
@@ -42,7 +42,7 @@ describe('SelectionToolbar', () => {
   it('shows the cumulative size of selected files', async () => {
     const files = [makeFile('a.txt'), makeFile('b.txt')];
     const state = createState(files, ['a.txt', 'b.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     await expect.element(page.getByText('Selected files: 2.05 kB')).toBeInTheDocument();
   });
@@ -50,7 +50,7 @@ describe('SelectionToolbar', () => {
   it('should enable preview button when exactly 1 file selected', async () => {
     const files = [makeFile('a.txt')];
     const state = createState(files, ['a.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Preview/ });
     await expect.element(btn).not.toBeDisabled();
@@ -59,7 +59,7 @@ describe('SelectionToolbar', () => {
   it('should disable preview button when folder is selected', async () => {
     const objects = [makeFile('a.txt'), makeFolder('dir/')];
     const state = createState(objects, ['a.txt', 'dir/']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Preview/ });
     await expect.element(btn).toBeDisabled();
@@ -68,7 +68,7 @@ describe('SelectionToolbar', () => {
   it('should disable preview when multiple files selected', async () => {
     const files = [makeFile('a.txt'), makeFile('b.txt')];
     const state = createState(files, ['a.txt', 'b.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Preview/ });
     await expect.element(btn).toBeDisabled();
@@ -77,7 +77,7 @@ describe('SelectionToolbar', () => {
   it('should enable download button when exactly 1 file selected', async () => {
     const files = [makeFile('a.txt')];
     const state = createState(files, ['a.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Download/ });
     await expect.element(btn).not.toBeDisabled();
@@ -86,7 +86,7 @@ describe('SelectionToolbar', () => {
   it('should enable download when folder selected', async () => {
     const objects = [makeFolder('dir/')];
     const state = createState(objects, ['dir/']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Download/ });
     await expect.element(btn).not.toBeDisabled();
@@ -95,7 +95,7 @@ describe('SelectionToolbar', () => {
   it('should enable download when multiple files are selected', async () => {
     const files = [makeFile('a.txt'), makeFile('b.txt')];
     const state = createState(files, ['a.txt', 'b.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Download/ });
     await expect.element(btn).not.toBeDisabled();
@@ -104,7 +104,7 @@ describe('SelectionToolbar', () => {
   it('should enable delete button when items are selected', async () => {
     const files = [makeFile('a.txt')];
     const state = createState(files, ['a.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Delete/ });
     await expect.element(btn).not.toBeDisabled();
@@ -112,7 +112,7 @@ describe('SelectionToolbar', () => {
 
   it('should disable delete button when nothing selected', async () => {
     const state = createState([makeFile('a.txt')], []);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Delete/ });
     await expect.element(btn).toBeDisabled();
@@ -120,7 +120,7 @@ describe('SelectionToolbar', () => {
 
   it('should not apply error styling to delete button when nothing selected', async () => {
     const state = createState([makeFile('a.txt')], []);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Delete/ });
     await expect.element(btn).not.toHaveClass('text-error');
@@ -129,7 +129,7 @@ describe('SelectionToolbar', () => {
   it('should apply error styling to delete button when items are selected', async () => {
     const files = [makeFile('a.txt')];
     const state = createState(files, ['a.txt']);
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     const btn = page.getByRole('button', { name: /Delete/ });
     await expect.element(btn).toHaveClass('text-error');
@@ -139,7 +139,7 @@ describe('SelectionToolbar', () => {
     const files = [makeFile('a.txt')];
     const state = createState(files, ['a.txt']);
     const spy = vi.spyOn(state, 'executeAction');
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     await page.getByRole('button', { name: /Preview/ }).click();
     expect(spy).toHaveBeenCalledWith('preview');
@@ -149,7 +149,7 @@ describe('SelectionToolbar', () => {
     const files = [makeFile('a.txt')];
     const state = createState(files, ['a.txt']);
     const spy = vi.spyOn(state, 'executeAction');
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     await page.getByRole('button', { name: /Download/ }).click();
     expect(spy).toHaveBeenCalledWith('download');
@@ -159,7 +159,7 @@ describe('SelectionToolbar', () => {
     const files = [makeFile('a.txt'), makeFile('b.txt')];
     const state = createState(files, ['a.txt', 'b.txt']);
     const spy = vi.spyOn(state, 'executeAction');
-    render(SelectionToolbarWrapper, { state });
+    await render(SelectionToolbarWrapper, { state });
 
     await page.getByRole('button', { name: /Delete/ }).click();
     expect(spy).toHaveBeenCalledWith('delete');

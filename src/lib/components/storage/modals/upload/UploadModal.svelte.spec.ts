@@ -79,37 +79,37 @@ describe('UploadModal', () => {
 
   describe('initial render (idle phase)', () => {
     it('should render a dialog when open', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
     });
 
     it('should show the upload title heading', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await expect.element(page.getByRole('heading', { level: 2 })).toBeInTheDocument();
     });
 
     it('should show a close button', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       const closeBtn = page.getByRole('button', { name: /close/i });
       await expect.element(closeBtn).toBeInTheDocument();
     });
 
     it('should not show prefix info when prefix is empty', async () => {
-      render(UploadModal, { ...defaultProps, prefix: '' });
+      await render(UploadModal, { ...defaultProps, prefix: '' });
       const dialog = page.getByRole('dialog');
       await expect.element(dialog).toBeInTheDocument();
     });
 
     it('should show prefix info when prefix is provided', async () => {
       const prefix = 'data/reports/';
-      render(UploadModal, { ...defaultProps, prefix });
+      await render(UploadModal, { ...defaultProps, prefix });
       await expect.element(page.getByText(prefix)).toBeInTheDocument();
     });
   });
 
   describe('when open is false', () => {
     it('should not render dialog content', async () => {
-      render(UploadModal, { ...defaultProps, open: false });
+      await render(UploadModal, { ...defaultProps, open: false });
       const heading = page.getByRole('heading', { level: 2 });
       await expect.element(heading).not.toBeInTheDocument();
     });
@@ -118,7 +118,7 @@ describe('UploadModal', () => {
   describe('selected phase (file list preview)', () => {
     it('reviews dropped files when mounted closed and then opened', async () => {
       const file = createFile('report.txt');
-      const screen = render(UploadModal, {
+      const screen = await render(UploadModal, {
         ...defaultProps,
         open: false,
         initialFiles: [{ file, relativePath: 'report.txt' }]
@@ -143,7 +143,7 @@ describe('UploadModal', () => {
 
     it('reviews dropped files and uploads their relative paths under the current prefix', async () => {
       const file = createFile('report.txt');
-      render(UploadModal, {
+      await render(UploadModal, {
         ...defaultProps,
         prefix: 'reports/',
         initialFiles: [{ file, relativePath: 'folder/report.txt' }]
@@ -171,7 +171,7 @@ describe('UploadModal', () => {
     });
 
     it('should show selected files after file selection', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('report.csv')]);
       await tick();
 
@@ -179,7 +179,7 @@ describe('UploadModal', () => {
     });
 
     it('should show file count for single file', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt')]);
       await tick();
 
@@ -187,7 +187,7 @@ describe('UploadModal', () => {
     });
 
     it('should show file count for multiple files', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt'), createFile('b.txt'), createFile('c.txt')]);
       await tick();
 
@@ -195,7 +195,7 @@ describe('UploadModal', () => {
     });
 
     it('should show file list and total size info', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt', 1024)]);
       await tick();
 
@@ -204,7 +204,7 @@ describe('UploadModal', () => {
     });
 
     it('should show cancel and upload buttons', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt')]);
       await tick();
 
@@ -216,7 +216,7 @@ describe('UploadModal', () => {
   describe('buildTargetKey with prefix', () => {
     it('should prepend prefix to file path when checking conflicts', async () => {
       const prefix = 'data/';
-      render(UploadModal, { ...defaultProps, prefix });
+      await render(UploadModal, { ...defaultProps, prefix });
       await selectAndUpload([createFile('report.csv')]);
 
       expect(mockCheckObjectExists).toHaveBeenCalledWith(
@@ -227,7 +227,7 @@ describe('UploadModal', () => {
     });
 
     it('should use filename directly when prefix is empty', async () => {
-      render(UploadModal, { ...defaultProps, prefix: '' });
+      await render(UploadModal, { ...defaultProps, prefix: '' });
       await selectAndUpload([createFile('report.csv')]);
 
       expect(mockCheckObjectExists).toHaveBeenCalledWith(
@@ -240,14 +240,14 @@ describe('UploadModal', () => {
 
   describe('upload flow - no conflicts', () => {
     it('should check for existing objects', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt'), createFile('b.txt')]);
 
       expect(mockCheckObjectExists).toHaveBeenCalledTimes(2);
     });
 
     it('should upload all files when no conflicts exist', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       expect(mockUploadFile).toHaveBeenCalledTimes(1);
@@ -262,21 +262,21 @@ describe('UploadModal', () => {
     });
 
     it('should show complete phase after successful upload', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await expect.element(page.getByRole('status')).toBeInTheDocument();
     });
 
     it('should show done button after completion', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await expect.element(page.getByRole('button', { name: /done/i })).toBeInTheDocument();
     });
 
     it('should call onUploaded when done is clicked after uploads', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await page.getByRole('button', { name: /done/i }).click();
@@ -289,7 +289,7 @@ describe('UploadModal', () => {
   describe('upload flow - with conflicts', () => {
     it('should show review phase when conflicts are detected', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('existing.txt')]);
 
       await expect.element(page.getByText(/conflict/i)).toBeInTheDocument();
@@ -297,7 +297,7 @@ describe('UploadModal', () => {
 
     it('should disable upload button when conflicts are unresolved', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('existing.txt')]);
 
       const uploadBtn = page.getByRole('button', { name: /upload/i });
@@ -306,7 +306,7 @@ describe('UploadModal', () => {
 
     it('should show conflict entries list', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('existing.txt')]);
 
       // The conflict list should be present in review phase
@@ -316,7 +316,7 @@ describe('UploadModal', () => {
 
     it('should show Skip all and Replace all buttons in review phase', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('existing.txt')]);
 
       await expect.element(page.getByRole('button', { name: /skip all/i })).toBeInTheDocument();
@@ -325,7 +325,7 @@ describe('UploadModal', () => {
 
     it('should enable upload button after clicking Skip all', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('conflict.txt')]);
 
       await page.getByRole('button', { name: /skip all/i }).click();
@@ -336,7 +336,7 @@ describe('UploadModal', () => {
 
     it('should enable upload button after clicking Replace all', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('conflict.txt')]);
 
       await page.getByRole('button', { name: /replace all/i }).click();
@@ -347,7 +347,7 @@ describe('UploadModal', () => {
 
     it('should resolve all conflicts as skip when Skip all is clicked on multiple files', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt'), createFile('b.txt'), createFile('c.txt')]);
 
       await page.getByRole('button', { name: /skip all/i }).click();
@@ -358,7 +358,7 @@ describe('UploadModal', () => {
 
     it('should resolve all conflicts as replace when Replace all is clicked on multiple files', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt'), createFile('b.txt'), createFile('c.txt')]);
 
       await page.getByRole('button', { name: /replace all/i }).click();
@@ -371,12 +371,12 @@ describe('UploadModal', () => {
   describe('upload flow - error handling', () => {
     it('should upload nothing and show an error when the conflict check fails', async () => {
       mockCheckObjectExists.mockRejectedValue(new Error('Network error'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       // An unknown result must not be treated as "no conflict" (silent overwrite).
       expect(mockUploadFile).not.toHaveBeenCalled();
-      await expect.element(page.getByRole('alert')).toHaveTextContent(/nothing was uploaded/i);
+      await expect.element(page.getByRole('alert')).toMatchTextContent(/nothing was uploaded/i);
       // Back on the selection so the user can retry.
       await expect.element(page.getByText('a.txt')).toBeInTheDocument();
       // Focus returns to Upload so keyboard users can retry directly.
@@ -388,7 +388,7 @@ describe('UploadModal', () => {
         if (key === 'b.txt') throw new StorageError('server_error', 'Boom');
         return false;
       });
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt'), createFile('b.txt'), createFile('c.txt')]);
 
       expect(mockUploadFile).not.toHaveBeenCalled();
@@ -397,7 +397,7 @@ describe('UploadModal', () => {
 
     it('should upload on retry after a failed conflict check', async () => {
       mockCheckObjectExists.mockRejectedValueOnce(new Error('Network error'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
       expect(mockUploadFile).not.toHaveBeenCalled();
 
@@ -410,10 +410,10 @@ describe('UploadModal', () => {
 
     it('should show error state when upload fails with UploadError (access_denied)', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('access_denied', 'Access denied'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
-      await expect.element(page.getByRole('status')).toHaveTextContent('Upload failed');
+      await expect.element(page.getByRole('status')).toMatchTextContent('Upload failed');
       await expect.element(page.getByText('Upload complete')).not.toBeInTheDocument();
       // Error list should be visible
       const errorList = page.getByRole('list', { name: /failed/i });
@@ -422,7 +422,7 @@ describe('UploadModal', () => {
 
     it('should show error state when upload fails with unknown error', async () => {
       mockUploadFile.mockRejectedValue(new Error('Something went wrong'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await expect.element(page.getByRole('status')).toBeInTheDocument();
@@ -430,7 +430,7 @@ describe('UploadModal', () => {
 
     it('should handle not_connected error', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('not_connected', 'Not connected'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       const errorList = page.getByRole('list', { name: /failed/i });
@@ -439,7 +439,7 @@ describe('UploadModal', () => {
 
     it('should handle no_such_bucket error', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('no_such_bucket', 'No such bucket'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       const errorList = page.getByRole('list', { name: /failed/i });
@@ -448,7 +448,7 @@ describe('UploadModal', () => {
 
     it('should handle invalid_part error', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('invalid_part', 'Invalid part'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       const errorList = page.getByRole('list', { name: /failed/i });
@@ -457,7 +457,7 @@ describe('UploadModal', () => {
 
     it('names the maximum upload size for a file above it', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('exceeds_upload_limit', 'Too large'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await expect.element(page.getByText(/maximum upload size of 52.4 GB/)).toBeInTheDocument();
@@ -465,7 +465,7 @@ describe('UploadModal', () => {
 
     it('blames the server or a proxy for a 413', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('file_too_large', 'Too large'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await expect
@@ -475,7 +475,7 @@ describe('UploadModal', () => {
 
     it('should handle server_error', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('server_error', 'Server error'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       const errorList = page.getByRole('list', { name: /failed/i });
@@ -484,7 +484,7 @@ describe('UploadModal', () => {
 
     it('should show error filename in error list', async () => {
       mockUploadFile.mockRejectedValue(new StorageError('access_denied', 'Denied'));
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('secret.txt')]);
 
       await expect.element(page.getByText(/secret\.txt/)).toBeInTheDocument();
@@ -493,7 +493,7 @@ describe('UploadModal', () => {
 
   describe('upload progress', () => {
     it('should call uploadFile with progress callback', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       expect(mockUploadFile).toHaveBeenCalledWith(
@@ -513,7 +513,7 @@ describe('UploadModal', () => {
           onProgress(100);
         }
       );
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await expect.element(page.getByRole('status')).toBeInTheDocument();
@@ -522,7 +522,7 @@ describe('UploadModal', () => {
 
   describe('cancel behaviour', () => {
     it('should close modal when cancel is clicked in selected phase', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt')]);
       await tick();
 
@@ -534,7 +534,7 @@ describe('UploadModal', () => {
     });
 
     it('should close modal when close button is clicked in idle phase', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
 
       await page.getByRole('button', { name: /close/i }).click();
       await tick();
@@ -545,7 +545,7 @@ describe('UploadModal', () => {
 
     it('should show cancel button in review phase', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('existing.txt')]);
 
       await expect.element(page.getByRole('button', { name: /cancel/i })).toBeInTheDocument();
@@ -572,7 +572,7 @@ describe('UploadModal', () => {
      */
     async function startHangingUpload({ files = 4, succeeding = 3 } = {}) {
       const signals = mockUploadsHangingAfter(succeeding);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles(Array.from({ length: files }, (_, i) => createFile(`file-${i}.txt`)));
       await tick();
       await page.getByRole('button', { name: /upload/i }).click();
@@ -643,7 +643,7 @@ describe('UploadModal', () => {
 
   describe('done handler', () => {
     it('should call onUploaded when there are uploaded files', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt')]);
 
       await page.getByRole('button', { name: /done/i }).click();
@@ -655,7 +655,7 @@ describe('UploadModal', () => {
 
   describe('multiple file upload with concurrency', () => {
     it('should upload multiple files', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([
         createFile('a.txt'),
         createFile('b.txt'),
@@ -676,7 +676,7 @@ describe('UploadModal', () => {
         return callCount === 1; // Only first file conflicts
       });
 
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('existing.txt'), createFile('new.txt')]);
 
       await expect.element(page.getByText(/conflict/i)).toBeInTheDocument();
@@ -686,7 +686,7 @@ describe('UploadModal', () => {
   describe('resolvedKey with prefix', () => {
     it('should use prefix in target key for uploaded files', async () => {
       const prefix = 'folder/sub/';
-      render(UploadModal, { ...defaultProps, prefix });
+      await render(UploadModal, { ...defaultProps, prefix });
       await selectAndUpload([createFile('data.csv')]);
 
       expect(mockUploadFile).toHaveBeenCalledWith(
@@ -705,7 +705,7 @@ describe('UploadModal', () => {
       const check = deferred<boolean>();
       mockCheckObjectExists.mockReturnValue(check.promise);
 
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt')]);
       await tick();
 
@@ -730,7 +730,7 @@ describe('UploadModal', () => {
         () => new Promise<boolean>((resolve) => pending.push(() => resolve(false)))
       );
 
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles(Array.from({ length: 5 }, (_, i) => createFile(`file${i}.txt`)));
       await tick();
 
@@ -756,24 +756,24 @@ describe('UploadModal', () => {
 
   describe('accessibility', () => {
     it('should have a dialog role', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
     });
 
     it('should have a heading', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await expect.element(page.getByRole('heading')).toBeInTheDocument();
     });
 
     it('should have aria-label on close button', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       const closeBtn = page.getByRole('button', { name: /close/i });
       await expect.element(closeBtn).toBeInTheDocument();
     });
 
     it('should have aria-disabled on upload button when conflicts unresolved', async () => {
       mockCheckObjectExists.mockResolvedValue(true);
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('existing.txt')]);
 
       const uploadBtn = page.getByRole('button', { name: /upload/i });
@@ -784,18 +784,18 @@ describe('UploadModal', () => {
   describe('edge cases', () => {
     it('should handle long prefix display', async () => {
       const longPrefix = 'a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/';
-      render(UploadModal, { ...defaultProps, prefix: longPrefix });
+      await render(UploadModal, { ...defaultProps, prefix: longPrefix });
       await expect.element(page.getByText(longPrefix)).toBeInTheDocument();
     });
 
     it('should handle bucket with special characters', async () => {
-      render(UploadModal, { ...defaultProps, bucket: 'my-bucket-123' });
+      await render(UploadModal, { ...defaultProps, bucket: 'my-bucket-123' });
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
     });
 
     it('should pass bucket name to upload functions', async () => {
       const bucket = 'test-bucket-xyz';
-      render(UploadModal, { ...defaultProps, bucket });
+      await render(UploadModal, { ...defaultProps, bucket });
       await selectAndUpload([createFile('a.txt')]);
 
       expect(mockCheckObjectExists).toHaveBeenCalledWith(
@@ -817,7 +817,7 @@ describe('UploadModal', () => {
       const upload = deferred<void>();
       mockUploadFile.mockReturnValue(upload.promise);
 
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt')]);
       await tick();
 
@@ -838,7 +838,7 @@ describe('UploadModal', () => {
       const upload = deferred<void>();
       mockUploadFile.mockReturnValue(upload.promise);
 
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       selectFiles([createFile('a.txt')]);
       await tick();
 
@@ -857,7 +857,7 @@ describe('UploadModal', () => {
 
   describe('complete phase summary', () => {
     it('should show uploaded count in summary', async () => {
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('a.txt'), createFile('b.txt')]);
 
       await expect.element(page.getByRole('status')).toBeInTheDocument();
@@ -872,12 +872,12 @@ describe('UploadModal', () => {
         if (callIdx === 2) throw new StorageError('access_denied', 'Denied');
       });
 
-      render(UploadModal, defaultProps);
+      await render(UploadModal, defaultProps);
       await selectAndUpload([createFile('ok.txt'), createFile('fail.txt')]);
 
       await expect
         .element(page.getByRole('status'))
-        .toHaveTextContent('Upload finished with errors');
+        .toMatchTextContent('Upload finished with errors');
       // Error list should show
       const errorList = page.getByRole('list', { name: /failed/i });
       await expect.element(errorList).toBeInTheDocument();

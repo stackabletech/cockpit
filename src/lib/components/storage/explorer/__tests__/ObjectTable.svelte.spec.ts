@@ -48,7 +48,7 @@ function createState(
 describe('ObjectTable', () => {
   it('should render column headers', async () => {
     const state = createState();
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('Name')).toBeInTheDocument();
     await expect.element(page.getByText('Size')).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('ObjectTable', () => {
 
   it('should render select-all checkbox', async () => {
     const state = createState([makeFile('test.txt')], { selectionMode: true });
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     const checkbox = page.getByRole('checkbox', { name: 'Select all' });
     await expect.element(checkbox).toBeInTheDocument();
@@ -65,14 +65,14 @@ describe('ObjectTable', () => {
 
   it('should show empty state when no items', async () => {
     const state = createState([]);
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('This bucket is empty')).toBeInTheDocument();
   });
 
   it('should call an empty folder a folder, not a bucket', async () => {
     const state = createState([], { prefix: 'docs/' });
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('This folder is empty')).toBeInTheDocument();
     expect(page.getByText('This bucket is empty').elements().length).toBe(0);
@@ -80,14 +80,14 @@ describe('ObjectTable', () => {
 
   it('should show parent directory row when prefix is set', async () => {
     const state = createState([], { prefix: 'docs/' });
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('...')).toBeInTheDocument();
   });
 
   it('should not show parent directory row when prefix is empty', async () => {
     const state = createState([makeFile('file.txt')]);
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     expect(page.getByText('...').elements().length).toBe(0);
   });
@@ -95,7 +95,7 @@ describe('ObjectTable', () => {
   it('should render folders and files', async () => {
     const objects = [makeFolder('photos/'), makeFile('readme.txt')];
     const state = createState(objects);
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('photos')).toBeInTheDocument();
     await expect.element(page.getByText('readme.txt')).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe('ObjectTable', () => {
   it('should navigate up when clicking parent dir row', async () => {
     const state = createState([], { prefix: 'a/b/' });
     const spy = vi.spyOn(state, 'navigate');
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await page.getByText('...').click();
     expect(spy).toHaveBeenCalledWith('a/');
@@ -113,7 +113,7 @@ describe('ObjectTable', () => {
   it('should navigate to root when clicking parent dir from single-level prefix', async () => {
     const state = createState([], { prefix: 'docs/' });
     const spy = vi.spyOn(state, 'navigate');
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await page.getByText('...').click();
     expect(spy).toHaveBeenCalledWith('');
@@ -122,7 +122,7 @@ describe('ObjectTable', () => {
   it('should navigate up only once on double-click of the parent dir row', async () => {
     const state = createState([], { prefix: 'a/b/' });
     const spy = vi.spyOn(state, 'navigate');
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await page.getByText('...').dblClick();
     expect(spy).toHaveBeenCalledTimes(1);
@@ -132,7 +132,7 @@ describe('ObjectTable', () => {
   it('should ignore the rest of a double-click that lands on another row', async () => {
     const state = createState([makeFolder('a/'), makeFolder('b/')]);
     const spy = vi.spyOn(state, 'navigate');
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     const rowByName = (name: string) =>
       page
@@ -153,7 +153,7 @@ describe('ObjectTable', () => {
     const objects = [makeFile('a.txt'), makeFile('b.txt')];
     const state = createState(objects, { selectionMode: true });
     const spy = vi.spyOn(state, 'selectAll');
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     const checkbox = page.getByRole('checkbox', { name: 'Select all' });
     await checkbox.click();
@@ -162,7 +162,7 @@ describe('ObjectTable', () => {
 
   it('should hide and disable the select-all checkbox when not in selection mode', async () => {
     const state = createState([makeFile('a.txt')]);
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     // Hidden with `invisible` outside selection mode, so it drops out of the accessibility tree.
     const checkbox = page.getByRole('checkbox', { name: 'Select all', includeHidden: true });
@@ -173,7 +173,7 @@ describe('ObjectTable', () => {
   it('should render many items', async () => {
     const objects = Array.from({ length: 50 }, (_, i) => makeFile(`file-${i}.txt`));
     const state = createState(objects);
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('file-0.txt')).toBeInTheDocument();
     await expect.element(page.getByText('file-49.txt')).toBeInTheDocument();
@@ -181,7 +181,7 @@ describe('ObjectTable', () => {
 
   it('should not show empty state when only files exist (no folders)', async () => {
     const state = createState([makeFile('only-file.txt')]);
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('only-file.txt')).toBeInTheDocument();
     expect(page.getByText('This bucket is empty').elements().length).toBe(0);
@@ -189,7 +189,7 @@ describe('ObjectTable', () => {
 
   it('should not show empty state when only folders exist (no files)', async () => {
     const state = createState([makeFolder('images/')]);
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     await expect.element(page.getByText('images')).toBeInTheDocument();
     expect(page.getByText('This bucket is empty').elements().length).toBe(0);
@@ -201,7 +201,7 @@ describe('ObjectTable', () => {
       selectionMode: true,
       selectedKeys: ['a.txt']
     });
-    render(ObjectTableWrapper, { state });
+    await render(ObjectTableWrapper, { state });
 
     const checkbox = page.getByRole('checkbox', { name: 'Select all' });
     await expect.element(checkbox).toBeInTheDocument();

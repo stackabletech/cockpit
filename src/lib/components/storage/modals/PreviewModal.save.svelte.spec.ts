@@ -54,7 +54,7 @@ describe('PreviewModal saving', () => {
 
   it('sends the loaded ETag, restores the BOM and uses the new ETag next time', async () => {
     saveTextMock.mockResolvedValueOnce({ etag: '"e2"' }).mockResolvedValueOnce({ etag: '"e3"' });
-    render(PreviewModal, props);
+    await render(PreviewModal, props);
 
     await expect.element(editor()).toHaveValue('hello');
     await editor().fill('hello!');
@@ -82,7 +82,7 @@ describe('PreviewModal saving', () => {
   it('ignores a second save while one is in flight', async () => {
     let finish!: (value: { etag: string }) => void;
     saveTextMock.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
-    render(PreviewModal, props);
+    await render(PreviewModal, props);
 
     await expect.element(editor()).toHaveValue('hello');
     await editor().fill('hello!');

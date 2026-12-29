@@ -7,7 +7,7 @@ describe('UnsavedConfirmDialog', () => {
   it('saves, discards or cancels with the matching button', async () => {
     const onSave = vi.fn();
     const onDiscard = vi.fn();
-    render(UnsavedConfirmDialog, { open: true, onSave, onDiscard });
+    await render(UnsavedConfirmDialog, { open: true, onSave, onDiscard });
 
     await page.getByRole('button', { name: 'Save and close' }).click();
     expect(onSave).toHaveBeenCalledOnce();

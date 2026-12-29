@@ -13,13 +13,13 @@ describe('ParquetPreview', () => {
   const noopFetchRows = () => Promise.resolve([]);
 
   it('should show empty state when headers array is empty', async () => {
-    render(ParquetPreview, { headers: [], initialRows: [], fetchRows: noopFetchRows });
+    await render(ParquetPreview, { headers: [], initialRows: [], fetchRows: noopFetchRows });
 
     await expect.element(page.getByText('This bucket is empty')).toBeInTheDocument();
   });
 
   it('should render a table with headers', async () => {
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: defaultRows,
       fetchRows: noopFetchRows
@@ -34,7 +34,7 @@ describe('ParquetPreview', () => {
   });
 
   it('should render initial rows in the table', async () => {
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: defaultRows,
       totalRows: 3,
@@ -53,7 +53,7 @@ describe('ParquetPreview', () => {
   });
 
   it('should show row count message when totalRows exceeds loaded rows', async () => {
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: defaultRows,
       totalRows: 1000,
@@ -66,7 +66,7 @@ describe('ParquetPreview', () => {
   });
 
   it('should not show row count message when totalRows equals loaded rows', async () => {
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: defaultRows,
       totalRows: 3,
@@ -81,7 +81,7 @@ describe('ParquetPreview', () => {
   });
 
   it('should not show row count when totalRows is 0', async () => {
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: defaultRows,
       totalRows: 0,
@@ -94,7 +94,7 @@ describe('ParquetPreview', () => {
 
   it('should render cell content using String() so null becomes empty string', async () => {
     const rowsWithNull = [['1', 'Alice', null]];
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: rowsWithNull,
       totalRows: 1,
@@ -113,7 +113,7 @@ describe('ParquetPreview', () => {
       ['5', 'Eve', 'eve@example.com']
     ]);
 
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: defaultRows,
       totalRows: 500,
@@ -135,7 +135,7 @@ describe('ParquetPreview', () => {
     // Create a fetchRows that never resolves to simulate loading state
     const fetchRows = vi.fn().mockReturnValue(new Promise(() => {}));
 
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: defaultRows,
       totalRows: 500,
@@ -160,7 +160,7 @@ describe('ParquetPreview', () => {
       `user${i + 1}@example.com`
     ]);
 
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: manyRows,
       totalRows: 1000,
@@ -172,7 +172,7 @@ describe('ParquetPreview', () => {
 
   it('should display all headers including those with special characters', async () => {
     const specialHeaders = ['first name', 'last.name', 'email-address'];
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: specialHeaders,
       initialRows: [['John', 'Doe', 'john@example.com']],
       fetchRows: noopFetchRows
@@ -184,7 +184,7 @@ describe('ParquetPreview', () => {
   });
 
   it('should handle empty rows array', async () => {
-    render(ParquetPreview, {
+    await render(ParquetPreview, {
       headers: defaultHeaders,
       initialRows: [],
       totalRows: 0,

@@ -90,25 +90,25 @@ describe('PreviewModal basics', () => {
 
   describe('initial render', () => {
     it('should render a dialog when open', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
     });
 
     it('should show the filename in the heading', async () => {
-      render(PreviewModal, { ...defaultProps, objectKey: 'folder/report.csv' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'folder/report.csv' });
       await expect.element(page.getByText('report.csv')).toBeInTheDocument();
     });
 
     it('should show loading state initially', async () => {
       fetchMock.mockReturnValue(new Promise(() => {}));
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       await expect.element(page.getByText('Loading preview\u2026')).toBeInTheDocument();
     });
   });
 
   describe('when open is false', () => {
     it('should not render dialog content', async () => {
-      render(PreviewModal, { ...defaultProps, open: false });
+      await render(PreviewModal, { ...defaultProps, open: false });
       const heading = page.getByRole('heading');
       await expect.element(heading).not.toBeInTheDocument();
     });
@@ -116,7 +116,7 @@ describe('PreviewModal basics', () => {
 
   describe('close button', () => {
     it('should have a close button', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       const closeBtn = page.getByRole('button', { name: /close/i });
       await expect.element(closeBtn).toBeInTheDocument();
     });
@@ -124,19 +124,19 @@ describe('PreviewModal basics', () => {
 
   describe('maximize toggle', () => {
     it('should have a maximise button', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       const maxBtn = page.getByRole('button', { name: /maximise/i });
       await expect.element(maxBtn).toBeInTheDocument();
     });
 
     it('should switch to restore button after clicking maximise', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       await page.getByRole('button', { name: /maximise/i }).click();
       await expect.element(page.getByRole('button', { name: /restore/i })).toBeInTheDocument();
     });
 
     it('should toggle back to maximise after clicking restore', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       await page.getByRole('button', { name: /maximise/i }).click();
       await page.getByRole('button', { name: /restore/i }).click();
       await expect.element(page.getByRole('button', { name: /maximise/i })).toBeInTheDocument();
@@ -145,13 +145,13 @@ describe('PreviewModal basics', () => {
 
   describe('text preview', () => {
     it('should render text content after fetch completes', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('Hello world')).toBeInTheDocument();
     });
 
     it('should show file size badge', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('11 B')).toBeInTheDocument();
     });
@@ -168,7 +168,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('Truncated content...')).toBeInTheDocument();
       // Should show both total size and truncated warning badges
@@ -187,14 +187,14 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('Partial content')).toBeInTheDocument();
       await expect.element(page.getByText(/download full/i)).toBeInTheDocument();
     });
 
     it('should show a close button in the footer', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('Hello world')).toBeInTheDocument();
       // Footer close button
@@ -215,7 +215,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/test.csv' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/test.csv' });
 
       await expect.element(page.getByText('30 B')).toBeInTheDocument();
     });
@@ -231,7 +231,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/test.dat' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/test.dat' });
 
       await expect.element(page.getByText('10 B')).toBeInTheDocument();
     });
@@ -247,7 +247,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/test.xls' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/test.xls' });
 
       await expect.element(page.getByText('20 B')).toBeInTheDocument();
     });
@@ -263,7 +263,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/file.csv' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/file.csv' });
 
       await expect.element(page.getByText('8 B')).toBeInTheDocument();
     });
@@ -280,7 +280,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/big.csv' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/big.csv' });
 
       await expect.element(page.getByText('big.csv')).toBeInTheDocument();
       await expect.element(page.getByText(/download full/i)).toBeInTheDocument();
@@ -395,7 +395,7 @@ describe('PreviewModal basics', () => {
           )
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/file.parquet' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/file.parquet' });
 
       await expect.element(page.getByText('file.parquet')).toBeInTheDocument();
       // Metadata tab should be active by default showing schema info
@@ -443,7 +443,7 @@ describe('PreviewModal basics', () => {
           )
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/file.parquet' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/file.parquet' });
 
       await expect.element(page.getByText('file.parquet')).toBeInTheDocument();
       await expect.element(page.getByText('col1').first()).toBeInTheDocument();
@@ -487,7 +487,7 @@ describe('PreviewModal basics', () => {
           )
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/file.parquet' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/file.parquet' });
 
       await expect.element(page.getByText('file.parquet')).toBeInTheDocument();
 
@@ -554,7 +554,7 @@ describe('PreviewModal basics', () => {
         )
       );
 
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/blocked.parquet' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/blocked.parquet' });
 
       await expect.element(page.getByText('blocked.parquet')).toBeInTheDocument();
       await expect.element(page.getByText('Preview blocked').first()).toBeInTheDocument();
@@ -577,7 +577,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'images/photo.png' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'images/photo.png' });
 
       await expect.element(page.getByText('photo.png')).toBeInTheDocument();
       await expect.element(page.getByText(/download full/i)).toBeInTheDocument();
@@ -598,7 +598,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'images/photo.jpg' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'images/photo.jpg' });
 
       await expect.element(page.getByText('photo.jpg')).toBeInTheDocument();
     });
@@ -620,7 +620,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'docs/report.pdf' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'docs/report.pdf' });
 
       await expect.element(page.getByText('report.pdf')).toBeInTheDocument();
       await expect.element(page.getByText(/download full/i)).toBeInTheDocument();
@@ -643,7 +643,7 @@ describe('PreviewModal basics', () => {
             mockFetchResponse(new Uint8Array([0x52, 0x61, 0x72, 0x21]), { contentType })
           )
       );
-      render(PreviewModal, { ...defaultProps, objectKey });
+      await render(PreviewModal, { ...defaultProps, objectKey });
 
       await expect.element(page.getByText('RAR archives are not supported.')).toBeInTheDocument();
       await expect
@@ -667,7 +667,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'archive.7z' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'archive.7z' });
 
       await expect.element(page.getByText('7zip archives are not supported.')).toBeInTheDocument();
       await expect
@@ -695,7 +695,7 @@ describe('PreviewModal basics', () => {
               mockFetchResponse(null, { contentType, renderable: false, totalSize: 4096 })
             )
         );
-        render(PreviewModal, { ...defaultProps, objectKey });
+        await render(PreviewModal, { ...defaultProps, objectKey });
 
         await expect
           .element(
@@ -728,7 +728,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/file.bin' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/file.bin' });
 
       await expect
         .element(
@@ -744,7 +744,7 @@ describe('PreviewModal basics', () => {
   describe('error state', () => {
     it('should show error when fetch fails', async () => {
       vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')));
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByRole('alert')).toBeInTheDocument();
     });
@@ -755,9 +755,9 @@ describe('PreviewModal basics', () => {
       [500, JSON.stringify({ message: 'Storage error: SlowDown' }), 'An error occurred']
     ])('should show a readable message for a %i response', async (status, body, text) => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status })));
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
-      await expect.element(page.getByRole('alert')).toHaveTextContent(text);
+      await expect.element(page.getByRole('alert')).toMatchTextContent(text);
     });
 
     it('should report a failed full download with a translated message', async () => {
@@ -768,7 +768,7 @@ describe('PreviewModal basics', () => {
           .mockResolvedValueOnce(mockFetchResponse('Hello', { truncated: true, totalSize: 99 }))
           .mockResolvedValueOnce(new Response('{"message":"Access Denied"}', { status: 403 }))
       );
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await page.getByRole('button', { name: 'Download full file' }).click();
 
@@ -783,7 +783,7 @@ describe('PreviewModal basics', () => {
 
     it('offers saving for complete UTF-8 content with an ETag', async () => {
       fetchMock.mockResolvedValue(mockFetchResponse('Hello world', { etag: '"e1"' }));
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('Hello world')).toBeInTheDocument();
       await expect.element(saveButton()).toBeInTheDocument();
@@ -799,7 +799,7 @@ describe('PreviewModal basics', () => {
           etag: '"e1"'
         })
       );
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect
         .element(page.getByText(/only the beginning of this file was loaded/i))
@@ -812,7 +812,7 @@ describe('PreviewModal basics', () => {
       fetchMock.mockResolvedValue(
         mockFetchResponse(new Blob([bytes]), { totalSize: 6, previewBytes: 6, etag: '"e1"' })
       );
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText(/is not UTF-8 text/i)).toBeInTheDocument();
       await expect.element(saveButton()).not.toBeInTheDocument();
@@ -820,7 +820,7 @@ describe('PreviewModal basics', () => {
 
     it('makes content without an ETag read-only', async () => {
       fetchMock.mockResolvedValue(mockFetchResponse('Hello world'));
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect
         .element(page.getByText(/version of this file could not be determined/i))
@@ -849,7 +849,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('Hi', { exact: true })).toBeInTheDocument();
     });
@@ -873,7 +873,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
 
       await expect.element(page.getByText('OK')).toBeInTheDocument();
     });
@@ -899,7 +899,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/file.csv' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/file.csv' });
 
       // Should still show the filename (the content is decoded as Windows-1252)
       await expect.element(page.getByText('file.csv')).toBeInTheDocument();
@@ -923,7 +923,7 @@ describe('PreviewModal basics', () => {
           })
         )
       );
-      render(PreviewModal, { ...defaultProps, objectKey: 'data/file.tsv' });
+      await render(PreviewModal, { ...defaultProps, objectKey: 'data/file.tsv' });
 
       await expect.element(page.getByText('file.tsv')).toBeInTheDocument();
     });
@@ -931,12 +931,12 @@ describe('PreviewModal basics', () => {
 
   describe('accessibility', () => {
     it('should have a dialog role', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
     });
 
     it('should have aria-label on close button', async () => {
-      render(PreviewModal, defaultProps);
+      await render(PreviewModal, defaultProps);
       const closeBtn = page.getByRole('button', { name: /close/i });
       await expect.element(closeBtn).toBeInTheDocument();
     });
@@ -944,12 +944,12 @@ describe('PreviewModal basics', () => {
 
   describe('edge cases', () => {
     it('should handle null objectKey', async () => {
-      render(PreviewModal, { ...defaultProps, objectKey: null });
+      await render(PreviewModal, { ...defaultProps, objectKey: null });
       await expect.element(page.getByRole('dialog')).toBeInTheDocument();
     });
 
     it('should handle deeply nested object key', async () => {
-      render(PreviewModal, {
+      await render(PreviewModal, {
         ...defaultProps,
         objectKey: 'a/b/c/d/e/f/deeply-nested-file.json'
       });
@@ -957,7 +957,7 @@ describe('PreviewModal basics', () => {
     });
 
     it('should handle object key with special characters', async () => {
-      render(PreviewModal, {
+      await render(PreviewModal, {
         ...defaultProps,
         objectKey: 'data/file (copy).txt'
       });
