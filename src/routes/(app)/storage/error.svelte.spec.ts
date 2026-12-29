@@ -55,11 +55,9 @@ describe('/(app)/storage/+error.svelte', () => {
     await render(ErrorPage);
 
     await expect
-      .element(
-        page.getByText('You are not connected to the storage “other.example”.', { exact: false })
-      )
+      .element(page.getByText(/You are not connected to the storage “other\.example”\./))
       .toBeInTheDocument();
-    expect(page.getByText('does not exist', { exact: false }).elements()).toHaveLength(0);
+    expect(page.getByText(/does not exist/).elements()).toHaveLength(0);
   });
 
   it('falls back to the bucket in the URL when route params are missing', async () => {
