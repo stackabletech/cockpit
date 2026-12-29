@@ -154,9 +154,7 @@ describe('RecentItems', () => {
       await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
-      await expect
-        .element(page.getByRole('link', { name: 'reports', exact: true }))
-        .toBeInTheDocument();
+      await expect.element(page.getByRole('link', { name: 'reports' })).toBeInTheDocument();
     });
 
     it('should show bucket name for root locations', async () => {
@@ -166,7 +164,7 @@ describe('RecentItems', () => {
       await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
-      const link = page.getByRole('link', { name: 'my-bucket', exact: true });
+      const link = page.getByRole('link', { name: 'my-bucket' });
       await expect.element(link.first()).toBeInTheDocument();
     });
 
@@ -190,12 +188,8 @@ describe('RecentItems', () => {
       await render(RecentItemsWrapper, { state });
 
       await page.getByRole('tab').nth(1).click();
-      await expect
-        .element(page.getByRole('link', { name: 'alpha', exact: true }))
-        .toBeInTheDocument();
-      await expect
-        .element(page.getByRole('link', { name: 'beta', exact: true }))
-        .toBeInTheDocument();
+      await expect.element(page.getByRole('link', { name: 'alpha' })).toBeInTheDocument();
+      await expect.element(page.getByRole('link', { name: 'beta' })).toBeInTheDocument();
     });
   });
 

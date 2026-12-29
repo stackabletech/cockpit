@@ -137,7 +137,7 @@ describe('ObjectTable', () => {
     const rowByName = (name: string) =>
       page
         .getByRole('row')
-        .filter({ has: page.getByText(name, { exact: true }) })
+        .filter({ has: page.getByText(name) })
         .element();
     const rowA = rowByName('a');
     const rowB = rowByName('b');

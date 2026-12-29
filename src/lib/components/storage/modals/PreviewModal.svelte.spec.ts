@@ -403,9 +403,7 @@ describe('PreviewModal basics', () => {
       await expect.element(page.getByText('col2').first()).toBeInTheDocument();
       // Tab labels should be visible
       await expect.element(page.getByText('Metadata')).toBeInTheDocument();
-      await expect
-        .element(page.getByRole('tab', { name: 'Data', exact: true }))
-        .toBeInTheDocument();
+      await expect.element(page.getByRole('tab', { name: 'Data' })).toBeInTheDocument();
     });
 
     it('should show row count badge when parquet is truncated', async () => {
@@ -492,7 +490,7 @@ describe('PreviewModal basics', () => {
       await expect.element(page.getByText('file.parquet')).toBeInTheDocument();
 
       // Click the Data tab
-      await page.getByRole('tab', { name: 'Data', exact: true }).click();
+      await page.getByRole('tab', { name: 'Data' }).click();
 
       // Parquet preview table should be visible with column headers
       await expect
@@ -779,7 +777,7 @@ describe('PreviewModal basics', () => {
   });
 
   describe('editing safeguards', () => {
-    const saveButton = () => page.getByRole('button', { name: 'Save', exact: true });
+    const saveButton = () => page.getByRole('button', { name: 'Save' });
 
     it('offers saving for complete UTF-8 content with an ETag', async () => {
       fetchMock.mockResolvedValue(mockFetchResponse('Hello world', { etag: '"e1"' }));
@@ -851,7 +849,7 @@ describe('PreviewModal basics', () => {
       );
       await render(PreviewModal, defaultProps);
 
-      await expect.element(page.getByText('Hi', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('Hi')).toBeInTheDocument();
     });
 
     it('should decode UTF-16 BE BOM content', async () => {

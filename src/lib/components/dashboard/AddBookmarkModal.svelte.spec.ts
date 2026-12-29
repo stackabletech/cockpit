@@ -156,8 +156,8 @@ describe('AddBookmarkModal', () => {
     await page.getByLabelText('URL').fill('https://superset.example.com/dashboards');
 
     await expect.element(page.getByText('My Dashboard')).toBeVisible();
-    await expect.element(page.getByText('staging', { exact: true })).toBeVisible();
-    await expect.element(page.getByText('superset.example.com', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('staging')).toBeVisible();
+    await expect.element(page.getByText('superset.example.com')).toBeVisible();
   });
 
   it('shows the URL error when leaving the field with a malformed URL', async () => {

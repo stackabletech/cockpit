@@ -38,7 +38,7 @@ describe('ConflictResolutionDialog', () => {
     const onCheckRename = vi.fn(async () => true);
     await renderDialog(onCheckRename);
 
-    await page.getByRole('button', { name: 'Rename', exact: true }).click();
+    await page.getByRole('button', { name: 'Rename' }).click();
     await confirmName('b.txt');
 
     expect(onCheckRename).toHaveBeenCalledWith(expect.objectContaining({ customName: 'b.txt' }));
@@ -48,7 +48,7 @@ describe('ConflictResolutionDialog', () => {
   it('reports a taken name and keeps the confirm button disabled', async () => {
     await renderDialog(async () => false);
 
-    await page.getByRole('button', { name: 'Rename', exact: true }).click();
+    await page.getByRole('button', { name: 'Rename' }).click();
     await confirmName('b.txt');
 
     await expect
@@ -61,10 +61,10 @@ describe('ConflictResolutionDialog', () => {
     let answer!: (available: boolean) => void;
     await renderDialog(() => new Promise<boolean>((resolve) => (answer = resolve)));
 
-    await page.getByRole('button', { name: 'Rename', exact: true }).click();
+    await page.getByRole('button', { name: 'Rename' }).click();
     await confirmName('b.txt');
-    await page.getByRole('button', { name: 'Skip', exact: true }).click();
-    await page.getByRole('button', { name: 'Rename', exact: true }).click();
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await page.getByRole('button', { name: 'Rename' }).click();
     await userEvent.fill(page.getByLabelText('New file name'), 'taken.txt');
 
     answer(true);

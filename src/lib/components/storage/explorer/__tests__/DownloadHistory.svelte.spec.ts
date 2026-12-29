@@ -38,8 +38,8 @@ describe('DownloadHistory', () => {
   it('renders entry metadata with file count and archive format', async () => {
     await renderHistory([makeEntry()]);
     await expect.element(page.getByText('test-bucket')).toBeInTheDocument();
-    await expect.element(page.getByText('2 files')).toBeInTheDocument();
-    await expect.element(page.getByText('ZIP')).toBeInTheDocument();
+    await expect.element(page.getByText(/ · 2 files · /)).toBeInTheDocument();
+    await expect.element(page.getByText(/ · ZIP$/)).toBeInTheDocument();
   });
 
   it('expands details and reports the number of selected files', async () => {
@@ -50,10 +50,10 @@ describe('DownloadHistory', () => {
     await expect.element(checkboxes).toHaveLength(2);
 
     await page.getByLabelText(/reports\/one\.txt/).click();
-    await expect.element(page.getByText('1 selected')).toBeInTheDocument();
+    await expect.element(page.getByText(/^1 selected · /)).toBeInTheDocument();
 
     await page.getByLabelText(/reports\/one\.txt/).click();
-    await expect.element(page.getByText('0 selected')).toBeInTheDocument();
+    await expect.element(page.getByText(/^0 selected · /)).toBeInTheDocument();
   });
 
   it('downloads the selected keys via the callback', async () => {
@@ -83,7 +83,7 @@ describe('DownloadHistory', () => {
 
     await expect.element(page.getByRole('checkbox')).toHaveLength(1);
     await expect.element(page.getByLabelText(/reports\/one\.txt/)).toBeInTheDocument();
-    await expect.element(page.getByText('reports/', { exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByText('reports/')).not.toBeInTheDocument();
   });
 
   it('does not overflow horizontally with a long unbreakable object key', async () => {

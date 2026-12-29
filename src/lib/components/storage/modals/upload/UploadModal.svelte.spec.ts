@@ -103,7 +103,7 @@ describe('UploadModal', () => {
     it('should show prefix info when prefix is provided', async () => {
       const prefix = 'data/reports/';
       await render(UploadModal, { ...defaultProps, prefix });
-      await expect.element(page.getByText(prefix)).toBeInTheDocument();
+      await expect.element(page.getByText(`Uploading to: ${prefix}`)).toBeInTheDocument();
     });
   });
 
@@ -127,10 +127,10 @@ describe('UploadModal', () => {
       await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
       await screen.rerender({ open: true });
 
-      await expect.element(page.getByText('report.txt', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('report.txt')).toBeInTheDocument();
       expect(mockUploadFile).not.toHaveBeenCalled();
-      await page.getByRole('button', { name: 'Upload', exact: true }).click();
-      await expect.element(page.getByText('Upload complete', { exact: true })).toBeInTheDocument();
+      await page.getByRole('button', { name: 'Upload' }).click();
+      await expect.element(page.getByText('Upload complete')).toBeInTheDocument();
       expect(mockUploadFile).toHaveBeenCalledWith(
         defaultProps.bucket,
         'report.txt',
@@ -149,12 +149,10 @@ describe('UploadModal', () => {
         initialFiles: [{ file, relativePath: 'folder/report.txt' }]
       });
 
-      await expect
-        .element(page.getByText('folder/report.txt', { exact: true }))
-        .toBeInTheDocument();
+      await expect.element(page.getByText('folder/report.txt')).toBeInTheDocument();
       expect(mockUploadFile).not.toHaveBeenCalled();
-      await page.getByRole('button', { name: 'Upload', exact: true }).click();
-      await expect.element(page.getByText('Upload complete', { exact: true })).toBeInTheDocument();
+      await page.getByRole('button', { name: 'Upload' }).click();
+      await expect.element(page.getByText('Upload complete')).toBeInTheDocument();
       expect(mockCheckObjectExists).toHaveBeenCalledWith(
         defaultProps.bucket,
         'reports/folder/report.txt',
@@ -469,7 +467,7 @@ describe('UploadModal', () => {
       await selectAndUpload([createFile('a.txt')]);
 
       await expect
-        .element(page.getByText('The server or a proxy rejected the file as too large.'))
+        .element(page.getByText(/The server or a proxy rejected the file as too large\./))
         .toBeInTheDocument();
     });
 
@@ -607,9 +605,7 @@ describe('UploadModal', () => {
 
       await vi.waitFor(() => expect(defaultProps.onUploaded).toHaveBeenCalledOnce());
       expect(signals.at(-1)?.aborted).toBe(true);
-      await expect
-        .element(page.getByRole('heading', { name: 'Upload', exact: true }))
-        .not.toBeInTheDocument();
+      await expect.element(page.getByRole('heading', { name: 'Upload' })).not.toBeInTheDocument();
     });
 
     it('should keep uploading when closing is not confirmed', async () => {
@@ -785,7 +781,7 @@ describe('UploadModal', () => {
     it('should handle long prefix display', async () => {
       const longPrefix = 'a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/';
       await render(UploadModal, { ...defaultProps, prefix: longPrefix });
-      await expect.element(page.getByText(longPrefix)).toBeInTheDocument();
+      await expect.element(page.getByText(`Uploading to: ${longPrefix}`)).toBeInTheDocument();
     });
 
     it('should handle bucket with special characters', async () => {

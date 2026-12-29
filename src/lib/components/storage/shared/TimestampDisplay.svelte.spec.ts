@@ -40,7 +40,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 0, 1, 12, 0, 0);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('2h ago')).toBeInTheDocument();
+      await expect.element(page.getByText(/^2h ago, /)).toBeInTheDocument();
       const time = document.querySelector('time')!;
       expect(time.dateTime).toBe(date.toISOString());
       expect(time.querySelector('.sr-only')?.textContent).toMatch(/Jan.*2026.*12:00|12:00.*2026/);
@@ -55,7 +55,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 0, 1, 12, 0, 0);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('just now')).toBeInTheDocument();
+      await expect.element(page.getByText(/^just now, /)).toBeInTheDocument();
     });
 
     it('should show minutes ago', async () => {
@@ -65,7 +65,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 0, 1, 12, 0, 0);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('5m ago')).toBeInTheDocument();
+      await expect.element(page.getByText(/^5m ago, /)).toBeInTheDocument();
     });
 
     it('should show hours ago', async () => {
@@ -75,7 +75,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 0, 1, 12, 0, 0);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('3h ago')).toBeInTheDocument();
+      await expect.element(page.getByText(/^3h ago, /)).toBeInTheDocument();
     });
 
     it('should show days ago', async () => {
@@ -85,7 +85,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 0, 1, 12, 0, 0);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('7d ago')).toBeInTheDocument();
+      await expect.element(page.getByText(/^7d ago, /)).toBeInTheDocument();
     });
 
     it('should show months ago', async () => {
@@ -93,7 +93,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(Date.now() - 91 * 24 * 60 * 60 * 1000);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('3mo ago')).toBeInTheDocument();
+      await expect.element(page.getByText(/^3mo ago, /)).toBeInTheDocument();
     });
 
     it('should show years ago', async () => {
@@ -103,7 +103,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 0, 1, 12, 0, 0);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('2y ago')).toBeInTheDocument();
+      await expect.element(page.getByText(/^2y ago, /)).toBeInTheDocument();
     });
 
     it('should handle boundary at exactly 60 minutes', async () => {
@@ -113,7 +113,7 @@ describe('TimestampDisplay', () => {
       const date = new Date(2026, 0, 1, 12, 0, 0);
       await render(TimestampDisplay, { date, relative: true });
 
-      await expect.element(page.getByText('1h ago')).toBeInTheDocument();
+      await expect.element(page.getByText(/^1h ago, /)).toBeInTheDocument();
     });
   });
 
@@ -121,7 +121,7 @@ describe('TimestampDisplay', () => {
     it('places the tooltip on the requested side', async () => {
       await render(TimestampDisplay, { date: new Date(), relative: true, tooltip: 'down' });
 
-      const label = page.getByText('just now');
+      const label = page.getByText(/^just now, /);
       await label.hover();
       await expect.element(page.getByRole('tooltip')).toBeVisible();
       const tooltip = page.getByRole('tooltip').element().getBoundingClientRect();

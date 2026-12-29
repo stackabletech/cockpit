@@ -107,9 +107,7 @@ describe('CsvPreview', () => {
     await render(CsvPreview, { text });
 
     // nth(1) to skip the line-number cell, get the data cell
-    await expect
-      .element(page.getByRole('cell', { name: '1', exact: true }).nth(1))
-      .toBeInTheDocument();
+    await expect.element(page.getByRole('cell', { name: '1' }).nth(1)).toBeInTheDocument();
     await expect.element(page.getByText('3')).toBeInTheDocument();
   });
 
@@ -145,9 +143,7 @@ describe('CsvPreview', () => {
     await render(CsvPreview, { text });
 
     // Row has only 1 field but 3 headers, so columns B and C should render as empty via ?? ''
-    await expect
-      .element(page.getByRole('cell', { name: '1', exact: true }).nth(1))
-      .toBeInTheDocument();
+    await expect.element(page.getByRole('cell', { name: '1' }).nth(1)).toBeInTheDocument();
     // There should be 3 data cells + 1 line number cell in the body row
     const rows = page.getByRole('row');
     // row 0 is header, row 1 is data

@@ -66,7 +66,7 @@ describe('FileRow', () => {
     const state = createState([file]);
     await render(FileRowWrapper, { state, file });
 
-    await expect.element(page.getByText('json', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('json')).toBeInTheDocument();
   });
 
   it('should not render badge when contentType is undefined', async () => {
@@ -211,28 +211,28 @@ describe('FileRow', () => {
       const state = createState([file]);
       await render(FileRowWrapper, { state, file });
       await expect.element(page.getByText('holiday-photo.png')).toBeInTheDocument();
-      await expect.element(page.getByText('png', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('png')).toBeInTheDocument();
     });
 
     it('should render file with pdf content type', async () => {
       const file = makeFile({ key: 'document.pdf', contentType: 'application/pdf' });
       const state = createState([file]);
       await render(FileRowWrapper, { state, file });
-      await expect.element(page.getByText('pdf', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('pdf')).toBeInTheDocument();
     });
 
     it('should render file with code content type', async () => {
       const file = makeFile({ key: 'config.json', contentType: 'application/json' });
       const state = createState([file]);
       await render(FileRowWrapper, { state, file });
-      await expect.element(page.getByText('json', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('json')).toBeInTheDocument();
     });
 
     it('should render file with archive content type', async () => {
       const file = makeFile({ key: 'backup.zip', contentType: 'application/zip' });
       const state = createState([file]);
       await render(FileRowWrapper, { state, file });
-      await expect.element(page.getByText('zip', { exact: true })).toBeInTheDocument();
+      await expect.element(page.getByText('zip')).toBeInTheDocument();
     });
   });
 

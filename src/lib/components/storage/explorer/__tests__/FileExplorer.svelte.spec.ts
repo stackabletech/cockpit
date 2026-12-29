@@ -50,9 +50,9 @@ describe('FileExplorer', () => {
     });
     const move = vi.spyOn(state, 'performMove');
     await render(FileExplorerWrapper, { state });
-    await expect.element(page.getByText('child', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('child')).toBeInTheDocument();
 
-    const row = page.getByText('child', { exact: true }).element().closest('tr')!;
+    const row = page.getByText('child').element().closest('tr')!;
     const dt = new DataTransfer();
     const file = new File(['report'], 'report.txt', { type: 'text/plain' });
     dt.items.add(file);
@@ -128,14 +128,14 @@ describe('FileExplorer', () => {
     const state = createState([], { loading: true });
     await render(FileExplorerWrapper, { state });
 
-    await expect.element(page.getByLabelText('Loading')).toBeInTheDocument();
+    await expect.element(page.getByLabelText('Loading…')).toBeInTheDocument();
   });
 
   it('should show loading overlay when deleting', async () => {
     const state = createState([], { deleting: true });
     await render(FileExplorerWrapper, { state });
 
-    await expect.element(page.getByLabelText('Loading')).toBeInTheDocument();
+    await expect.element(page.getByLabelText('Loading…')).toBeInTheDocument();
   });
 
   it('should render context menu when contextMenu state is set', async () => {

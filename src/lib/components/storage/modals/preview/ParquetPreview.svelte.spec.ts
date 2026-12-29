@@ -41,15 +41,9 @@ describe('ParquetPreview', () => {
       fetchRows: noopFetchRows
     });
 
-    await expect
-      .element(page.getByRole('cell', { name: 'Alice', exact: true }))
-      .toBeInTheDocument();
-    await expect
-      .element(page.getByRole('cell', { name: 'bob@example.com', exact: true }))
-      .toBeInTheDocument();
-    await expect
-      .element(page.getByRole('cell', { name: 'Charlie', exact: true }))
-      .toBeInTheDocument();
+    await expect.element(page.getByRole('cell', { name: 'Alice' })).toBeInTheDocument();
+    await expect.element(page.getByRole('cell', { name: 'bob@example.com' })).toBeInTheDocument();
+    await expect.element(page.getByRole('cell', { name: 'Charlie' })).toBeInTheDocument();
   });
 
   it('should show row count message when totalRows exceeds loaded rows', async () => {

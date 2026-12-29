@@ -39,7 +39,7 @@ function previewResponse(bytes: Uint8Array<ArrayBuffer>, etag: string): Response
 }
 
 const editor = () => page.getByRole('textbox', { name: 'Text editor' });
-const saveButton = () => page.getByRole('button', { name: 'Save', exact: true });
+const saveButton = () => page.getByRole('button', { name: 'Save' });
 
 describe('PreviewModal saving', () => {
   beforeEach(() => {

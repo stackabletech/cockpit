@@ -139,7 +139,7 @@ describe('ParquetMetadata', () => {
       metadata: { ...defaultMetadata, compressionCodecs: ['SNAPPY'], compressionUniform: true }
     });
 
-    await expect.element(page.getByText('uniform')).toBeInTheDocument();
+    await expect.element(page.getByText('(uniform)')).toBeInTheDocument();
   });
 
   it('should render row groups section when rowGroups > 0', async () => {

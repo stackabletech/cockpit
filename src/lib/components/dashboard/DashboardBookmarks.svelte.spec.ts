@@ -85,11 +85,9 @@ describe('DashboardBookmarks', () => {
   it('renders a card per bookmark with the environment once, as a chip', async () => {
     await render(DashboardBookmarks, { bookmarks: [bookmark] });
 
-    await expect
-      .element(page.getByRole('link', { name: 'Shared Dashboard', exact: true }))
-      .toBeVisible();
-    expect(page.getByText('prod', { exact: true }).elements()).toHaveLength(1);
-    await expect.element(page.getByText('superset.example.com', { exact: true })).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'Shared Dashboard' })).toBeVisible();
+    expect(page.getByText('prod').elements()).toHaveLength(1);
+    await expect.element(page.getByText('superset.example.com')).toBeVisible();
     await expect.element(page.getByText(/no bookmarks yet/i)).not.toBeInTheDocument();
   });
 
@@ -125,7 +123,7 @@ describe('DashboardBookmarks', () => {
       'Edit bookmark Pipelines',
       'Pin bookmark Pipelines'
     ]) {
-      await expect.element(page.getByRole('button', { name: label, exact: true })).toBeVisible();
+      await expect.element(page.getByRole('button', { name: label })).toBeVisible();
     }
   });
 
